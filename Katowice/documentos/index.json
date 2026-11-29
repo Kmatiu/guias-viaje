@@ -1,0 +1,83 @@
+{
+  "documentos": [
+    {
+      "enlace": "https://rj.metropoliaztm.pl/rozklady/1-ap/?lang=en",
+      "titulo": "Horario de la línea AP, aeropuerto ⇄ centro",
+      "tipo": "transporte",
+      "dia": 1
+    },
+    {
+      "enlace": "https://www.exteriores.gob.es/Embajadas/varsovia/es/Embajada/Paginas/index.aspx",
+      "titulo": "Embajada española en Polonia",
+      "tipo": "web",
+      "dia": 2
+    },
+    {
+      "enlace": "https://pik.katowice.pl/jarmark-bozonarodzeniowy-w-katowicach/",
+      "titulo": "Programa del Jarmark del Rynek de Katowice",
+      "tipo": "reserva",
+      "dia": 1
+    },
+    {
+      "archivo": "katowice-przewodnik-2014-esp.pdf",
+      "titulo": "Plano turístico del centro de Katowice",
+      "tipo": "mapa",
+      "dia": 1,
+      "imprescindible": true
+    },
+    {
+      "enlace": "https://koleo.pl/en/",
+      "titulo": "Horarios de tren Katowice ⇄ Kraków Główny del sábado",
+      "tipo": "transporte",
+      "dia": 2
+    },
+    {
+      "enlace": "https://muzeumkrakowa.pl/en",
+      "titulo": "Exposición de szopki del 84.º concurso: información y venta de entradas",
+      "tipo": "entrada",
+      "dia": 2
+    },
+    {
+      "enlace": "https://mariacki.com/en/tours-of-the-basilica-2/",
+      "titulo": "Horario del retablo y visitas de la basílica de Santa María",
+      "tipo": "web",
+      "dia": 2
+    },
+    {
+      "enlace": "https://www.katedra-wawelska.pl/en/",
+      "titulo": "Horarios y tarifas de la catedral del Wawel",
+      "tipo": "web",
+      "dia": 2
+    },
+    {
+      "archivo": "plano-del-casco-antiguo-de-cracovia-y-kazimierz.pdf",
+      "titulo": "Plano del casco antiguo de Cracovia y Kazimierz",
+      "tipo": "mapa",
+      "dia": 2
+    },
+    {
+      "archivo": "folleto-oficial-de-nikiszowiec-en-espanol.pdf",
+      "titulo": "Folleto oficial de Nikiszowiec en español",
+      "tipo": "mapa",
+      "dia": 2
+    },
+    {
+      "enlace": "https://slaskie.travel/event/1031527/jarmark-na-nikiszu2",
+      "titulo": "Ficha del Jarmark na Nikiszu y programa de este año",
+      "tipo": "web",
+      "dia": 2
+    },
+    {
+      "enlace": "https://muzeumslaskie.pl",
+      "titulo": "Muzeum Śląskie: horarios, precios y plano del recinto",
+      "tipo": "web",
+      "dia": 3
+    },
+    {
+      "enlace": "https://www.katowice-airport.com/en",
+      "titulo": "Aeropuerto de Katowice",
+      "tipo": "web",
+      "dia": 3
+    }
+  ]
+}
