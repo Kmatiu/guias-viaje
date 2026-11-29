@@ -1109,6 +1109,20 @@ body.is-offline .offline-chip { display: inline-flex; }
   text-decoration: underline; cursor: pointer; padding: 6px 0; margin-top: 4px;
 }
 
+/* Gastos compartidos: compartir, juntar y aviso del resultado */
+.split-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.split-acciones .btn[disabled] { opacity: .45; pointer-events: none; }
+.split-aviso {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c-success) 12%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--c-success) 40%, transparent);
+  font-size: 13px; line-height: 1.5; color: var(--text);
+}
+.split-aviso__t { font-weight: 700; margin-bottom: 3px; }
+.split-aviso__conf { margin: 8px 0 4px; padding-left: 18px; }
+.split-aviso__conf li { margin-bottom: 4px; }
+.split-aviso__nota { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+
 /* Presupuesto: partida, previsto y gastado en tres columnas, con barra */
 .bd-head, .bd-row {
   display: grid;
@@ -2769,7 +2783,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     }
   ],
   "generation_metadata": {
-    "generated_at": "2026-11-29T21:45:00Z",
+    "generated_at": "2026-11-29T23:30:00Z",
     "schema_version": "1.2",
     "claude_model": "Claude Opus 5.5",
     "web_search_count": 25,
@@ -2878,8 +2892,246 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
   }
 
+  /*SPLITCORE:INICIO*/
+  // ------------------------------------------------------
+  // GASTOS COMPARTIDOS: modelo sincronizable y fusión
+  // ------------------------------------------------------
+  // Cada viajero y cada gasto es un registro con identidad propia, número de
+  // edición (rev) y el móvil que hizo la última edición (autor). Borrar es
+  // marcar (lápida), los importes van en céntimos enteros y la fusión decide
+  // sin mirar la hora, de modo que dos móviles que intercambian sus gastos
+  // acaban con la misma lista exacta, en cualquier orden y aunque se repita.
+  const SplitCore = (() => {
+    const TOPE_GASTOS = 3000, TOPE_PERSONAS = 60, TOPE_TEXTO = 120, TOPE_NOMBRE = 40;
+    const TOPE_CENT = 10000000;          // 100.000 € por gasto: más es un error de tecleo
+    const RE_PERSONA = /^p_[a-z0-9-]{1,40}$/;
+    const RE_GASTO = /^g_[a-z0-9-]{4,60}$/;
+    const RE_AUTOR = /^d_[a-z0-9-]{4,40}$/;
+    const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+    function nuevoId(prefijo) {
+      let hex = '';
+      try {
+        const b = new Uint8Array(8);
+        crypto.getRandomValues(b);
+        b.forEach(x => { hex += x.toString(16).padStart(2, '0'); });
+      } catch (e) {
+        hex = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      }
+      return prefijo + '_' + hex;
+    }
+
+    // El id de un viajero sale de su nombre normalizado: así «Ana» apuntada en
+    // dos móviles antes de sincronizar es la misma persona, y «ana» o «Ána» no
+    // crean otra. El nombre visible se guarda aparte y se puede corregir.
+    function idPersona(nombre) {
+      const base = String(nombre || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      return base ? 'p_' + base : null;
+    }
+
+    const aCentimos = (v) => Math.round((Number(v) || 0) * 100);
+
+    // Firma canónica del contenido, sin los metadatos de edición. Sirve para
+    // saber si dos versiones dicen lo mismo y como último desempate fijo.
+    function contenido(r) {
+      if (r.id && r.id.indexOf('p_') === 0) return JSON.stringify([r.name, !!r.borrado]);
+      return JSON.stringify([r.desc, r.cents, r.paidBy, (r.forWhom || []).slice().sort(), r.date || '', !!r.borrado]);
+    }
+
+    // true si «b» debe sustituir a «a» (mismo id). No depende del reloj.
+    function gana(b, a) {
+      if (b.rev !== a.rev) return b.rev > a.rev;
+      if (b.autor !== a.autor) return b.autor > a.autor;
+      return contenido(b) > contenido(a);
+    }
+
+    function editar(r, cambios, yo) {
+      return Object.assign({}, r, cambios, { rev: (r.rev || 0) + 1, autor: yo, mod: Date.now() });
+    }
+
+    // Funde una lista recibida en la propia. Devuelve la lista resultante y lo
+    // que ha cambiado. Un conflicto es una edición simultánea real: misma
+    // edición de partida en los dos móviles, autores distintos y contenido distinto.
+    function fundir(mios, recibidos) {
+      const porId = new Map(mios.map(r => [r.id, r]));
+      let nuevos = 0, cambiados = 0;
+      const conflictos = [];
+      recibidos.forEach(r => {
+        const a = porId.get(r.id);
+        if (!a) { porId.set(r.id, r); nuevos++; return; }
+        const distinto = contenido(a) !== contenido(r);
+        if (gana(r, a)) {
+          porId.set(r.id, r);
+          if (distinto) cambiados++;
+          if (distinto && r.rev === a.rev && r.autor !== a.autor) conflictos.push({ ganador: r, perdedor: a });
+        } else if (distinto && r.rev === a.rev && r.autor !== a.autor) {
+          conflictos.push({ ganador: a, perdedor: r });
+        }
+      });
+      const lista = Array.from(porId.values()).sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+      return { lista, nuevos, cambiados, conflictos };
+    }
+
+    // Todo lo que llega de otro móvil es entrada no fiable: se valida campo a
+    // campo y se descarta lo que no encaja.
+    function validarPersona(p) {
+      if (!p || typeof p !== 'object') return null;
+      if (!RE_PERSONA.test(p.id) || !RE_AUTOR.test(p.autor)) return null;
+      const name = String(p.name == null ? '' : p.name).trim().slice(0, TOPE_NOMBRE);
+      if (!name || !Number.isInteger(p.rev) || p.rev < 1 || p.rev > 1e9) return null;
+      return { id: p.id, name, rev: p.rev, autor: p.autor, mod: Number(p.mod) || 0, borrado: p.borrado === true };
+    }
+    function validarGasto(g) {
+      if (!g || typeof g !== 'object') return null;
+      if (!RE_GASTO.test(g.id) || !RE_AUTOR.test(g.autor) || !RE_PERSONA.test(g.paidBy)) return null;
+      if (!Number.isInteger(g.cents) || g.cents < 1 || g.cents > TOPE_CENT) return null;
+      if (!Number.isInteger(g.rev) || g.rev < 1 || g.rev > 1e9) return null;
+      if (!Array.isArray(g.forWhom) || !g.forWhom.length || g.forWhom.length > TOPE_PERSONAS) return null;
+      if (!g.forWhom.every(x => RE_PERSONA.test(x))) return null;
+      const desc = String(g.desc == null ? '' : g.desc).trim().slice(0, TOPE_TEXTO);
+      if (!desc) return null;
+      const date = RE_FECHA.test(g.date || '') ? g.date : '';
+      return { id: g.id, desc, cents: g.cents, paidBy: g.paidBy,
+               forWhom: Array.from(new Set(g.forWhom)).sort(), date,
+               rev: g.rev, autor: g.autor, mod: Number(g.mod) || 0, borrado: g.borrado === true };
+    }
+
+    // Convierte el formato antiguo (personas por nombre, gastos por posición e
+    // importes en euros) al nuevo. Lo que ya es nuevo se valida y se deja.
+    function migrar(sp, yo) {
+      if (sp && sp.v === 2) {
+        return { v: 2,
+                 people: (sp.people || []).map(validarPersona).filter(Boolean),
+                 expenses: (sp.expenses || []).map(validarGasto).filter(Boolean),
+                 ultima: sp.ultima || null };
+      }
+      const ahora = Date.now();
+      const personas = new Map();
+      const persona = (nombre) => {
+        const id = idPersona(nombre);
+        if (id && !personas.has(id)) {
+          personas.set(id, { id, name: String(nombre).trim().slice(0, TOPE_NOMBRE), rev: 1, autor: yo, mod: ahora, borrado: false });
+        }
+        return id;
+      };
+      const viejas = (sp && Array.isArray(sp.people)) ? sp.people : [];
+      const todos = viejas.map(persona).filter(Boolean);
+      const gastos = [];
+      ((sp && Array.isArray(sp.expenses)) ? sp.expenses : []).forEach(e => {
+        const pagador = persona(e.paidBy);
+        const para = (Array.isArray(e.forWhom) && e.forWhom.length ? e.forWhom.map(persona) : todos).filter(Boolean);
+        const g = validarGasto({ id: nuevoId('g'), desc: e.desc, cents: aCentimos(e.amount), paidBy: pagador,
+                                 forWhom: para, date: e.date || '', rev: 1, autor: yo, mod: ahora, borrado: false });
+        if (g) gastos.push(g);
+      });
+      return { v: 2, people: Array.from(personas.values()), expenses: gastos, ultima: null };
+    }
+
+    // Personas que cuentan: las no borradas y cualquiera que aparezca en un
+    // gasto vigente (por si en otro móvil se borró a alguien con gastos).
+    function personasActivas(sp) {
+      const usadas = new Set();
+      sp.expenses.filter(g => !g.borrado).forEach(g => { usadas.add(g.paidBy); g.forWhom.forEach(x => usadas.add(x)); });
+      return sp.people.filter(p => !p.borrado || usadas.has(p.id))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es') || (a.id < b.id ? -1 : 1));
+    }
+
+    // Saldos en céntimos. Lo que no divide exacto se reparte céntimo a céntimo
+    // empezando por el id menor, para que todos los móviles den la misma cifra.
+    function saldos(sp) {
+      const activos = personasActivas(sp);
+      const bal = {}, pagado = {};
+      activos.forEach(p => { bal[p.id] = 0; pagado[p.id] = 0; });
+      let total = 0;
+      sp.expenses.filter(g => !g.borrado).forEach(g => {
+        const benef = g.forWhom.filter(id => id in bal).slice().sort();
+        if (!(g.paidBy in bal) || !benef.length) return;
+        total += g.cents;
+        bal[g.paidBy] += g.cents;
+        pagado[g.paidBy] += g.cents;
+        const n = benef.length, base = Math.floor(g.cents / n), resto = g.cents - base * n;
+        benef.forEach((id, i) => { bal[id] -= base + (i < resto ? 1 : 0); });
+      });
+      return { bal, pagado, total, activos };
+    }
+
+    // Liquidación voraz: el que más debe paga al que más tiene que cobrar.
+    // Empates ordenados por id para que todos los móviles den las mismas
+    // transferencias.
+    function liquidar(bal) {
+      const deben = [], cobran = [];
+      Object.keys(bal).forEach(id => {
+        if (bal[id] < 0) deben.push({ id, c: -bal[id] });
+        else if (bal[id] > 0) cobran.push({ id, c: bal[id] });
+      });
+      const orden = (a, b) => (b.c - a.c) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      deben.sort(orden); cobran.sort(orden);
+      const pagos = [];
+      let i = 0, j = 0;
+      while (i < deben.length && j < cobran.length) {
+        const c = Math.min(deben[i].c, cobran[j].c);
+        if (c > 0) pagos.push({ from: deben[i].id, to: cobran[j].id, cents: c });
+        deben[i].c -= c; cobran[j].c -= c;
+        if (deben[i].c === 0) i++;
+        if (cobran[j].c === 0) j++;
+      }
+      return pagos;
+    }
+
+    // Paquete que se manda a otro móvil
+    function paquete(sp, guia, destino, yo) {
+      return { formato: 'guia-gastos-compartidos', version: 2, guia, destino,
+               exportado: new Date().toISOString(), autor: yo,
+               personas: sp.people, gastos: sp.expenses };
+    }
+
+    // Aplica un paquete recibido. Devuelve el reparto nuevo y un informe.
+    function importar(sp, pkg) {
+      const pRecib = (Array.isArray(pkg.personas) ? pkg.personas : []).slice(0, TOPE_PERSONAS * 2);
+      const gRecib = (Array.isArray(pkg.gastos) ? pkg.gastos : []).slice(0, TOPE_GASTOS);
+      const personas = pRecib.map(validarPersona).filter(Boolean);
+      let descartados = pRecib.length - personas.length;
+      const fp = fundir(sp.people, personas);
+      const ids = new Set(fp.lista.map(p => p.id));
+      const gastos = [];
+      gRecib.forEach(g => {
+        const v = validarGasto(g);
+        if (v && ids.has(v.paidBy) && v.forWhom.every(x => ids.has(x))) gastos.push(v);
+        else descartados++;
+      });
+      const fg = fundir(sp.expenses, gastos);
+      return {
+        split: { v: 2, people: fp.lista, expenses: fg.lista.slice(0, TOPE_GASTOS), ultima: sp.ultima || null },
+        informe: { nuevos: fg.nuevos, cambiados: fg.cambiados, personasNuevas: fp.nuevos,
+                   conflictos: fg.conflictos, descartados }
+      };
+    }
+
+    return { nuevoId, idPersona, aCentimos, gana, editar, fundir, migrar, validarPersona, validarGasto,
+             personasActivas, saldos, liquidar, paquete, importar, contenido };
+  })();
+  /*SPLITCORE:FIN*/
+
   const store = loadStore();
   store.expenses = normalizarGastos(store.expenses);
+
+  // Identificador de este móvil para los gastos compartidos. Se guarda aparte
+  // del resto de datos para que restaurar en otro móvil una copia de seguridad
+  // no deje dos móviles con el mismo identificador.
+  const DISPOSITIVO = (() => {
+    const k = STORE_KEY + '_dispositivo';
+    try {
+      let d = localStorage.getItem(k);
+      if (!/^d_[a-z0-9-]{4,40}$/.test(d || '')) { d = SplitCore.nuevoId('d'); localStorage.setItem(k, d); }
+      return d;
+    } catch (e) { return SplitCore.nuevoId('d'); }
+  })();
+  // Los gastos compartidos del formato antiguo se convierten una sola vez y se
+  // guardan enseguida: si no, cada apertura les daría identificadores nuevos.
+  const splitViejo = !!store.split && store.split.v !== 2;
+  store.split = SplitCore.migrar(store.split, DISPOSITIVO);
+  if (splitViejo) saveStore();
 
   // ------------------------------------------------------
   // 2. UTILIDADES
@@ -5551,6 +5803,370 @@ body.is-offline .offline-chip { display: inline-flex; }
     w.outerHTML = '<div id="weather-content"><div class="weather-grid">' + html + '</div>' + notaHTML + '</div>';
   }
 
+  // --- GASTOS COMPARTIDOS: interfaz ----------------------------
+  let splitEditId = null;        // gasto compartido que se está modificando
+  let splitAviso = null;         // resultado de la última importación, para enseñarlo
+
+  const nombreDe = (id) => {
+    const p = store.split.people.find(x => x.id === id);
+    return p ? p.name : '¿?';
+  };
+  const eurosDeCent = (c) => c / 100;
+
+  function splitResumenTexto(curr) {
+    const sp = store.split;
+    const s = SplitCore.saldos(sp);
+    const pagos = SplitCore.liquidar(s.bal);
+    const dest = (DATA.meta.destination || {}).name || '';
+    const L = [];
+    L.push('💸 Gastos compartidos · ' + dest);
+    L.push('Total del grupo: ' + fmtMoney(eurosDeCent(s.total), curr));
+    L.push('');
+    L.push('Lo que ha pagado cada persona:');
+    s.activos.forEach(p => { L.push('• ' + p.name + ': ' + fmtMoney(eurosDeCent(s.pagado[p.id] || 0), curr)); });
+    L.push('');
+    if (pagos.length) {
+      L.push('Para quedar en paz:');
+      pagos.forEach(t => { L.push('• ' + nombreDe(t.from) + ' paga ' + fmtMoney(eurosDeCent(t.cents), curr) + ' a ' + nombreDe(t.to)); });
+    } else {
+      L.push('Todo saldado ✓');
+    }
+    const vivos = sp.expenses.filter(g => !g.borrado)
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.mod - b.mod);
+    if (vivos.length) {
+      L.push('');
+      L.push('Detalle (' + vivos.length + ' gastos):');
+      const todos = s.activos.length;
+      vivos.forEach(g => {
+        const para = g.forWhom.length >= todos ? 'todo el grupo' : g.forWhom.map(nombreDe).join(', ');
+        const f = g.date ? fmtDate(g.date, { day: 'numeric', month: 'short' }) + ' · ' : '';
+        L.push('• ' + f + g.desc + ': ' + fmtMoney(eurosDeCent(g.cents), curr) + ' (pagó ' + nombreDe(g.paidBy) + ', para ' + para + ')');
+      });
+    }
+    return L.join('\n');
+  }
+
+  function compartirResumen(curr) {
+    const texto = splitResumenTexto(curr);
+    if (navigator.share) {
+      navigator.share({ title: 'Gastos compartidos', text: texto }).catch(() => {});
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+    }
+  }
+
+  function enviarGastos() {
+    const pkg = SplitCore.paquete(store.split, SLUG, (DATA.meta.destination || {}).name || '', DISPOSITIVO);
+    const nombre = 'gastos-' + SLUG + '-' + todayISO() + '.json';
+    const json = JSON.stringify(pkg);
+    const texto = 'Gastos compartidos de la guía de ' + ((DATA.meta.destination || {}).name || 'viaje') +
+      '. Para juntarlos con los tuyos: guarda este archivo y ábrelo en la guía desde Yo → Presupuesto → Gastos compartidos → Importar gastos.';
+    let archivo = null;
+    try { archivo = new File([json], nombre, { type: 'application/json' }); } catch (e) {}
+    if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      navigator.share({ files: [archivo], title: 'Gastos compartidos', text: texto }).catch(() => {});
+    } else {
+      triggerDownload(new Blob([json], { type: 'application/json' }), nombre);
+      toast('Archivo descargado: mándalo por WhatsApp o correo a quien tenga que juntarlo.', 5000);
+    }
+  }
+
+  function importarGastos(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      let pkg;
+      try { pkg = JSON.parse(String(r.result)); } catch (e) {
+        alert('Ese archivo no es un archivo de gastos de la guía.'); return;
+      }
+      // También vale la copia de seguridad completa: se toman solo sus gastos compartidos
+      if (pkg && pkg.formato === 'guia-viaje-backup' && pkg.datos) {
+        const sp = SplitCore.migrar(pkg.datos.split, 'd_importado');
+        pkg = { formato: 'guia-gastos-compartidos', version: 2, guia: pkg.guia, destino: pkg.destino,
+                personas: sp.people, gastos: sp.expenses };
+      }
+      if (!pkg || pkg.formato !== 'guia-gastos-compartidos') {
+        alert('Ese archivo no es un archivo de gastos compartidos de la guía.'); return;
+      }
+      if (pkg.guia !== SLUG && !confirm('Este archivo viene de la guía «' + (pkg.destino || pkg.guia) +
+          '», no de esta. ¿Juntar sus gastos con los de aquí igualmente?')) return;
+      const res = SplitCore.importar(store.split, pkg);
+      res.split.ultima = { fecha: new Date().toISOString(), nuevos: res.informe.nuevos, cambiados: res.informe.cambiados };
+      store.split = res.split;
+      splitEditId = null;
+      splitAviso = res.informe;
+      saveStore();
+      renderMeBudget();
+      const f = document.getElementById('split-aviso');
+      if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    r.readAsText(file);
+  }
+
+  function splitAvisoHTML(curr) {
+    if (!splitAviso) return '';
+    const a = splitAviso;
+    const partes = [];
+    if (!a.nuevos && !a.cambiados && !a.personasNuevas) partes.push('No había nada nuevo: los dos móviles ya tenían los mismos gastos');
+    else {
+      if (a.nuevos) partes.push(a.nuevos + (a.nuevos === 1 ? ' gasto nuevo' : ' gastos nuevos'));
+      if (a.cambiados) partes.push(a.cambiados + (a.cambiados === 1 ? ' gasto actualizado' : ' gastos actualizados'));
+      if (a.personasNuevas) partes.push(a.personasNuevas + (a.personasNuevas === 1 ? ' persona nueva' : ' personas nuevas'));
+    }
+    const desc = (g) => g.borrado ? 'borrado' : fmtMoney(eurosDeCent(g.cents), curr);
+    const conf = (a.conflictos || []).map(c =>
+      `<li>«${esc(c.ganador.desc)}» se cambió en los dos móviles: se queda <strong>${esc(desc(c.ganador))}</strong>` +
+      ` y se descarta ${esc(desc(c.perdedor))}.</li>`).join('');
+    return `
+      <div id="split-aviso" class="split-aviso" role="status">
+        <div class="split-aviso__t">🔄 Gastos juntados</div>
+        <div>${esc(partes.join(' · '))}.</div>
+        ${conf ? `<ul class="split-aviso__conf">${conf}</ul><div class="split-aviso__nota">Si la versión descartada era la buena, basta con corregir el gasto con el lápiz y volver a enviarlo.</div>` : ''}
+        ${a.descartados ? `<div class="split-aviso__nota">Se han ignorado ${a.descartados} registros que no tenían un formato válido.</div>` : ''}
+        <button type="button" class="exp-cancel" id="split-aviso-cerrar">Cerrar</button>
+      </div>`;
+  }
+
+  function splitSectionHTML(curr) {
+    const sp = store.split;
+    const today = todayISO();
+    const s = SplitCore.saldos(sp);
+    const pagos = SplitCore.liquidar(s.bal);
+    const vivas = sp.people.filter(p => !p.borrado).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    const vivos = sp.expenses.filter(g => !g.borrado)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.mod - a.mod);
+    const editando = splitEditId ? sp.expenses.find(g => g.id === splitEditId && !g.borrado) : null;
+    const lbl = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted)';
+    const inp = 'padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px';
+    const ult = sp.ultima ? new Date(sp.ultima.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+    return `
+      <hr class="divider" style="margin:24px 0 16px">
+      <div class="tool-card" style="border:2px solid var(--accent);border-radius:var(--radius)">
+        <div class="tool-card__title">👥 Gastos compartidos</div>
+        <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">Apunta quién paga cada gasto y para quién es. La guía calcula quién debe a quién, y se pueden juntar los gastos apuntados en varios móviles.</p>
+
+        ${splitAvisoHTML(curr)}
+
+        <div style="${lbl};margin-bottom:6px">Personas del grupo</div>
+        <div id="split-people" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          ${vivas.map(p => `
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg-elev);border-radius:999px;font-size:13px;font-weight:600">
+              ${esc(p.name)}
+              <button data-rm-person="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>
+            </span>`).join('')}
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:16px">
+          <input id="split-new-person" placeholder="Nombre" maxlength="40" style="flex:1;${inp}">
+          <button id="split-add-person" class="btn btn--primary btn--sm">Añadir</button>
+        </div>
+
+        ${vivas.length >= 2 ? `
+          <div style="${lbl};margin-bottom:6px">${editando ? 'Modificar pago' : 'Registrar pago'}</div>
+          <div class="${editando ? 'expense-form is-editing' : ''}" style="${editando ? 'display:block;padding:10px;margin-bottom:6px' : ''}">
+          <div style="display:grid;grid-template-columns:1fr 84px;gap:6px;margin-bottom:6px">
+            <input id="split-desc" placeholder="Concepto" maxlength="120" value="${editando ? esc(editando.desc) : ''}" style="${inp};min-width:0">
+            <input id="split-amount" type="text" inputmode="decimal" placeholder="€" value="${editando ? String(eurosDeCent(editando.cents)).replace('.', ',') : ''}" style="${inp}">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center">
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Pagó</label>
+              <select id="split-who" style="width:100%;${inp};margin-top:2px">
+                ${vivas.map(p => `<option value="${esc(p.id)}" ${editando && editando.paidBy === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Fecha</label>
+              <input id="split-date" type="date" value="${editando ? esc(editando.date || today) : today}" style="width:100%;${inp};margin-top:2px">
+            </div>
+            <button id="split-add-exp" class="btn btn--primary btn--sm" style="align-self:end;margin-bottom:1px" aria-label="${editando ? 'Guardar cambios' : 'Añadir pago'}">${editando ? '✓' : '+'}</button>
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600">¿Para quién es este gasto?</label>
+            <div id="split-for-whom" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+              ${vivas.map(p => `
+                <label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg-elev);border-radius:999px;font-size:12px;cursor:pointer;user-select:none">
+                  <input type="checkbox" value="${esc(p.id)}" ${!editando || editando.forWhom.indexOf(p.id) > -1 ? 'checked' : ''} style="accent-color:var(--accent);width:14px;height:14px">
+                  ${esc(p.name)}
+                </label>`).join('')}
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Por defecto, todas seleccionadas = gasto del grupo.</div>
+          </div>
+          ${editando ? '<button type="button" id="split-cancel" class="exp-cancel">Cancelar la modificación</button>' : ''}
+          </div>
+
+          ${vivos.length > 0 ? `
+            <div style="${lbl};margin:12px 0 6px">Historial de pagos</div>
+            <ul class="expense-list" style="margin-bottom:12px">
+              ${vivos.map(g => {
+                const para = g.forWhom.length >= s.activos.length ? 'todo el grupo' : g.forWhom.map(nombreDe).join(', ');
+                return `
+                <li class="expense-item ${g.id === splitEditId ? 'is-editing' : ''}">
+                  <div>
+                    <div class="expense-item__desc">${esc(g.desc)}</div>
+                    <div class="expense-item__cat">Pagó: ${esc(nombreDe(g.paidBy))} · Para: ${esc(para)} · ${esc(g.date ? fmtDate(g.date, { day: 'numeric', month: 'short' }) : '')}</div>
+                  </div>
+                  <span class="expense-item__amount">${fmtMoney(eurosDeCent(g.cents), curr)}</span>
+                  <button class="expense-item__edit" data-edit-split="${esc(g.id)}" aria-label="Modificar ${esc(g.desc)}">✎</button>
+                  <button class="expense-item__del" data-del-split="${esc(g.id)}" aria-label="Borrar ${esc(g.desc)}">✕</button>
+                </li>`;
+              }).join('')}
+            </ul>
+
+            <div style="${lbl};margin:12px 0 8px">Resumen</div>
+            <div style="background:var(--bg-elev);border-radius:var(--radius);padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-soft)">
+                <span>Gasto total del grupo</span>
+                <span style="font-weight:700;color:var(--text)">${fmtMoney(eurosDeCent(s.total), curr)}</span>
+              </div>
+              <hr class="divider" style="margin:6px 0 8px">
+              ${s.activos.map(p => {
+                const b = s.bal[p.id] || 0;
+                const color = b >= 0 ? 'var(--c-success)' : 'var(--c-danger)';
+                const label = b > 0 ? `le deben ${fmtMoney(eurosDeCent(b), curr)}` : b < 0 ? `debe ${fmtMoney(eurosDeCent(-b), curr)}` : 'saldado ✓';
+                return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
+                  <div>
+                    <span style="font-weight:700">${esc(p.name)}</span>
+                    <span style="color:var(--text-muted)"> · pagó ${fmtMoney(eurosDeCent(s.pagado[p.id] || 0), curr)}</span>
+                  </div>
+                  <span style="font-weight:700;color:${color}">${label}</span>
+                </div>`;
+              }).join('')}
+
+              ${pagos.length > 0 ? `
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin:14px 0 6px">💸 Para liquidar</div>
+                ${pagos.map(t => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--line)">
+                    <span><strong>${esc(nombreDe(t.from))}</strong> paga a <strong>${esc(nombreDe(t.to))}</strong></span>
+                    <span style="font-weight:700;color:var(--accent)">${fmtMoney(eurosDeCent(t.cents), curr)}</span>
+                  </div>`).join('')}
+              ` : ''}
+            </div>
+          ` : '<div class="empty-state" style="padding:16px 0">Añade un pago para ver el resumen.</div>'}
+        ` : vivas.length === 1 ? '<p style="font-size:13px;color:var(--text-muted)">Añade al menos 2 personas para usar los gastos compartidos.</p>' : ''}
+
+        <div style="${lbl};margin:18px 0 8px">Compartir y juntar</div>
+        <div class="split-acciones">
+          <button type="button" class="btn btn--ghost btn--sm" id="split-share" ${vivos.length ? '' : 'disabled'}>💬 Enviar resumen</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="split-export" ${sp.people.length ? '' : 'disabled'}>📤 Enviar mis gastos</button>
+          <button type="button" class="btn btn--primary btn--sm" id="split-import">📥 Importar gastos</button>
+          <input type="file" id="split-file" accept=".json,application/json,text/plain" hidden>
+        </div>
+        <p class="backup-note">
+          <strong>Enviar resumen</strong> manda por WhatsApp un texto con lo que ha pagado cada persona y quién debe a quién: es solo para leer.
+          Para <strong>juntar los gastos</strong> de dos móviles, uno pulsa <em>Enviar mis gastos</em> y manda el archivo; el otro lo guarda
+          en Archivos y lo abre con <em>Importar gastos</em>. Si después el segundo hace lo mismo hacia el primero, los dos quedan iguales.
+          Se puede repetir las veces que haga falta: nada se duplica ni se pierde.
+          ${ult ? `<br>Última vez que se juntaron gastos en este móvil: ${esc(ult)}.` : ''}
+        </p>
+      </div>
+    `;
+  }
+
+  function wireSplit(curr) {
+    const yo = DISPOSITIVO;
+    const guardar = () => { saveStore(); renderMeBudget(); };
+
+    const cerrar = document.getElementById('split-aviso-cerrar');
+    if (cerrar) cerrar.addEventListener('click', () => { splitAviso = null; renderMeBudget(); });
+
+    const addPersonBtn = document.getElementById('split-add-person');
+    const newPersonInp = document.getElementById('split-new-person');
+    if (addPersonBtn) {
+      const doAddPerson = () => {
+        const name = newPersonInp.value.trim().slice(0, 40);
+        const id = SplitCore.idPersona(name);
+        if (!id) return;
+        const ya = store.split.people.find(p => p.id === id);
+        if (ya && !ya.borrado) { toast(ya.name + ' ya está en la lista'); return; }
+        if (ya) {
+          store.split.people = store.split.people.map(p => p.id === id ? SplitCore.editar(p, { name, borrado: false }, yo) : p);
+        } else {
+          store.split.people.push({ id, name, rev: 1, autor: yo, mod: Date.now(), borrado: false });
+        }
+        guardar();
+      };
+      addPersonBtn.addEventListener('click', doAddPerson);
+      newPersonInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddPerson(); } });
+    }
+
+    document.querySelectorAll('[data-rm-person]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.rmPerson;
+        const usado = store.split.expenses.some(g => !g.borrado && (g.paidBy === id || g.forWhom.indexOf(id) > -1));
+        if (usado) {
+          alert(nombreDe(id) + ' aparece en algún gasto. Para quitar a esta persona, antes hay que borrar o modificar esos gastos.');
+          return;
+        }
+        store.split.people = store.split.people.map(p => p.id === id ? SplitCore.editar(p, { borrado: true }, yo) : p);
+        guardar();
+      });
+    });
+
+    const addSplitBtn = document.getElementById('split-add-exp');
+    if (addSplitBtn) {
+      addSplitBtn.addEventListener('click', () => {
+        const desc = document.getElementById('split-desc').value.trim().slice(0, 120);
+        const cents = SplitCore.aCentimos(numDec(document.getElementById('split-amount').value));
+        const paidBy = document.getElementById('split-who').value;
+        const date = document.getElementById('split-date').value || todayISO();
+        const forWhom = [];
+        document.querySelectorAll('#split-for-whom input[type="checkbox"]').forEach(cb => { if (cb.checked) forWhom.push(cb.value); });
+        if (!forWhom.length) { alert('Selecciona al menos una persona para la que es el gasto.'); return; }
+        if (!desc || !(cents > 0)) return;
+        const datos = { desc, cents, paidBy, forWhom: forWhom.slice().sort(), date };
+        if (splitEditId) {
+          store.split.expenses = store.split.expenses.map(g => g.id === splitEditId ? SplitCore.editar(g, datos, yo) : g);
+          splitEditId = null;
+          toast('Pago modificado');
+        } else {
+          store.split.expenses.push(Object.assign({ id: SplitCore.nuevoId('g'), rev: 1, autor: yo, mod: Date.now(), borrado: false }, datos));
+        }
+        guardar();
+      });
+    }
+
+    const cancel = document.getElementById('split-cancel');
+    if (cancel) cancel.addEventListener('click', () => { splitEditId = null; renderMeBudget(); });
+
+    document.querySelectorAll('[data-edit-split]').forEach(b => {
+      b.addEventListener('click', () => {
+        splitEditId = b.dataset.editSplit;
+        renderMeBudget();
+        const f = document.getElementById('split-desc');
+        if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus(); }
+      });
+    });
+
+    document.querySelectorAll('[data-del-split]').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.delSplit;
+        const g = store.split.expenses.find(x => x.id === id);
+        if (!g) return;
+        if (!confirm('¿Borrar «' + g.desc + '» (' + fmtMoney(eurosDeCent(g.cents), curr) + ')?')) return;
+        // Borrar es marcar: si se quitara, el otro móvil lo devolvería al juntar los gastos
+        store.split.expenses = store.split.expenses.map(x => x.id === id ? SplitCore.editar(x, { borrado: true }, yo) : x);
+        if (splitEditId === id) splitEditId = null;
+        guardar();
+      });
+    });
+
+    const bShare = document.getElementById('split-share');
+    if (bShare) bShare.addEventListener('click', () => compartirResumen(curr));
+    const bExp = document.getElementById('split-export');
+    if (bExp) bExp.addEventListener('click', enviarGastos);
+    const bImp = document.getElementById('split-import');
+    const fInp = document.getElementById('split-file');
+    if (bImp && fInp) {
+      bImp.addEventListener('click', () => fInp.click());
+      fInp.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) importarGastos(f);
+      });
+    }
+  }
+
   let budgetEditId = null;       // gasto que se está modificando, si lo hay
 
   function renderMeBudget() {
@@ -5572,10 +6188,6 @@ body.is-offline .offline-chip { display: inline-flex; }
           other: bd.other || 0
         }
       };
-    }
-    // Inicializar gastos compartidos si no existe
-    if (!store.split) {
-      store.split = { people: [], expenses: [] };
     }
 
     const be = store.budget_edit;
@@ -5657,166 +6269,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     `;
 
     // --- Sección gastos compartidos ---
-    const sp = store.split;
-    const today = todayISO();
-
-    // Calcular balances netos: para cada gasto, cada beneficiario debe su parte proporcional
-    const balances = {}; // balance positivo = le deben, negativo = debe
-    sp.people.forEach(p => { balances[p] = 0; });
-    const splitGrandTotal = sp.expenses.reduce((s, e) => s + e.amount, 0);
-
-    sp.expenses.forEach(e => {
-      const beneficiaries = (e.forWhom && e.forWhom.length > 0) ? e.forWhom : sp.people;
-      const share = e.amount / beneficiaries.length;
-      // El pagador adelanta el total
-      balances[e.paidBy] = (balances[e.paidBy] || 0) + e.amount;
-      // Cada beneficiario "consume" su parte
-      beneficiaries.forEach(b => {
-        balances[b] = (balances[b] || 0) - share;
-      });
-    });
-
-    // Calcular transferencias mínimas para liquidar
-    function calcTransfers(bal) {
-      const debtors = []; // deben dinero (balance negativo)
-      const creditors = []; // les deben (balance positivo)
-      Object.keys(bal).forEach(p => {
-        const b = Math.round(bal[p] * 100) / 100;
-        if (b < -0.01) debtors.push({ name: p, amount: -b });
-        else if (b > 0.01) creditors.push({ name: p, amount: b });
-      });
-      // Ordenar de mayor a menor para minimizar transferencias
-      debtors.sort((a,b) => b.amount - a.amount);
-      creditors.sort((a,b) => b.amount - a.amount);
-
-      const transfers = [];
-      let di = 0, ci = 0;
-      while (di < debtors.length && ci < creditors.length) {
-        const pay = Math.min(debtors[di].amount, creditors[ci].amount);
-        if (pay > 0.01) {
-          transfers.push({ from: debtors[di].name, to: creditors[ci].name, amount: Math.round(pay * 100) / 100 });
-        }
-        debtors[di].amount -= pay;
-        creditors[ci].amount -= pay;
-        if (debtors[di].amount < 0.01) di++;
-        if (creditors[ci].amount < 0.01) ci++;
-      }
-      return transfers;
-    }
-
-    const transfers = sp.expenses.length > 0 ? calcTransfers({...balances}) : [];
-
-    // Cuánto ha pagado cada persona en total
-    const totalPaid = {};
-    sp.people.forEach(p => { totalPaid[p] = 0; });
-    sp.expenses.forEach(e => { totalPaid[e.paidBy] = (totalPaid[e.paidBy] || 0) + e.amount; });
-
-    // HTML de la sección
-    const splitHTML = `
-      <hr class="divider" style="margin:24px 0 16px">
-      <div class="tool-card" style="border:2px solid var(--accent);border-radius:var(--radius)">
-        <div class="tool-card__title">👥 Gastos compartidos</div>
-        <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">Añade viajeros, registra quién paga cada gasto y para quién es. Al final del viaje, verás quién debe pagar a quién.</p>
-
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px">Viajeros</div>
-        <div id="split-people" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          ${sp.people.map((p, i) => `
-            <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg-elev);border-radius:999px;font-size:13px;font-weight:600">
-              ${esc(p)}
-              <button data-rm-person="${i}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>
-            </span>`).join('')}
-        </div>
-        <div style="display:flex;gap:6px;margin-bottom:16px">
-          <input id="split-new-person" placeholder="Nombre" style="flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px">
-          <button id="split-add-person" class="btn btn--primary btn--sm">Añadir</button>
-        </div>
-
-        ${sp.people.length >= 2 ? `
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px">Registrar pago</div>
-          <div style="display:grid;grid-template-columns:1fr 70px;gap:6px;margin-bottom:6px">
-            <input id="split-desc" placeholder="Concepto" style="padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;min-width:0">
-            <input id="split-amount" type="text" inputmode="decimal" placeholder="€" style="padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center">
-            <div>
-              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Pagó</label>
-              <select id="split-who" style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;margin-top:2px">
-                ${sp.people.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Fecha</label>
-              <input id="split-date" type="date" value="${today}" style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;margin-top:2px">
-            </div>
-            <button id="split-add-exp" class="btn btn--primary btn--sm" style="align-self:end;margin-bottom:1px">+</button>
-          </div>
-          <div style="margin-bottom:12px">
-            <label style="font-size:11px;color:var(--text-muted);font-weight:600">¿Para quién es este gasto?</label>
-            <div id="split-for-whom" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
-              ${sp.people.map(p => `
-                <label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg-elev);border-radius:999px;font-size:12px;cursor:pointer;user-select:none">
-                  <input type="checkbox" value="${esc(p)}" checked style="accent-color:var(--accent);width:14px;height:14px">
-                  ${esc(p)}
-                </label>`).join('')}
-            </div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Por defecto, todos seleccionados = gasto del grupo.</div>
-          </div>
-
-          ${sp.expenses.length > 0 ? `
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:12px 0 6px">Historial de pagos</div>
-            <ul class="expense-list" style="margin-bottom:12px">
-              ${sp.expenses.slice().reverse().map((e, ri) => {
-                const idx = sp.expenses.length - 1 - ri;
-                const forLabel = (e.forWhom && e.forWhom.length > 0 && e.forWhom.length < sp.people.length)
-                  ? e.forWhom.join(', ')
-                  : 'todos';
-                return `
-                <li class="expense-item" style="grid-template-columns:1fr auto auto">
-                  <div>
-                    <div class="expense-item__desc">${esc(e.desc)}</div>
-                    <div class="expense-item__cat">Pagó: ${esc(e.paidBy)} · Para: ${esc(forLabel)} · ${esc(e.date || '')}</div>
-                  </div>
-                  <span class="expense-item__amount">${fmtMoney(e.amount, curr)}</span>
-                  <button class="expense-item__del" data-del-split="${idx}">✕</button>
-                </li>`;
-              }).join('')}
-            </ul>
-
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:12px 0 8px">Resumen</div>
-            <div style="background:var(--bg-elev);border-radius:var(--radius);padding:12px 14px">
-              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-soft)">
-                <span>Gasto total del grupo</span>
-                <span style="font-weight:700;color:var(--text)">${fmtMoney(splitGrandTotal, curr)}</span>
-              </div>
-              <hr class="divider" style="margin:6px 0 8px">
-              ${sp.people.map(p => {
-                const paid = totalPaid[p] || 0;
-                const bal = Math.round((balances[p] || 0) * 100) / 100;
-                const color = bal >= 0 ? 'var(--c-success)' : 'var(--c-danger)';
-                const label = bal > 0.01 ? `le deben ${fmtMoney(bal, curr)}` : bal < -0.01 ? `debe ${fmtMoney(-bal, curr)}` : 'saldado ✓';
-                return `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
-                  <div>
-                    <span style="font-weight:700">${esc(p)}</span>
-                    <span style="color:var(--text-muted)"> · pagó ${fmtMoney(paid, curr)}</span>
-                  </div>
-                  <span style="font-weight:700;color:${color}">${label}</span>
-                </div>`;
-              }).join('')}
-
-              ${transfers.length > 0 ? `
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin:14px 0 6px">💸 Para liquidar</div>
-                ${transfers.map(t => `
-                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--line)">
-                    <span><strong>${esc(t.from)}</strong> paga a <strong>${esc(t.to)}</strong></span>
-                    <span style="font-weight:700;color:var(--accent)">${fmtMoney(t.amount, curr)}</span>
-                  </div>`).join('')}
-              ` : ''}
-            </div>
-          ` : '<div class="empty-state" style="padding:16px 0">Añade un pago para ver el resumen.</div>'}
-        ` : sp.people.length === 1 ? '<p style="font-size:13px;color:var(--text-muted)">Añade al menos 2 viajeros para usar los gastos compartidos.</p>' : ''}
-      </div>
-    `;
+    const splitHTML = splitSectionHTML(curr);
 
     paneEl.innerHTML = budgetHTML + splitHTML;
 
@@ -5890,64 +6343,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
 
     // --- Listeners para gastos compartidos ---
-    const addPersonBtn = document.getElementById('split-add-person');
-    const newPersonInp = document.getElementById('split-new-person');
-    if (addPersonBtn) {
-      const doAddPerson = () => {
-        const name = newPersonInp.value.trim();
-        if (!name || store.split.people.includes(name)) return;
-        store.split.people.push(name);
-        saveStore();
-        renderMeBudget();
-      };
-      addPersonBtn.addEventListener('click', doAddPerson);
-      newPersonInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddPerson(); } });
-    }
-
-    document.querySelectorAll('[data-rm-person]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.rmPerson);
-        const removed = store.split.people[idx];
-        store.split.people.splice(idx, 1);
-        store.split.expenses = store.split.expenses.filter(e => e.paidBy !== removed);
-        // También limpiar de forWhom
-        store.split.expenses.forEach(e => {
-          if (e.forWhom) e.forWhom = e.forWhom.filter(p => p !== removed);
-        });
-        saveStore();
-        renderMeBudget();
-      });
-    });
-
-    const addSplitBtn = document.getElementById('split-add-exp');
-    if (addSplitBtn) {
-      addSplitBtn.addEventListener('click', () => {
-        const desc = document.getElementById('split-desc').value.trim();
-        const amount = numDec(document.getElementById('split-amount').value);
-        const who = document.getElementById('split-who').value;
-        const date = document.getElementById('split-date').value || todayISO();
-        // Leer beneficiarios seleccionados
-        const checkboxes = document.querySelectorAll('#split-for-whom input[type="checkbox"]');
-        const forWhom = [];
-        checkboxes.forEach(cb => { if (cb.checked) forWhom.push(cb.value); });
-        if (!desc || !amount || isNaN(amount) || !who || forWhom.length === 0) {
-          if (forWhom.length === 0) alert('Selecciona al menos una persona como beneficiario del gasto.');
-          return;
-        }
-        store.split.expenses.push({ desc, amount, paidBy: who, forWhom, date });
-        saveStore();
-        renderMeBudget();
-      });
-    }
-
-    document.querySelectorAll('[data-del-split]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.delSplit);
-        store.split.expenses.splice(idx, 1);
-        saveStore();
-        renderMeBudget();
-      });
-    });
+    wireSplit(curr);
   }
 
   function getPackingData() {
