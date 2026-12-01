@@ -1110,8 +1110,19 @@ body.is-offline .offline-chip { display: inline-flex; }
 }
 
 /* Gastos compartidos: compartir, juntar y aviso del resultado */
-.split-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Dos botones para juntar gastos, lado a lado, y debajo el resumen, destacado */
+.split-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.split-acciones .btn { justify-content: center; }
+.split-acciones .split-acciones__resumen { grid-column: 1 / -1; padding-top: 9px; padding-bottom: 9px; font-size: 13px; }
 .split-acciones .btn[disabled] { opacity: .45; pointer-events: none; }
+/* El grupo: primero se forma y se cierra; después solo se registran pagos */
+.split-grupo-ok { width: 100%; justify-content: center; margin: 4px 0 16px; padding-top: 9px; padding-bottom: 9px; }
+.split-grupo-nota { font-size: 12px; color: var(--text-muted); margin: -2px 0 14px; line-height: 1.45; }
+.split-grupo-cambiar {
+  font: inherit; font-size: 12px; background: none; border: 0; color: var(--text-muted);
+  text-decoration: underline; cursor: pointer; padding: 0; margin-left: 2px;
+}
+.bd-nota-comp { font-size: 11.5px; color: var(--text-muted); text-align: right; margin-top: 2px; }
 .split-aviso {
   margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius);
   background: color-mix(in srgb, var(--c-success) 12%, var(--bg-card));
@@ -2783,7 +2794,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     }
   ],
   "generation_metadata": {
-    "generated_at": "2026-11-29T23:30:00Z",
+    "generated_at": "2026-12-01T11:15:00Z",
     "schema_version": "1.2",
     "claude_model": "Claude Opus 5.5",
     "web_search_count": 25,
@@ -2908,6 +2919,10 @@ body.is-offline .offline-chip { display: inline-flex; }
     const RE_GASTO = /^g_[a-z0-9-]{4,60}$/;
     const RE_AUTOR = /^d_[a-z0-9-]{4,40}$/;
     const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+    // Partidas del presupuesto. El pago guarda la clave, nunca el nombre visible:
+    // así renombrar una partida no rompe nada y cada móvil ve sus propios nombres.
+    const PARTIDAS = ['flights', 'accommodation', 'transport', 'food', 'activities', 'shopping', 'other'];
+    const partida = (c) => (PARTIDAS.indexOf(c) > -1 ? c : 'other');
 
     function nuevoId(prefijo) {
       let hex = '';
@@ -2936,7 +2951,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     // saber si dos versiones dicen lo mismo y como último desempate fijo.
     function contenido(r) {
       if (r.id && r.id.indexOf('p_') === 0) return JSON.stringify([r.name, !!r.borrado]);
-      return JSON.stringify([r.desc, r.cents, r.paidBy, (r.forWhom || []).slice().sort(), r.date || '', !!r.borrado]);
+      return JSON.stringify([r.desc, r.cents, r.paidBy, (r.forWhom || []).slice().sort(), r.date || '', partida(r.cat), !!r.borrado]);
     }
 
     // true si «b» debe sustituir a «a» (mismo id). No depende del reloj.
@@ -2993,7 +3008,7 @@ body.is-offline .offline-chip { display: inline-flex; }
       if (!desc) return null;
       const date = RE_FECHA.test(g.date || '') ? g.date : '';
       return { id: g.id, desc, cents: g.cents, paidBy: g.paidBy,
-               forWhom: Array.from(new Set(g.forWhom)).sort(), date,
+               forWhom: Array.from(new Set(g.forWhom)).sort(), date, cat: partida(g.cat),
                rev: g.rev, autor: g.autor, mod: Number(g.mod) || 0, borrado: g.borrado === true };
     }
 
@@ -3004,7 +3019,7 @@ body.is-offline .offline-chip { display: inline-flex; }
         return { v: 2,
                  people: (sp.people || []).map(validarPersona).filter(Boolean),
                  expenses: (sp.expenses || []).map(validarGasto).filter(Boolean),
-                 ultima: sp.ultima || null };
+                 ultima: sp.ultima || null, cerrado: sp.cerrado === true };
       }
       const ahora = Date.now();
       const personas = new Map();
@@ -3022,10 +3037,11 @@ body.is-offline .offline-chip { display: inline-flex; }
         const pagador = persona(e.paidBy);
         const para = (Array.isArray(e.forWhom) && e.forWhom.length ? e.forWhom.map(persona) : todos).filter(Boolean);
         const g = validarGasto({ id: nuevoId('g'), desc: e.desc, cents: aCentimos(e.amount), paidBy: pagador,
-                                 forWhom: para, date: e.date || '', rev: 1, autor: yo, mod: ahora, borrado: false });
+                                 forWhom: para, date: e.date || '', cat: 'other', rev: 1, autor: yo, mod: ahora, borrado: false });
         if (g) gastos.push(g);
       });
-      return { v: 2, people: Array.from(personas.values()), expenses: gastos, ultima: null };
+      return { v: 2, people: Array.from(personas.values()), expenses: gastos, ultima: null,
+               cerrado: gastos.length > 0 };
     }
 
     // Personas que cuentan: las no borradas y cualquiera que aparezca en un
@@ -3102,14 +3118,24 @@ body.is-offline .offline-chip { display: inline-flex; }
       });
       const fg = fundir(sp.expenses, gastos);
       return {
-        split: { v: 2, people: fp.lista, expenses: fg.lista.slice(0, TOPE_GASTOS), ultima: sp.ultima || null },
+        split: { v: 2, people: fp.lista, expenses: fg.lista.slice(0, TOPE_GASTOS), ultima: sp.ultima || null,
+                 cerrado: sp.cerrado === true },
         informe: { nuevos: fg.nuevos, cambiados: fg.cambiados, personasNuevas: fp.nuevos,
                    conflictos: fg.conflictos, descartados }
       };
     }
 
+    // Lo gastado en pagos compartidos, en céntimos y por partida. Cuenta el
+    // importe completo de cada pago: el presupuesto de la guía es del grupo.
+    function porPartida(sp) {
+      const r = {};
+      PARTIDAS.forEach(k => { r[k] = 0; });
+      sp.expenses.filter(g => !g.borrado).forEach(g => { r[partida(g.cat)] += g.cents; });
+      return r;
+    }
+
     return { nuevoId, idPersona, aCentimos, gana, editar, fundir, migrar, validarPersona, validarGasto,
-             personasActivas, saldos, liquidar, paquete, importar, contenido };
+             personasActivas, saldos, liquidar, paquete, importar, contenido, porPartida, PARTIDAS };
   })();
   /*SPLITCORE:FIN*/
 
@@ -4487,7 +4513,11 @@ body.is-offline .offline-chip { display: inline-flex; }
     var exp = (store.expenses || []).map(function (e) {
       return '<tr><td>' + pe(e.desc) + '</td><td>' + pe(L[e.category] || e.category) + '</td>' +
              '<td class="num">' + pe(fmtMoney(e.amount, cur)) + '</td></tr>';
-    }).join('');
+    }).join('') + ((store.split && store.split.expenses) || []).filter(function (g) { return !g.borrado; })
+      .map(function (g) {
+        return '<tr><td>' + pe(g.desc) + ' (compartido)</td><td>' + pe(L[g.cat] || L.other) + '</td>' +
+               '<td class="num">' + pe(fmtMoney(g.cents / 100, cur)) + '</td></tr>';
+      }).join('');
     return '<div class="pr-sec"><h2 class="pr-h2">Presupuesto</h2>' +
       '<table class="pr-table"><tr><th>Partida</th><th class="num">Importe</th></tr>' + rows +
       '<tr><th>Total presupuestado</th><th class="num">' + pe(fmtMoney(total, cur)) + '</th></tr></table>' +
@@ -5574,8 +5604,15 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
 
   // --- ME (checklist, presupuesto, packing, herramientas) --
+  // Lo gastado incluye los gastos propios y los pagos compartidos del grupo,
+  // estos por su importe completo. Se suma en céntimos para no arrastrar decimales.
+  function totalCompartido() {
+    const pp = SplitCore.porPartida(store.split);
+    return Object.keys(pp).reduce((s, k) => s + pp[k], 0) / 100;
+  }
   function totalExpenses() {
-    return store.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const propios = store.expenses.reduce((sum, e) => sum + Math.round((Number(e.amount) || 0) * 100), 0);
+    return propios / 100 + totalCompartido();
   }
   function overallProgress() {
     const allKeys = DATA.days.flatMap(d => (d.timeline || []).map((_, idx) => `d${d.day}_t${idx}`));
@@ -5896,6 +5933,7 @@ body.is-offline .offline-chip { display: inline-flex; }
       splitAviso = res.informe;
       saveStore();
       renderMeBudget();
+      renderMeOverview();
       const f = document.getElementById('split-aviso');
       if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' });
     };
@@ -5935,6 +5973,11 @@ body.is-offline .offline-chip { display: inline-flex; }
     const vivos = sp.expenses.filter(g => !g.borrado)
       .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.mod - a.mod);
     const editando = splitEditId ? sp.expenses.find(g => g.id === splitEditId && !g.borrado) : null;
+    // El grupo se cierra al empezar a anotar: desde ahí no se añaden personas.
+    // Con pagos ya anotados está cerrado siempre, también si llegan de otro móvil.
+    const cerrado = sp.cerrado === true || vivos.length > 0;
+    const bdL = budgetLabels();
+    const catSel = editando ? (editando.cat || 'other') : (BD_KEYS.indexOf(store.split_ultima_partida) > -1 ? store.split_ultima_partida : 'food');
     const lbl = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted)';
     const inp = 'padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px';
     const ult = sp.ultima ? new Date(sp.ultima.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -5952,20 +5995,33 @@ body.is-offline .offline-chip { display: inline-flex; }
           ${vivas.map(p => `
             <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg-elev);border-radius:999px;font-size:13px;font-weight:600">
               ${esc(p.name)}
-              <button data-rm-person="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>
+              ${cerrado ? '' : `<button data-rm-person="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>`}
             </span>`).join('')}
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:16px">
-          <input id="split-new-person" placeholder="Nombre" maxlength="40" style="flex:1;${inp}">
-          <button id="split-add-person" class="btn btn--primary btn--sm">Añadir</button>
-        </div>
+        ${cerrado ? `
+          <p class="split-grupo-nota">Grupo cerrado.${vivos.length ? '' : ' <button type="button" class="split-grupo-cambiar" id="split-grupo-abrir">Cambiar el grupo</button>'}</p>
+        ` : `
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <input id="split-new-person" placeholder="Nombre de la persona" maxlength="40" style="flex:1;${inp}">
+            <button id="split-add-person" class="btn btn--ghost btn--sm" aria-label="Añadir persona al grupo">+ Persona</button>
+          </div>
+          ${vivas.length >= 2
+            ? `<button type="button" id="split-grupo-ok" class="btn btn--primary btn--sm split-grupo-ok">✓ Grupo completo: empezar a anotar pagos</button>`
+            : `<p class="split-grupo-nota">Añade a todas las personas que van a compartir gastos. Cuando estén todas, se cierra el grupo y se empiezan a anotar los pagos.</p>`}
+        `}
 
-        ${vivas.length >= 2 ? `
+        ${cerrado && vivas.length >= 2 ? `
           <div style="${lbl};margin-bottom:6px">${editando ? 'Modificar pago' : 'Registrar pago'}</div>
           <div class="${editando ? 'expense-form is-editing' : ''}" style="${editando ? 'display:block;padding:10px;margin-bottom:6px' : ''}">
           <div style="display:grid;grid-template-columns:1fr 84px;gap:6px;margin-bottom:6px">
             <input id="split-desc" placeholder="Concepto" maxlength="120" value="${editando ? esc(editando.desc) : ''}" style="${inp};min-width:0">
             <input id="split-amount" type="text" inputmode="decimal" placeholder="€" value="${editando ? String(eurosDeCent(editando.cents)).replace('.', ',') : ''}" style="${inp}">
+          </div>
+          <div style="margin-bottom:6px">
+            <label for="split-cat" style="font-size:11px;color:var(--text-muted);font-weight:600">Partida del presupuesto</label>
+            <select id="split-cat" style="width:100%;${inp};margin-top:2px">
+              ${BD_KEYS.map(k => `<option value="${k}" ${catSel === k ? 'selected' : ''}>${esc(bdL[k])}</option>`).join('')}
+            </select>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center">
             <div>
@@ -6003,7 +6059,7 @@ body.is-offline .offline-chip { display: inline-flex; }
                 <li class="expense-item ${g.id === splitEditId ? 'is-editing' : ''}">
                   <div>
                     <div class="expense-item__desc">${esc(g.desc)}</div>
-                    <div class="expense-item__cat">Pagó: ${esc(nombreDe(g.paidBy))} · Para: ${esc(para)} · ${esc(g.date ? fmtDate(g.date, { day: 'numeric', month: 'short' }) : '')}</div>
+                    <div class="expense-item__cat">${esc(bdL[g.cat] || bdL.other)} · Pagó: ${esc(nombreDe(g.paidBy))} · Para: ${esc(para)} · ${esc(g.date ? fmtDate(g.date, { day: 'numeric', month: 'short' }) : '')}</div>
                   </div>
                   <span class="expense-item__amount">${fmtMoney(eurosDeCent(g.cents), curr)}</span>
                   <button class="expense-item__edit" data-edit-split="${esc(g.id)}" aria-label="Modificar ${esc(g.desc)}">✎</button>
@@ -6043,20 +6099,22 @@ body.is-offline .offline-chip { display: inline-flex; }
               ` : ''}
             </div>
           ` : '<div class="empty-state" style="padding:16px 0">Añade un pago para ver el resumen.</div>'}
-        ` : vivas.length === 1 ? '<p style="font-size:13px;color:var(--text-muted)">Añade al menos 2 personas para usar los gastos compartidos.</p>' : ''}
+        ` : ''}
 
         <div style="${lbl};margin:18px 0 8px">Compartir y juntar</div>
         <div class="split-acciones">
-          <button type="button" class="btn btn--ghost btn--sm" id="split-share" ${vivos.length ? '' : 'disabled'}>💬 Enviar resumen</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="split-import">📥 Importar gastos</button>
           <button type="button" class="btn btn--ghost btn--sm" id="split-export" ${sp.people.length ? '' : 'disabled'}>📤 Enviar mis gastos</button>
-          <button type="button" class="btn btn--primary btn--sm" id="split-import">📥 Importar gastos</button>
+          <button type="button" class="btn btn--primary btn--sm split-acciones__resumen" id="split-share" ${vivos.length ? '' : 'disabled'}>💬 Enviar resumen</button>
           <input type="file" id="split-file" accept=".json,application/json,text/plain" hidden>
         </div>
         <p class="backup-note">
-          <strong>Enviar resumen</strong> manda por WhatsApp un texto con lo que ha pagado cada persona y quién debe a quién: es solo para leer.
           Para <strong>juntar los gastos</strong> de dos móviles, uno pulsa <em>Enviar mis gastos</em> y manda el archivo; el otro lo guarda
           en Archivos y lo abre con <em>Importar gastos</em>. Si después el segundo hace lo mismo hacia el primero, los dos quedan iguales.
-          Se puede repetir las veces que haga falta: nada se duplica ni se pierde.
+          Se puede repetir las veces que haga falta: nada se duplica ni se pierde.<br>
+          <strong>Enviar resumen</strong> manda por WhatsApp un texto con lo que ha pagado cada persona y quién debe a quién: es solo para leer.<br>
+          Cada pago suma completo en su partida del presupuesto. Lo que se paga para varias personas conviene anotarlo
+          solo aquí, y no también en <em>Añadir gasto</em>, para que no cuente dos veces.
           ${ult ? `<br>Última vez que se juntaron gastos en este móvil: ${esc(ult)}.` : ''}
         </p>
       </div>
@@ -6065,7 +6123,8 @@ body.is-offline .offline-chip { display: inline-flex; }
 
   function wireSplit(curr) {
     const yo = DISPOSITIVO;
-    const guardar = () => { saveStore(); renderMeBudget(); };
+    // Los pagos compartidos cambian lo gastado: se repinta también el resumen de Yo
+    const guardar = () => { saveStore(); renderMeBudget(); renderMeOverview(); };
 
     const cerrar = document.getElementById('split-aviso-cerrar');
     if (cerrar) cerrar.addEventListener('click', () => { splitAviso = null; renderMeBudget(); });
@@ -6090,6 +6149,20 @@ body.is-offline .offline-chip { display: inline-flex; }
       newPersonInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddPerson(); } });
     }
 
+    const grupoOk = document.getElementById('split-grupo-ok');
+    if (grupoOk) grupoOk.addEventListener('click', () => {
+      const nombres = store.split.people.filter(p => !p.borrado).map(p => p.name)
+        .sort((a, b) => a.localeCompare(b, 'es'));
+      if (!confirm('El grupo queda formado por ' + nombres.join(', ') + '. Después no se podrán añadir más personas. ¿Empezar a anotar pagos?')) return;
+      store.split.cerrado = true;
+      guardar();
+    });
+    const grupoAbrir = document.getElementById('split-grupo-abrir');
+    if (grupoAbrir) grupoAbrir.addEventListener('click', () => {
+      store.split.cerrado = false;
+      guardar();
+    });
+
     document.querySelectorAll('[data-rm-person]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.rmPerson;
@@ -6110,11 +6183,14 @@ body.is-offline .offline-chip { display: inline-flex; }
         const cents = SplitCore.aCentimos(numDec(document.getElementById('split-amount').value));
         const paidBy = document.getElementById('split-who').value;
         const date = document.getElementById('split-date').value || todayISO();
+        const catEl = document.getElementById('split-cat');
+        const cat = catEl && BD_KEYS.indexOf(catEl.value) > -1 ? catEl.value : 'other';
         const forWhom = [];
         document.querySelectorAll('#split-for-whom input[type="checkbox"]').forEach(cb => { if (cb.checked) forWhom.push(cb.value); });
         if (!forWhom.length) { alert('Selecciona al menos una persona para la que es el gasto.'); return; }
         if (!desc || !(cents > 0)) return;
-        const datos = { desc, cents, paidBy, forWhom: forWhom.slice().sort(), date };
+        const datos = { desc, cents, paidBy, forWhom: forWhom.slice().sort(), date, cat };
+        store.split_ultima_partida = cat;     // la próxima vez se propone la misma
         if (splitEditId) {
           store.split.expenses = store.split.expenses.map(g => g.id === splitEditId ? SplitCore.editar(g, datos, yo) : g);
           splitEditId = null;
@@ -6203,6 +6279,10 @@ body.is-offline .offline-chip { display: inline-flex; }
       const k = bdKeys.indexOf(e.category) > -1 ? e.category : 'other';
       gastadoPor[k] += Number(e.amount) || 0;
     });
+    // Los pagos compartidos suman en su partida igual que los gastos propios
+    const compPor = SplitCore.porPartida(store.split);
+    bdKeys.forEach(k => { gastadoPor[k] = Math.round(gastadoPor[k] * 100 + compPor[k]) / 100; });
+    const totalComp = totalCompartido();
     const editando = store.expenses.find(e => e.id === budgetEditId) || null;
 
 
@@ -6236,6 +6316,7 @@ body.is-offline .offline-chip { display: inline-flex; }
           <span class="budget-row__label">Gastado</span>
           <span class="budget-row__value">${fmtMoney(totalExp, curr)}</span>
         </div>
+        ${totalComp ? `<div class="bd-nota-comp">De ello, ${fmtMoney(totalComp, curr)} en gastos compartidos.</div>` : ''}
         <div class="budget-progress">
           <div class="budget-progress__fill ${totalExp > budgetTotal ? 'is-over' : ''}" style="width:${Math.min(100, budgetTotal ? (totalExp/budgetTotal)*100 : 0)}%"></div>
         </div>
