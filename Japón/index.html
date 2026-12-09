@@ -5485,7 +5485,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-12-09T23:05:00Z",
+  "generated_at": "2026-12-10T00:35:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
   "web_search_count": 37,
@@ -6370,12 +6370,28 @@ html.tour-on, html.tour-on body { overflow: hidden; }
       x: 'Todo lo que toquéis aquí —notas, gastos, fotos y lo que marquéis— se queda en este móvil: ' +
          'no hay cuenta ni contraseña, y funciona sin cobertura. Medio minuto y sabréis dónde está cada cosa.'
     }, {
+      page: 'home', sels: hayFrases ? cab : cab.slice(1), t: 'Los botones de arriba',
+      x: (hayFrases ? '語 abre el manual de frases por situaciones, que funciona sin internet y las ' +
+                      'enseña en grande o las pronuncia. ' : '') +
+         'La lupa busca en toda la guía a la vez: un templo, «paraguas», «propina». Aa cambia el tamaño ' +
+         'del texto en cuatro pasos. Y la luna pasa a fondo oscuro, que de noche y en el avión se ' +
+         'agradece; vuelve a tocarla para el fondo claro.'
+    }, {
+      page: 'days', sels: [['.days-list', '.base-head'], ['[data-tab="days"]']],
+      t: 'El itinerario, día a día',
+      x: 'La sección más usada del viaje. Los días vienen agrupados por ciudad y, al abrir uno, está ' +
+         'todo lo de esa jornada: las horas con el tiempo de cada trayecto, cuándo amanece y anochece, ' +
+         'la ficha de cada lugar con su reseña, precio y horario, dónde comer, qué hacer si llueve o si ' +
+         'sobra tiempo, hueco para vuestras fotos y un bloc de notas al final.'
+    }, {
       day: tourDiaEjemplo(),
       sels: [['#page-day .tl-item__acts'], ['[data-tab="days"]']],
-      t: 'Los tres botones de cada parada',
-      x: 'Estos de aquí, que se repiten en cada hito del itinerario: ♡ para lo que os encante, ⊘ para ' +
-         'descartar lo que al final no hagáis —se queda a la vista, tachado, y sale del mapa— y el círculo ' +
-         'de la derecha para darla por hecha. Al pie del día se pueden añadir paradas vuestras.'
+      t: 'Dentro de un día',
+      x: 'Arriba, la tira de días para saltar de uno a otro sin volver atrás. Cada parada lleva su hora, ' +
+         'su duración y una chincheta que baja a la ficha del lugar. Y estos tres botones, que se repiten ' +
+         'en todas: ♡ para lo que os encante, ⊘ para descartar lo que al final no hagáis —se queda a la ' +
+         'vista, tachado, y sale del mapa— y el círculo para darla por hecha. Al pie se añaden paradas ' +
+         'vuestras.'
     }, {
       page: 'map', sels: [['.map-days', '#map'], ['[data-tab="map"]']], t: 'El mapa, día por día',
       x: 'Debajo del mapa hay una fila de botones: «Todos» enseña el viaje entero y cada día aísla esa ' +
@@ -6396,21 +6412,14 @@ html.tour-on, html.tour-on body { overflow: hidden; }
          'calendario del móvil con la fecha ya propuesta.'
     });
     p.push({
-      page: 'tips', sels: hayFrases ? cab : cab.slice(1), t: 'Los botones de arriba',
-      x: (hayFrases ? '語 abre el manual de frases por situaciones, que funciona sin internet y las ' +
-                      'enseña en grande o las pronuncia. ' : '') +
-         'La lupa busca en toda la guía a la vez: un templo, «paraguas», «propina». Aa cambia el tamaño ' +
-         'del texto en cuatro pasos. Y la luna pasa a fondo oscuro, que de noche y en el avión se ' +
-         'agradece; vuelve a tocarla para el fondo claro.'
-    });
-    p.push({
       page: 'me', sels: [['.me-tabs'], ['[data-tab="me"]']], t: 'Vuestras cosas',
       x: 'Seis pestañas, puestas por orden de uso. Las dos primeras son las del día a día y las vemos ' +
          'ahora; después están el equipaje con sus casillas, los documentos que guardéis en el móvil y ' +
          'lo que hayáis marcado con el corazón.'
     });
     p.push({
-      page: 'me', metab: 'budget', sels: [['.bd-hoy', '.bd-head', '[data-me-tab="budget"]']],
+      page: 'me', metab: 'budget',
+      sels: [['.bd-hoy', '.bd-head', '[data-me-tab="budget"]'], ['[data-tab="me"]']],
       t: 'El presupuesto',
       x: 'Cada gasto se anota con una línea y se reparte en su partida, y la tabla enseña lo gastado ' +
          'frente a lo previsto con una barra que avisa al acercarse al límite. Los vuelos y el ' +
@@ -6418,13 +6427,14 @@ html.tour-on, html.tour-on body { overflow: hidden; }
          'quién paga cada cosa, quién debe a quién y las transferencias que lo cierran.'
     });
     p.push({
-      page: 'me', metab: 'tools', sels: [['[data-me-tab="tools"]']], t: 'Las herramientas',
+      page: 'me', metab: 'tools', sels: [['[data-me-tab="tools"]'], ['[data-tab="me"]']],
+      t: 'Las herramientas',
       x: 'El conversor de moneda, que guarda el último cambio y sigue valiendo sin cobertura; el botón ' +
          'que arma el PDF con la guía entera, vuestras notas y vuestras fotos; la copia de seguridad ' +
          'para descargar y restaurar; y la comprobación de si hay una versión más reciente publicada.'
     });
     p.push({
-      page: 'me', metab: 'tools', sels: [['#bk-offline', '[data-me-tab="tools"]']],
+      page: 'me', metab: 'tools', sels: [['#bk-offline', '[data-me-tab="tools"]'], ['[data-tab="me"]']],
       t: 'Y lo más importante, antes de salir',
       x: 'Este botón, con wifi y antes de coger el avión. Descarga la guía, las fotos y los mapas ya ' +
          'vistos, y a partir de ahí se abre en modo avión, que es como se va a usar media mañana de ' +
@@ -6528,11 +6538,6 @@ html.tour-on, html.tour-on body { overflow: hidden; }
       '<rect x="0" y="0" width="100%" height="100%" fill="rgba(12,10,8,0.74)" mask="url(#' + mid + ')"/>';
     document.body.appendChild(cap);
 
-    // El bocadillo se coloca respecto al conjunto de lo iluminado.
-    const r = señalado ? {
-      top: Math.min.apply(null, cajas.map(c => c.y)),
-      bottom: Math.max.apply(null, cajas.map(c => c.y + c.h))
-    } : null;
 
     const ultimo = (tourPaso + 1 >= tourLista.length);
     const box = document.createElement('div');
@@ -6553,12 +6558,26 @@ html.tour-on, html.tour-on body { overflow: hidden; }
         (ultimo ? 'Entendido' : 'Siguiente') + '</button></div>';
     document.body.appendChild(box);
 
-    // El bocadillo se pone al lado contrario del botón señalado, para no taparlo.
+    // Se coloca al lado del objetivo principal, y nunca pisando ningún hueco:
+    // si el sitio natural solapa alguno, se busca la primera banda libre.
     const alto = box.offsetHeight;
+    const VH = window.innerHeight;
     let top;
-    if (señalado) top = (r.top > window.innerHeight / 2) ? (r.top - alto - 14) : (r.bottom + 14);
-    else top = (window.innerHeight - alto) / 2;
-    box.style.top = Math.max(12, Math.min(top, window.innerHeight - alto - 12)) + 'px';
+    if (!señalado) {
+      top = Math.max(12, (VH - alto) / 2);
+    } else {
+      const prim = cajas[0];
+      const pisa = (t) => cajas.some(c => t < c.y + c.h && t + alto > c.y);
+      const cabe = (t) => t >= 12 && t + alto <= VH - 12;
+      const abajo = prim.y + prim.h + 14, arriba = prim.y - alto - 14;
+      const orden = (prim.y > VH / 2) ? [arriba, abajo] : [abajo, arriba];
+      top = orden.find(t => cabe(t) && !pisa(t));
+      if (top === undefined) {
+        for (let t = 12; t <= VH - alto - 12; t += 6) { if (!pisa(t)) { top = t; break; } }
+      }
+      if (top === undefined) top = Math.max(12, Math.min(orden[0], VH - alto - 12));
+    }
+    box.style.top = top + 'px';
 
     const pasar = () => { tourPaso++; tourPintar(); };
     const volver = () => { if (tourPaso > 0) { tourPaso--; tourPintar(); } };
