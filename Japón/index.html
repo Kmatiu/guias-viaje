@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#C65D3A">
-<title>Japón · marzo-abril 2027 — Tokio, Kioto y Osaka en 15 días</title>
+<title>Guía Interactiva de Viaje</title>
 
 <!-- PWA: permite "Añadir a pantalla de inicio" en iOS y Android como app fullscreen -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1479,6 +1479,33 @@ body.is-offline .offline-chip { display: inline-flex; }
   color: var(--accent); border-radius: var(--radius); padding: 11px; font: inherit; font-size: 13px;
   font-weight: 700; cursor: pointer; }
 .tl-add:hover { border-color: var(--accent); }
+
+/* Lo que os ha encantado */
+.fav-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 13px 15px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; }
+.fav-card__body { flex: 1; min-width: 0; }
+.fav-card__when { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+.fav-card__t { font-size: 15px; font-weight: 700; margin: 2px 0 4px; }
+.fav-card__x { font-size: 13px; color: var(--text-soft); line-height: 1.5; }
+.fav-card__acts { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+
+/* Presentación de la guía */
+.tour-hole { position: fixed; z-index: 10100; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(12,10,8,0.74); transition: top .25s, left .25s, width .25s, height .25s; }
+.tour-cap { position: fixed; inset: 0; z-index: 10099; }
+.tour-box { position: fixed; z-index: 10101; left: 50%; transform: translateX(-50%);
+  width: min(92vw, 430px); background: var(--bg-card); color: var(--text); border: 1px solid var(--line);
+  border-radius: 18px; padding: 17px 19px; box-shadow: 0 14px 44px rgba(0,0,0,0.45); }
+.tour-box__n { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.tour-box__t { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 3px 0 7px; line-height: 1.2; }
+.tour-box__p { font-size: 13.5px; color: var(--text-soft); line-height: 1.6; }
+.tour-box__row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.tour-box__dots { display: flex; gap: 5px; flex: 1; flex-wrap: wrap; }
+.tour-box__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.tour-box__dot.is-on { background: var(--accent); }
+html.tour-on, html.tour-on body { overflow: hidden; }
+.tour-skip { border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 13px;
+  cursor: pointer; text-decoration: underline; padding: 4px 0; }
 
 @media (min-width: 640px) {
   .props-grid { grid-template-columns: 1fr 1fr 1fr; }
@@ -5455,11 +5482,11 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-12-09T19:00:00Z",
+  "generated_at": "2026-12-09T21:30:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
   "web_search_count": 37,
-  "verification_note": "Coordenadas verificadas una a una con la herramienta de lugares, incluidas las doce del banquillo de alternativas. Los nombres en japonés son las grafías estándar de cada sitio; las direcciones de los tres alojamientos son la transcripción de las que devuelve Google Places, y la de Tokio apunta al APA Hotel contiguo porque los apartamentos no tienen dirección pública propia. Importes de alojamiento convertidos de yenes a euros con el cambio del 9 de diciembre de 2026, 1 € = 174,8 ¥: la cifra en euros variará algo hasta marzo de 2027, pero el importe en yenes es el pactado. Precios y condiciones del JR Kansai-Hiroshima Area Pass comprobados en westjr.co.jp. Horarios de museos y templos corresponden a la temporada publicada y conviene confirmarlos la semana previa, porque marzo de 2027 queda fuera del calendario oficial. El Toei Kyoto Studio Park figura en Google como Uzumasa Kyoto Village tras su cambio de nombre."
+  "verification_note": "Visor v1.27. Novedades de esta versión: pestaña de favoritos en Yo, el mapa apaga las paradas descartadas y las saca de la línea del día, presentación guiada con bocadillos las dos primeras veces que se abre la guía, aviso al abrir una copia más reciente que la última vista en el móvil, y el botón de frases solo aparece si la guía trae manual de frases. Datos de precios, horarios y coordenadas verificados en diciembre de 2026: conviene reconfirmar horarios y tarifas un mes antes del viaje."
  },
  "extras": [
   {
@@ -6314,6 +6341,176 @@ body.is-offline .offline-chip { display: inline-flex; }
   // Con unos segundos de margen, para no competir con la carga de la página.
   window.addEventListener('load', () => setTimeout(() => comprobarVersion(false), 4000));
 
+  // --- PRESENTACIÓN DE LA GUÍA ---------------------------------
+  // Lo que no se ve, no se usa: la mitad de lo que trae la guía pasa
+  // desapercibido porque nadie dice que está ahí. Las dos primeras veces que
+  // se abre aparecen unos bocadillos que señalan cada botón y explican para
+  // qué sirve, y luego queda un botón en Herramientas para repetirla.
+  // Los pasos se construyen con lo que ESTA guía trae de verdad: sin manual
+  // de frases no hay paso de frases, y sin alojamientos declarados no hay
+  // paso de alojamientos. Así nunca se señala un botón que no existe.
+  const TOUR_V = 1;                // sube cuando la guía gana algo que explicar
+  let tourPaso = 0, tourLista = [];
+
+  function tourPasos() {
+    const p = [{
+      t: 'Bienvenidos a vuestra guía',
+      x: 'Todo lo que toquéis aquí —notas, gastos, fotos y lo que marquéis— se queda en este móvil: ' +
+         'no hay cuenta ni contraseña, y funciona sin cobertura. Medio minuto y sabréis dónde está cada cosa.'
+    }, {
+      sel: '[data-tab="days"]', t: 'El día a día',
+      x: 'Cada jornada trae su itinerario con horas y tiempos de trayecto. En cada parada hay tres botones ' +
+         'pequeños: ✓ para darla por hecha, ♡ para lo que os encante y ⊘ para descartar lo que al final no ' +
+         'hagáis. Y al pie del día se pueden añadir paradas vuestras.'
+    }, {
+      sel: '[data-tab="map"]', t: 'El mapa, día por día',
+      x: 'Debajo del mapa hay una fila de botones: «Todos» enseña el viaje entero y cada día aísla esa ' +
+         'jornada, con las paradas numeradas por orden de visita. Lo que hayáis descartado sale apagado y ' +
+         'fuera de la línea, así que el mapa refleja el día que de verdad vais a hacer.'
+    }];
+    if (staysList().length) p.push({
+      sel: '[data-tab="stays"]', t: 'Dónde dormís',
+      x: 'Las direcciones de los alojamientos, juntas y en orden. Cada una lleva un botón para enseñarla ' +
+         'a pantalla completa —a un taxista, en recepción— y otro para abrirla en el mapa. Es la pestaña ' +
+         'de los días de traslado.'
+    });
+    if (hayFrases) p.push({
+      sel: '#btn-phrases', t: 'Cómo se dice',
+      x: 'Un manual de frases ordenado por situaciones. Cada frase se puede enseñar en grande y, si el ' +
+         'móvil tiene la voz del idioma instalada, también la pronuncia. No necesita internet.'
+    });
+    p.push({
+      sel: '#btn-search', t: 'Buscar',
+      x: 'Busca en toda la guía a la vez: un templo, un restaurante, «paraguas», «propina». Es lo más ' +
+         'rápido cuando sabéis que algo está escrito pero no recordáis dónde.'
+    });
+    p.push({
+      sel: '#btn-font', t: 'Si la letra se queda pequeña',
+      x: 'Cuatro tamaños, uno por toque. Se agradece a media tarde, con sol de frente o cuando el móvil ' +
+         'va en la mano y no a un palmo de la cara.'
+    });
+    p.push({
+      sel: '[data-tab="me"]', t: 'Vuestras cosas',
+      x: 'Aquí está el resto: lo que lleváis gastado por partidas, las cuentas del grupo, la lista de ' +
+         'favoritos, el equipaje, los documentos y la copia de seguridad. Conviene descargar esa copia ' +
+         'cada dos o tres días de viaje.'
+    });
+    p.push({
+      t: 'Y lo más importante, antes de salir',
+      x: 'Con wifi, lo mejor es entrar en Yo → Herramientas y pulsar «Preparar para usar sin conexión». ' +
+         'Descarga la guía, las fotos y los mapas ya vistos, y desde ese momento la guía se abre en modo ' +
+         'avión, que es como se va a usar la mitad del viaje.'
+    });
+    return p;
+  }
+
+  function tourQuitar() {
+    document.querySelectorAll('.tour-hole, .tour-box, .tour-cap').forEach(n => n.remove());
+  }
+
+  function tourCerrar(completado) {
+    tourQuitar();
+    document.documentElement.classList.remove('tour-on');
+    if (completado) { try { localStorage.setItem(STORE_KEY + '_tour_v', String(TOUR_V)); } catch (e) {} }
+  }
+
+  function tourPintar() {
+    const paso = tourLista[tourPaso];
+    if (!paso) { tourCerrar(true); return; }
+    tourQuitar();
+
+    // La capa de debajo recoge los toques fuera del bocadillo y avanza.
+    const cap = document.createElement('div');
+    cap.className = 'tour-cap';
+    document.body.appendChild(cap);
+
+    // El hueco es un rectángulo con una sombra enorme alrededor: lo que queda
+    // dentro se ve nítido y el resto de la pantalla se oscurece.
+    const hole = document.createElement('div');
+    hole.className = 'tour-hole';
+    const obj = paso.sel ? document.querySelector(paso.sel) : null;
+    const r = (obj && obj.getBoundingClientRect) ? obj.getBoundingClientRect() : null;
+    const señalado = !!(r && r.width);
+    if (señalado) {
+      const m = 8;
+      hole.style.top = (r.top - m) + 'px';
+      hole.style.left = (r.left - m) + 'px';
+      hole.style.width = (r.width + m * 2) + 'px';
+      hole.style.height = (r.height + m * 2) + 'px';
+    } else {
+      hole.style.top = '50%'; hole.style.left = '50%';
+      hole.style.width = '0px'; hole.style.height = '0px';
+    }
+    document.body.appendChild(hole);
+
+    const ultimo = (tourPaso + 1 >= tourLista.length);
+    const box = document.createElement('div');
+    box.className = 'tour-box';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML =
+      '<div class="tour-box__n">Paso ' + (tourPaso + 1) + ' de ' + tourLista.length + '</div>' +
+      '<div class="tour-box__t">' + esc(paso.t) + '</div>' +
+      '<div class="tour-box__p">' + esc(paso.x) + '</div>' +
+      '<div class="tour-box__row"><div class="tour-box__dots">' +
+        tourLista.map((_, i) => '<span class="tour-box__dot' + (i === tourPaso ? ' is-on' : '') + '"></span>').join('') +
+      '</div>' +
+      (ultimo ? '' : '<button type="button" class="tour-skip" id="tour-skip">Saltar</button>') +
+      '<button type="button" class="btn btn--primary btn--sm" id="tour-next">' +
+        (ultimo ? 'Entendido' : 'Siguiente') + '</button></div>';
+    document.body.appendChild(box);
+
+    // El bocadillo se pone al lado contrario del botón señalado, para no taparlo.
+    const alto = box.offsetHeight;
+    let top;
+    if (señalado) top = (r.top > window.innerHeight / 2) ? (r.top - alto - 18) : (r.bottom + 18);
+    else top = (window.innerHeight - alto) / 2;
+    box.style.top = Math.max(12, Math.min(top, window.innerHeight - alto - 12)) + 'px';
+
+    const pasar = () => { tourPaso++; tourPintar(); };
+    cap.addEventListener('click', pasar);
+    box.querySelector('#tour-next').addEventListener('click', pasar);
+    const sk = box.querySelector('#tour-skip');
+    if (sk) sk.addEventListener('click', () => tourCerrar(true));
+  }
+
+  function tourAbrir() {
+    tourLista = tourPasos();
+    tourPaso = 0;
+    document.documentElement.classList.add('tour-on');
+    tourPintar();
+  }
+
+  // Las dos primeras veces, y de nuevo si la guía estrena algo que explicar.
+  // El recuento va por versión de presentación: así una guía regenerada con el
+  // mismo visor no vuelve a contarla, y una con funciones nuevas sí.
+  (function tourAuto() {
+    const KR = STORE_KEY + '_tour_runs_' + TOUR_V;
+    let hecho = 0, veces = 0;
+    try {
+      hecho = +(localStorage.getItem(STORE_KEY + '_tour_v') || 0);
+      veces = +(localStorage.getItem(KR) || 0);
+    } catch (e) {}
+    if (hecho >= TOUR_V || veces >= 2) return;
+    try { localStorage.setItem(KR, String(veces + 1)); } catch (e) {}
+    window.addEventListener('load', () => setTimeout(tourAbrir, 1200));
+  })();
+
+  // Al abrir una versión más nueva de la que se vio la última vez en este
+  // móvil, se dice. Sin esto, actualizar la guía no se nota por ninguna parte:
+  // el aviso de «hay versión nueva» solo sale cuando la copia abierta es la
+  // vieja, de modo que quien recarga con cobertura recibe la nueva en silencio.
+  window.addEventListener('load', function avisarActualizada() {
+    if (!BUILD) return;
+    let anterior = '';
+    try {
+      anterior = localStorage.getItem(STORE_KEY + '_ver_vista') || '';
+      localStorage.setItem(STORE_KEY + '_ver_vista', BUILD);
+    } catch (e) {}
+    if (anterior && anterior !== BUILD) {
+      setTimeout(() => toast('Guía actualizada: esta copia es del ' + fechaBuild() + '.', 5500), 2600);
+    }
+  });
+
   el('#btn-theme').addEventListener('click', () => {
     const current = document.documentElement.dataset.theme;
     store.theme = current === 'dark' ? 'light' : 'dark';
@@ -6615,6 +6812,9 @@ body.is-offline .offline-chip { display: inline-flex; }
   // Treinta y tantas frases que viajan dentro del archivo: sin internet, sin
   // cuenta y sin esperar a que cargue nada. No sustituye a un traductor, pero
   // cubre lo que de verdad hace falta decir.
+  // Sin manual de frases no hay botón: una guía por España no necesita que
+  // nadie le enseñe a nadie cómo se dice «¿dónde está el baño?».
+  const hayFrases = ((DATA.phrasebook || []).length > 0);
   let faseGrupo = 0;
   function renderPhrases() {
     const libro = DATA.phrasebook || [];
@@ -7702,6 +7902,7 @@ body.is-offline .offline-chip { display: inline-flex; }
         </p>
         <div class="backup-row">
           <button class="btn btn--ghost btn--sm" id="ver-check">Comprobar si hay una versión nueva</button>
+          <button class="btn btn--ghost btn--sm" id="tour-again">Ver otra vez la presentación</button>
         </div>
         <div class="backup-note" id="ver-status">Esta copia es del <strong>${esc(fechaBuild())}</strong>.</div>
       </div>`;
@@ -7825,6 +8026,11 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
 
   function wireBackupCard() {
+    var otra = document.getElementById('tour-again');
+    if (otra) otra.addEventListener('click', function () {
+      showPage('home');
+      setTimeout(tourAbrir, 420);
+    });
     var chk = document.getElementById('ver-check');
     if (chk) chk.addEventListener('click', function () { comprobarVersion(true); });
     var ex = document.getElementById('bk-export');
@@ -8609,6 +8815,21 @@ body.is-offline .offline-chip { display: inline-flex; }
   // la guia siempre se ve la ruta completa, y desde ahi se baja al detalle.
   var mapDayFilter = 'all';
 
+  // Un lugar se da por descartado cuando TODOS los hitos del itinerario que
+  // llevan a él están tachados. Mientras quede uno vivo sigue en pie: el
+  // palacio y el relevo de la guardia comparten ficha, y renunciar al relevo
+  // no es renunciar al palacio.
+  function lugaresDescartados() {
+    const total = {}, fuera = {}, res = {};
+    (DATA.days || []).forEach(d => (d.timeline || []).forEach((t, i) => {
+      if (!t.place_id) return;
+      total[t.place_id] = (total[t.place_id] || 0) + 1;
+      if (store.hidden[`d${d.day}_t${i}`]) fuera[t.place_id] = (fuera[t.place_id] || 0) + 1;
+    }));
+    Object.keys(total).forEach(id => { if (fuera[id] === total[id]) res[id] = true; });
+    return res;
+  }
+
   function renderMap() {
     if (!window.L) {
       mapLoadAttempts++;
@@ -8670,6 +8891,15 @@ body.is-offline .offline-chip { display: inline-flex; }
       // --- Marcadores agrupados por dia, en orden de visita -------------
       // El orden de om.markers[] reproduce el de days[].places[], que es el
       // orden real del itinerario: es lo que permite unir los puntos.
+      // El mapa enseña el día que de verdad queda: lo descartado se apaga,
+      // sale del trazo y no tira del encuadre, pero se sigue viendo dónde
+      // estaba, para poder cambiar de opinión.
+      var DESCART = lugaresDescartados();
+      var estaApagado = function (m) {
+        var p = placeIdForMarker(m);
+        return !!(p && DESCART[p]);
+      };
+
       var porDia = {}, diasOrden = [];
       (om.markers || []).forEach(function (m) {
         if (!porDia[m.day]) { porDia[m.day] = []; diasOrden.push(m.day); }
@@ -8727,13 +8957,14 @@ body.is-offline .offline-chip { display: inline-flex; }
       var puntos = [];
       visibles.forEach(function (d) {
         var latlngs = porDia[d]
-          .filter(function (m) { return m.route !== false; })
+          .filter(function (m) { return m.route !== false && !estaApagado(m); })
           .map(function (m) { return [m.coords.lat, m.coords.lng]; });
         porDia[d].forEach(function (m) {
           // El punto de salida no cuenta para el encuadre en la vista general:
           // ya lo aporta el dia anterior y encoger el mapa por el no aporta nada.
           // El de fin de viaje si cuenta siempre: cierra el recorrido.
           if (mapDayFilter === 'all' && m.origin && m.day !== Math.min.apply(null, visibles)) return;
+          if (estaApagado(m)) return;
           puntos.push([m.coords.lat, m.coords.lng]);
         });
         if (latlngs.length > 1) {
@@ -8809,11 +9040,14 @@ body.is-offline .offline-chip { display: inline-flex; }
                     : ((mapDayFilter === 'all')
                         ? 'Día ' + m.day
                         : 'Parada ' + cuenta + ' de ' + nParadas + ' · Día ' + m.day)));
+          var apagado = estaApagado(m);
+          if (apagado) pieza = 'Descartada · ' + pieza;
+          var atenua = apagado ? 'opacity:.42;filter:grayscale(1)' : '';
           const numIcon = () => L.divIcon({
-            className: 'custom-marker',
+            className: 'custom-marker' + (apagado ? ' is-off' : ''),
             html: esTransito(m)
-              ? `<div style="width:28px;height:28px;background:var(--bg-card);color:${col};border-radius:50%;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px dashed ${col}">${etiqueta}</div>`
-              : `<div style="width:30px;height:30px;background:${col};color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px solid #fff">${etiqueta}</div>`,
+              ? `<div style="width:28px;height:28px;background:var(--bg-card);color:${col};border-radius:50%;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px dashed ${col};${atenua}">${etiqueta}</div>`
+              : `<div style="width:30px;height:30px;background:${col};color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px solid #fff;${atenua}">${etiqueta}</div>`,
             iconSize: esTransito(m) ? [28, 28] : [30, 30], iconAnchor: esTransito(m) ? [14, 14] : [15, 15]
           });
           const mk = L.marker([m.coords.lat, m.coords.lng], { icon: numIcon() }).addTo(mapInstance);
@@ -9126,6 +9360,7 @@ body.is-offline .offline-chip { display: inline-flex; }
   function renderMe() {
     const tabs = [
       { k: 'overview', l: 'Resumen' },
+      { k: 'favs', l: 'Favoritos' },
       { k: 'budget', l: 'Presupuesto' },
       { k: 'packing', l: 'Equipaje' },
       { k: 'docs', l: 'Documentos' },
@@ -9138,6 +9373,7 @@ body.is-offline .offline-chip { display: inline-flex; }
         ${tabs.map(t => `<button class="me-tab ${t.k === 'overview' ? 'is-active' : ''}" data-me-tab="${t.k}">${t.l}</button>`).join('')}
       </div>
       <div class="me-pane is-active" data-me-pane="overview"></div>
+      <div class="me-pane" data-me-pane="favs"></div>
       <div class="me-pane" data-me-pane="budget"></div>
       <div class="me-pane" data-me-pane="packing"></div>
       <div class="me-pane" data-me-pane="docs"></div>
@@ -9154,10 +9390,63 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
 
     renderMeOverview();
+    renderMeFavs();
     renderMeBudget();
     renderMePacking();
     renderMeDocs();
     renderMeTools();
+  }
+
+  // --- LO QUE OS HA ENCANTADO ----------------------------------
+  // El corazón de cada parada acaba aquí. Sin esta pantalla la marca no servía
+  // de nada salvo en el PDF, y el PDF no lo abre casi nadie al volver.
+  function favsList() {
+    const out = [];
+    (DATA.days || []).forEach(d => {
+      (d.timeline || []).forEach((t, i) => {
+        const k = `d${d.day}_t${i}`;
+        if (store.fav[k]) out.push({ day: d.day, date: d.date, key: k, t: t });
+      });
+      ((store.extra_stops || {})['d' + d.day] || []).forEach((t, i) => {
+        const k = `d${d.day}_x${i}`;
+        if (store.fav[k]) out.push({ day: d.day, date: d.date, key: k, t: t, mia: true });
+      });
+    });
+    return out;
+  }
+  function renderMeFavs() {
+    const pane = document.querySelector('[data-me-pane="favs"]');
+    if (!pane) return;
+    const lista = favsList();
+    if (!lista.length) {
+      pane.innerHTML = '<div class="empty-state" style="text-align:left;line-height:1.6">' +
+        '<strong style="display:block;margin-bottom:6px;color:var(--text)">Todavía no habéis marcado nada</strong>' +
+        'En cada parada del itinerario hay un ♡ a la derecha de la hora. Lo que marquéis aparece aquí, ' +
+        'reunido y por orden, para acordaros al volver de qué mereció de verdad la pena.</div>';
+      return;
+    }
+    pane.innerHTML =
+      '<p style="font-size:13px;color:var(--text-soft);line-height:1.55;margin-bottom:14px">' +
+      lista.length + (lista.length === 1 ? ' momento marcado' : ' momentos marcados') +
+      ' con el corazón. Sale en el PDF y se guarda en la copia de seguridad.</p>' +
+      lista.map(f =>
+        '<div class="fav-card"><div class="fav-card__body">' +
+          '<div class="fav-card__when">Día ' + f.day + ' · ' +
+            esc(fmtDate(f.date, { day: 'numeric', month: 'short' })) + ' · ' + esc(f.t.time || '') +
+            (f.mia ? ' · vuestra' : '') + '</div>' +
+          '<div class="fav-card__t">' + esc(f.t.title) + '</div>' +
+          (f.t.description ? '<div class="fav-card__x">' + esc(f.t.description) + '</div>' : '') +
+        '</div><div class="fav-card__acts">' +
+          '<button type="button" class="tl-mini is-on" data-unfav="' + f.key + '" title="Quitar de favoritos">♥</button>' +
+          '<button type="button" class="tl-mini" data-goday="' + f.day + '" title="Ver el día ' + f.day + '">→</button>' +
+        '</div></div>').join('');
+    pane.querySelectorAll('[data-unfav]').forEach(b => {
+      b.addEventListener('click', () => {
+        delete store.fav[b.dataset.unfav];
+        saveStore();
+        renderMeFavs();
+      });
+    });
   }
 
   function renderMeOverview() {
@@ -10419,14 +10708,19 @@ body.is-offline .offline-chip { display: inline-flex; }
   el('#search-close').addEventListener('click', () => searchOverlay.classList.remove('is-open'));
 
   const phrasesOverlay = el('#phrases-overlay');
-  el('#btn-phrases').addEventListener('click', () => {
-    renderPhrases();
-    phrasesOverlay.classList.add('is-open');
-  });
-  el('#phrases-close').addEventListener('click', () => phrasesOverlay.classList.remove('is-open'));
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') phrasesOverlay.classList.remove('is-open');
-  });
+  if (!hayFrases) {
+    const bf = el('#btn-phrases'); if (bf) bf.remove();
+    if (phrasesOverlay) phrasesOverlay.remove();
+  } else {
+    el('#btn-phrases').addEventListener('click', () => {
+      renderPhrases();
+      phrasesOverlay.classList.add('is-open');
+    });
+    el('#phrases-close').addEventListener('click', () => phrasesOverlay.classList.remove('is-open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') phrasesOverlay.classList.remove('is-open');
+    });
+  }
 
   function normalize(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 
