@@ -1490,9 +1490,7 @@ body.is-offline .offline-chip { display: inline-flex; }
 .fav-card__acts { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
 
 /* Presentación de la guía */
-.tour-hole { position: fixed; z-index: 10100; border-radius: 14px; pointer-events: none;
-  box-shadow: 0 0 0 9999px rgba(12,10,8,0.74); transition: top .25s, left .25s, width .25s, height .25s; }
-.tour-cap { position: fixed; inset: 0; z-index: 10099; }
+.tour-cap { position: fixed; inset: 0; z-index: 10099; width: 100%; height: 100%; }
 .tour-box { position: fixed; z-index: 10101; left: 50%; transform: translateX(-50%);
   width: min(92vw, 430px); background: var(--bg-card); color: var(--text); border: 1px solid var(--line);
   border-radius: 18px; padding: 17px 19px; box-shadow: 0 14px 44px rgba(0,0,0,0.45); }
@@ -5487,7 +5485,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-12-09T22:10:00Z",
+  "generated_at": "2026-12-09T23:05:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
   "web_search_count": 37,
@@ -6365,6 +6363,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   }
 
   function tourPasos() {
+    const cab = [['#btn-phrases'], ['#btn-search'], ['#btn-font'], ['#btn-theme']];
     const p = [{
       page: 'home',
       t: 'Bienvenidos a vuestra guía',
@@ -6372,56 +6371,71 @@ html.tour-on, html.tour-on body { overflow: hidden; }
          'no hay cuenta ni contraseña, y funciona sin cobertura. Medio minuto y sabréis dónde está cada cosa.'
     }, {
       day: tourDiaEjemplo(),
-      sels: ['#page-day .tl-item__acts', '[data-tab="days"]'],
+      sels: [['#page-day .tl-item__acts'], ['[data-tab="days"]']],
       t: 'Los tres botones de cada parada',
       x: 'Estos de aquí, que se repiten en cada hito del itinerario: ♡ para lo que os encante, ⊘ para ' +
          'descartar lo que al final no hagáis —se queda a la vista, tachado, y sale del mapa— y el círculo ' +
          'de la derecha para darla por hecha. Al pie del día se pueden añadir paradas vuestras.'
     }, {
-      page: 'map', sels: ['.map-days', '[data-tab="map"]'], t: 'El mapa, día por día',
+      page: 'map', sels: [['.map-days', '#map'], ['[data-tab="map"]']], t: 'El mapa, día por día',
       x: 'Debajo del mapa hay una fila de botones: «Todos» enseña el viaje entero y cada día aísla esa ' +
          'jornada, con las paradas numeradas por orden de visita. Lo que hayáis descartado sale apagado y ' +
          'fuera de la línea, así que el mapa refleja el día que de verdad vais a hacer.'
     }];
     if (staysList().length) p.push({
-      page: 'stays', sel: '[data-tab="stays"]', t: 'Dónde dormís',
+      page: 'stays', sels: [['[data-tab="stays"]']], t: 'Dónde dormís',
       x: 'Las direcciones de los alojamientos, juntas y en orden. Cada una lleva un botón para enseñarla ' +
          'a pantalla completa —a un taxista, en recepción— y otro para abrirla en el mapa. Es la pestaña ' +
          'de los días de traslado.'
     });
-    if (hayFrases) p.push({
-      sel: '#btn-phrases', t: 'Cómo se dice',
-      x: 'Un manual de frases ordenado por situaciones. Cada frase se puede enseñar en grande y, si el ' +
-         'móvil tiene la voz del idioma instalada, también la pronuncia. No necesita internet.'
+    p.push({
+      page: 'tips', sels: [['[data-tab="tips"]']], t: 'Los consejos',
+      x: 'Lo que no cabe en un día concreto: transporte, dinero, costumbres, qué llevar, trampas ' +
+         'turísticas y las apps que vale la pena instalar. El primer grupo es «Antes de salir», con lo ' +
+         'que hay que reservar y cuándo; cada gestión lleva un botón que crea el recordatorio en el ' +
+         'calendario del móvil con la fecha ya propuesta.'
     });
     p.push({
-      page: 'tips', sel: '#btn-search', t: 'Buscar',
-      x: 'Busca en toda la guía a la vez: un templo, un restaurante, «paraguas», «propina». Es lo más ' +
-         'rápido cuando sabéis que algo está escrito pero no recordáis dónde.'
+      page: 'tips', sels: hayFrases ? cab : cab.slice(1), t: 'Los botones de arriba',
+      x: (hayFrases ? '語 abre el manual de frases por situaciones, que funciona sin internet y las ' +
+                      'enseña en grande o las pronuncia. ' : '') +
+         'La lupa busca en toda la guía a la vez: un templo, «paraguas», «propina». Aa cambia el tamaño ' +
+         'del texto en cuatro pasos. Y la luna pasa a fondo oscuro, que de noche y en el avión se ' +
+         'agradece; vuelve a tocarla para el fondo claro.'
     });
     p.push({
-      sel: '#btn-font', t: 'Si la letra se queda pequeña',
-      x: 'Cuatro tamaños, uno por toque. Se agradece a media tarde, con sol de frente o cuando el móvil ' +
-         'va en la mano y no a un palmo de la cara.'
+      page: 'me', sels: [['.me-tabs'], ['[data-tab="me"]']], t: 'Vuestras cosas',
+      x: 'Seis pestañas, puestas por orden de uso. Las dos primeras son las del día a día y las vemos ' +
+         'ahora; después están el equipaje con sus casillas, los documentos que guardéis en el móvil y ' +
+         'lo que hayáis marcado con el corazón.'
     });
     p.push({
-      page: 'me', sel: '[data-tab="me"]', t: 'Vuestras cosas',
-      x: 'Seis pestañas, por orden de uso: lo que lleváis gastado por partidas y las cuentas del grupo, ' +
-         'las herramientas, el equipaje, los documentos y lo que hayáis marcado con el corazón.'
+      page: 'me', metab: 'budget', sels: [['.bd-hoy', '.bd-head', '[data-me-tab="budget"]']],
+      t: 'El presupuesto',
+      x: 'Cada gasto se anota con una línea y se reparte en su partida, y la tabla enseña lo gastado ' +
+         'frente a lo previsto con una barra que avisa al acercarse al límite. Los vuelos y el ' +
+         'alojamiento ya pagados vienen anotados de fábrica. Más abajo están las cuentas del grupo: ' +
+         'quién paga cada cosa, quién debe a quién y las transferencias que lo cierran.'
     });
     p.push({
-      page: 'me', metab: 'tools', sels: ['#bk-offline', '[data-tab="me"]'],
+      page: 'me', metab: 'tools', sels: [['[data-me-tab="tools"]']], t: 'Las herramientas',
+      x: 'El conversor de moneda, que guarda el último cambio y sigue valiendo sin cobertura; el botón ' +
+         'que arma el PDF con la guía entera, vuestras notas y vuestras fotos; la copia de seguridad ' +
+         'para descargar y restaurar; y la comprobación de si hay una versión más reciente publicada.'
+    });
+    p.push({
+      page: 'me', metab: 'tools', sels: [['#bk-offline', '[data-me-tab="tools"]']],
       t: 'Y lo más importante, antes de salir',
       x: 'Este botón, con wifi y antes de coger el avión. Descarga la guía, las fotos y los mapas ya ' +
          'vistos, y a partir de ahí se abre en modo avión, que es como se va a usar media mañana de ' +
-         'cada día. Aquí al lado está también la copia de seguridad: conviene bajarla cada dos o tres días.'
+         'cada día. Conviene volver a pulsarlo si os aviso de que hay una versión nueva.'
     });
     return p;
   }
 
   let tourTeclas = null;
   function tourQuitar() {
-    document.querySelectorAll('.tour-hole, .tour-box, .tour-cap').forEach(n => n.remove());
+    document.querySelectorAll('.tour-box, .tour-cap').forEach(n => n.remove());
     if (tourTeclas) { document.removeEventListener('keydown', tourTeclas); tourTeclas = null; }
   }
 
@@ -6448,21 +6462,34 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   // El bloqueo de desplazamiento se levanta un instante: con overflow oculto
   // el navegador ignora la petición y el hueco acabaría en el sitio
   // equivocado, que es el fallo clásico de este tipo de guiados.
+  // Cada entrada de `sels` es un hueco; si es una lista, se toma la primera
+  // alternativa que exista. Así un paso puede iluminar a la vez el botón de
+  // la pestaña y lo que hay dentro, y seguir funcionando en una guía que no
+  // tenga alguna de las dos cosas.
+  function tourObjetivos(paso) {
+    const sels = paso.sels || (paso.sel ? [[paso.sel]] : []);
+    const out = [];
+    sels.forEach(entrada => {
+      const alts = Array.isArray(entrada) ? entrada : [entrada];
+      for (const s of alts) {
+        const o = document.querySelector(s);
+        if (o && o.getBoundingClientRect().width) { out.push(o); return; }
+      }
+    });
+    return out;
+  }
+
   function tourEnfocar(paso) {
-    const sels = paso.sels || (paso.sel ? [paso.sel] : []);
-    let obj = null;
-    for (const s of sels) {
-      const o = document.querySelector(s);
-      if (o && o.getBoundingClientRect().width) { obj = o; break; }
-    }
-    if (!obj) return null;
-    const r = obj.getBoundingClientRect();
+    const objs = tourObjetivos(paso);
+    if (!objs.length) return [];
+    const r = objs[0].getBoundingClientRect();
     if (r.top < 64 || r.bottom > window.innerHeight - 96) {
       document.documentElement.classList.remove('tour-on');
-      try { obj.scrollIntoView({ block: 'center' }); } catch (e) {}
+      try { objs[0].scrollIntoView({ block: 'center' }); } catch (e) {}
       document.documentElement.classList.add('tour-on');
+      return tourObjetivos(paso);
     }
-    return obj;
+    return objs;
   }
 
   function tourPintar() {
@@ -6479,29 +6506,33 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     if (!paso) return;
     tourQuitar();
 
-    // La capa de debajo recoge los toques fuera del bocadillo y avanza.
-    const cap = document.createElement('div');
-    cap.className = 'tour-cap';
+    // El velo es un SVG con máscara: los recortes se restan de una sola capa
+    // oscura, de modo que pueden ser varios sin que se ensombrezcan entre sí.
+    const objs = tourEnfocar(paso);
+    const m = 8;
+    const cajas = objs.map(o => {
+      const b = o.getBoundingClientRect();
+      return { x: b.left - m, y: b.top - m, w: b.width + m * 2, h: b.height + m * 2 };
+    });
+    const señalado = cajas.length > 0;
+    const NS = 'http://www.w3.org/2000/svg';
+    const cap = document.createElementNS(NS, 'svg');
+    cap.setAttribute('class', 'tour-cap');
+    const mid = 'tourmask-' + Date.now();
+    cap.innerHTML =
+      '<defs><mask id="' + mid + '">' +
+        '<rect x="0" y="0" width="100%" height="100%" fill="#fff"/>' +
+        cajas.map(c => '<rect x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h +
+                       '" rx="14" fill="#000"/>').join('') +
+      '</mask></defs>' +
+      '<rect x="0" y="0" width="100%" height="100%" fill="rgba(12,10,8,0.74)" mask="url(#' + mid + ')"/>';
     document.body.appendChild(cap);
 
-    // El hueco es un rectángulo con una sombra enorme alrededor: lo que queda
-    // dentro se ve nítido y el resto de la pantalla se oscurece.
-    const hole = document.createElement('div');
-    hole.className = 'tour-hole';
-    const obj = tourEnfocar(paso);
-    const r = obj ? obj.getBoundingClientRect() : null;
-    const señalado = !!(r && r.width);
-    if (señalado) {
-      const m = 8;
-      hole.style.top = (r.top - m) + 'px';
-      hole.style.left = (r.left - m) + 'px';
-      hole.style.width = (r.width + m * 2) + 'px';
-      hole.style.height = (r.height + m * 2) + 'px';
-    } else {
-      hole.style.top = '50%'; hole.style.left = '50%';
-      hole.style.width = '0px'; hole.style.height = '0px';
-    }
-    document.body.appendChild(hole);
+    // El bocadillo se coloca respecto al conjunto de lo iluminado.
+    const r = señalado ? {
+      top: Math.min.apply(null, cajas.map(c => c.y)),
+      bottom: Math.max.apply(null, cajas.map(c => c.y + c.h))
+    } : null;
 
     const ultimo = (tourPaso + 1 >= tourLista.length);
     const box = document.createElement('div');
@@ -6525,7 +6556,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     // El bocadillo se pone al lado contrario del botón señalado, para no taparlo.
     const alto = box.offsetHeight;
     let top;
-    if (señalado) top = (r.top > window.innerHeight / 2) ? (r.top - alto - 18) : (r.bottom + 18);
+    if (señalado) top = (r.top > window.innerHeight / 2) ? (r.top - alto - 14) : (r.bottom + 14);
     else top = (window.innerHeight - alto) / 2;
     box.style.top = Math.max(12, Math.min(top, window.innerHeight - alto - 12)) + 'px';
 
