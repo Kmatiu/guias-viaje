@@ -1109,6 +1109,31 @@ body.is-offline .offline-chip { display: inline-flex; }
   text-decoration: underline; cursor: pointer; padding: 6px 0; margin-top: 4px;
 }
 
+/* Gastos compartidos: compartir, juntar y aviso del resultado */
+/* Dos botones para juntar gastos, lado a lado, y debajo el resumen, destacado */
+.split-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.split-acciones .btn { justify-content: center; }
+.split-acciones .split-acciones__resumen { grid-column: 1 / -1; padding-top: 9px; padding-bottom: 9px; font-size: 13px; }
+.split-acciones .btn[disabled] { opacity: .45; pointer-events: none; }
+/* El grupo: primero se forma y se cierra; después solo se registran pagos */
+.split-grupo-ok { width: 100%; justify-content: center; margin: 4px 0 16px; padding-top: 9px; padding-bottom: 9px; }
+.split-grupo-nota { font-size: 12px; color: var(--text-muted); margin: -2px 0 14px; line-height: 1.45; }
+.split-grupo-cambiar {
+  font: inherit; font-size: 12px; background: none; border: 0; color: var(--text-muted);
+  text-decoration: underline; cursor: pointer; padding: 0; margin-left: 2px;
+}
+.bd-nota-comp { font-size: 11.5px; color: var(--text-muted); text-align: right; margin-top: 2px; }
+.split-aviso {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c-success) 12%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--c-success) 40%, transparent);
+  font-size: 13px; line-height: 1.5; color: var(--text);
+}
+.split-aviso__t { font-weight: 700; margin-bottom: 3px; }
+.split-aviso__conf { margin: 8px 0 4px; padding-left: 18px; }
+.split-aviso__conf li { margin-bottom: 4px; }
+.split-aviso__nota { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+
 /* Presupuesto: partida, previsto y gastado en tres columnas, con barra */
 .bd-head, .bd-row {
   display: grid;
@@ -1447,10 +1472,10 @@ body.is-offline .offline-chip { display: inline-flex; }
   },
   "budget": {
    "level": "medio",
-   "total_estimated": 12106,
+   "total_estimated": 12253,
    "breakdown": {
-    "flights": 5056,
-    "accommodation": 2950,
+    "flights": 5456,
+    "accommodation": 2697,
     "transport": 1380,
     "food": 1050,
     "activities": 860,
@@ -1465,8 +1490,32 @@ body.is-offline .offline-chip { display: inline-flex; }
     {
      "desc": "Vuelos Valencia–Tokio y Osaka–Valencia, las dos parejas",
      "category": "flights",
-     "amount": 5056,
+     "amount": 5456,
      "day": 1
+    },
+    {
+     "desc": "Apartamentos de Higashi-Shinjuku, cinco noches (226.000 ¥)",
+     "category": "accommodation",
+     "amount": 1291,
+     "day": 2
+    },
+    {
+     "desc": "Traslado privado del aeropuerto al apartamento",
+     "category": "transport",
+     "amount": 92,
+     "day": 2
+    },
+    {
+     "desc": "Travelodge Kyoto Shijo Kawaramachi, cuatro noches (133.200 ¥)",
+     "category": "accommodation",
+     "amount": 761,
+     "day": 7
+    },
+    {
+     "desc": "The OneFive Osaka Namba Kuromon, cuatro noches (112.860 ¥)",
+     "category": "accommodation",
+     "amount": 645,
+     "day": 11
     }
    ]
   },
@@ -2224,7 +2273,7 @@ body.is-offline .offline-chip { display: inline-flex; }
    "date": "2027-03-19",
    "weekday": "viernes",
    "title": "Llegada a Haneda y primera noche en Shinjuku",
-   "summary": "Llegada a Haneda a las 19:45, mucho más cerca del centro que Narita. Limousine Bus directo a Shinjuku y primera cena sin complicaciones."
+   "summary": "Llegada a Haneda a las 19:45, mucho más cerca del centro que Narita. Traslado privado puerta a puerta hasta Shinjuku y primera cena sin complicaciones."
   },
   {
    "day": 3,
@@ -2392,14 +2441,14 @@ body.is-offline .offline-chip { display: inline-flex; }
     },
     {
      "time": "21:00",
-     "icon": "🚌",
-     "title": "Limousine Bus Haneda → Shinjuku",
-     "description": "Autobús directo desde la parada 3 de la Terminal 3 hasta la salida oeste de Shinjuku. Unos 45 minutos y 1.400 ¥ por persona. Con maletas y de noche es la opción más cómoda: el equipaje va en la bodega y no hay transbordos.",
+     "icon": "🚐",
+     "title": "Traslado privado hasta Shinjuku",
+     "description": "Servicio ya contratado y pagado, 46 € por pareja. El conductor espera en la zona de llegadas de la Terminal 3; el punto exacto de encuentro y su teléfono vienen en el bono de la reserva, así que lo mejor es llevarlo descargado, porque al salir de aduanas puede que todavía no haya datos. Un solo vehículo para los cuatro con las maletas, puerta a puerta, sin transbordos ni arrastrar equipaje por Shinjuku a las diez de la noche.",
      "type": "transport",
-     "duration_min": 55
+     "duration_min": 50
     },
     {
-     "time": "22:05",
+     "time": "21:55",
      "icon": "🏠",
      "title": "Check-in en el apartamento de Shinjuku",
      "description": "Dos apartamentos, uno por pareja, junto al APA Hotel Higashi-Shinjuku.",
@@ -2408,7 +2457,7 @@ body.is-offline .offline-chip { display: inline-flex; }
      "place_id": "alojamiento-shinjuku"
     },
     {
-     "time": "22:40",
+     "time": "22:30",
      "icon": "🍜",
      "title": "Primera cena sin complicaciones",
      "description": "A esa hora lo sensato es un konbini (hay 7-Eleven y Lawson a dos minutos) o un ramen rápido en la zona de Okubo. Mañana se madruga.",
@@ -2424,7 +2473,7 @@ body.is-offline .offline-chip { display: inline-flex; }
       "lat": 35.698,
       "lng": 139.7047
      },
-     "review": "Dos apartamentos contiguos junto al APA Hotel Higashi-Shinjuku, en el borde de Kabukicho. La ubicación es inmejorable para este itinerario: las líneas Oedo y Fukutoshin salen de Higashi-Shinjuku y llegan sin transbordo a casi todo el plan de Tokio, y la salida oeste de Shinjuku, donde para el Limousine Bus, queda a doce minutos a pie. Al ser apartamento y no hotel hay cocina y lavadora, que a mitad de viaje se agradece.",
+     "review": "Dos apartamentos contiguos junto al APA Hotel Higashi-Shinjuku, en el borde de Kabukicho. La ubicación es inmejorable para este itinerario: las líneas Oedo y Fukutoshin salen de Higashi-Shinjuku y llegan sin transbordo a casi todo el plan de Tokio, y la salida oeste de Shinjuku queda a doce minutos a pie. Al ser apartamento y no hotel hay cocina y lavadora, que a mitad de viaje se agradece.",
      "hours": "Noches del 19 al 24 de marzo, cinco en total. La hora de entrada y el método de acceso los confirma el anfitrión.",
      "price": "226.000 ¥ los dos apartamentos por las cinco noches, a repartir entre las dos parejas",
      "tips": "Conviene confirmar con el anfitrión cómo se entra (caja de llaves o código) antes de volar, porque se llega de noche. Está en el borde de Kabukicho: la zona es segura para caminar a cualquier hora, pero lo mejor es ignorar a los captadores de la calle, que son la trampa turística clásica de Shinjuku. El konbini más cercano abre 24 horas, así que el desayuno del día siguiente se puede dejar comprado esta misma noche.",
@@ -2439,19 +2488,19 @@ body.is-offline .offline-chip { display: inline-flex; }
      "speciality": "Yakitori y kushiyaki en un callejón de posguerra",
      "price_range": "€€",
      "reservation_required": false,
-     "notes": "Está junto a la salida oeste de Shinjuku, justo donde deja el Limousine Bus. Si llegáis con ganas de algo más que un konbini, es la opción con más ambiente del barrio. Varios locales cobran un pequeño cover que suelen anunciar en la puerta.",
+     "notes": "Está junto a la salida oeste de Shinjuku, a un cuarto de hora a pie del apartamento. Si llegáis con ganas de algo más que un konbini, es la opción con más ambiente del barrio. Varios locales cobran un pequeño cover que suelen anunciar en la puerta.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6936,139.6993"
     }
    ],
    "alternative_plans": {
     "more_time": "Si llegáis despejados, la planta 45 del Edificio del Gobierno Metropolitano abre hasta las 22:00 y es gratuita: una primera vista nocturna de Tokio sin pagar mirador.",
     "less_time": "Si el vuelo se retrasa, mejor olvidar la cena fuera. Konbini y a dormir, que el día 3 arranca a las siete.",
-    "rainy_day": "El Limousine Bus deja bajo cubierto en Shinjuku, así que la lluvia apenas afecta a esta llegada."
+    "rainy_day": "El traslado es puerta a puerta, así que la lluvia no afecta a esta llegada. Lo único que cambia es el paseo al konbini, que conviene hacerlo con paraguas o dejarlo para por la mañana."
    },
    "logistics": {
     "walking_km": 2,
     "walking_time_min": 25,
-    "public_transport": "Limousine Bus Haneda-Shinjuku, 1.400 ¥ por persona."
+    "public_transport": "Traslado privado contratado del aeropuerto al apartamento. Si por lo que sea fallara, el Limousine Bus de Haneda a la salida oeste de Shinjuku cuesta 1.400 ¥ por persona y sale de la parada 3 de la Terminal 3."
    },
    "info": {
     "travel_tips": [
@@ -2460,7 +2509,7 @@ body.is-offline .offline-chip { display: inline-flex; }
      "El agua y el desayuno del día siguiente compensa dejarlos comprados esta noche en el konbini de al lado."
     ],
     "access": [
-     "Terminal 3 de Haneda: la estación de Keikyu y la del monorraíl están dentro del edificio, en la planta 2. Los autobuses salen también de la planta 2, parada 3 para Shinjuku."
+     "Terminal 3 de Haneda: las llegadas internacionales están en la planta 2 y ahí mismo esperan los conductores de los traslados. La estación de Keikyu, la del monorraíl y las paradas de autobús están también dentro del edificio, en esa misma planta, por si hiciera falta el plan B."
     ],
     "facts": [
      "Haneda mueve más de 80 millones de pasajeros al año y encabeza con frecuencia los rankings de puntualidad de OAG."
@@ -4743,6 +4792,10 @@ body.is-offline .offline-chip { display: inline-flex; }
      "text": "Registro de los cuatro en Visit Japan Web, con los QR de inmigración y aduanas guardados en el móvil y también como captura de pantalla. Sin esto la cola de llegada en Haneda se alarga bastante. Buen momento también para descargar los mapas offline de Tokio, Kioto y Osaka y para consultar la previsión oficial de floración del sakura, que decide si merece la pena desviarse a Yoyogi, al parque Nishinomaru o al Camino del Filósofo."
     },
     {
+     "subtitle": "La víspera del vuelo",
+     "text": "Descargar en el móvil el bono del traslado del aeropuerto, con el nombre de la reserva y el teléfono del conductor, y comprobar que sigue en pie el horario de recogida. Es lo único del día de llegada que depende de un tercero y lo primero que hace falta nada más salir de aduanas, justo cuando puede que aún no haya cobertura. Buen momento también para exportar el zip de documentos desde Yo → Herramientas y pulsar «Preparar para usar sin conexión»."
+    },
+    {
      "subtitle": "Dos días antes del día 6",
      "text": "El día de Chureito Pagoda solo tiene sentido con cielo despejado, así que conviene mirar el pronóstico y las webcams del Fuji cuarenta y ocho horas antes y otra vez la noche previa. Si pinta cerrado, ese día se cambia por el plan alternativo y el Fuji se intenta el día 5."
     },
@@ -4985,12 +5038,12 @@ body.is-offline .offline-chip { display: inline-flex; }
      "text": "El tipo de cambio en casas de cambio españolas y en los mostradores del aeropuerto es notablemente peor que sacar directamente de un cajero japonés."
     },
     {
-     "subtitle": "Los vuelos ya aparecen anotados",
-     "text": "La guía se abre con los 5.056 € de los vuelos ya cargados como gasto real, porque están pagados desde antes de salir. No es un error: se pueden editar o borrar como cualquier otro gasto, y el gráfico de la sección de presupuesto arranca ya en esa cifra."
+     "subtitle": "Lo ya pagado aparece anotado desde el primer día",
+     "text": "La guía se abre con 8.245 € ya cargados como gasto real. porque están pagados antes de salir: los 5.456 € de los vuelos. los 2.697 € de los tres alojamientos (472.060 ¥ en total. al cambio de diciembre de 2026) y los 92 € del traslado del aeropuerto. No es un error: se pueden editar o borrar como cualquier otro gasto. y el gráfico del presupuesto arranca ya en esa cifra. de modo que lo que queda por controlar durante el viaje son los 4.008 € del día a día."
     },
     {
-     "subtitle": "Repartir gastos entre las dos parejas",
-     "text": "La sección Yo incluye una calculadora de gastos compartidos: se añaden los cuatro nombres, se anota quién paga cada cosa y al final del viaje dice exactamente quién debe a quién y cuánto. Los importes admiten céntimos y da igual escribir 23,60 que 23.60."
+     "subtitle": "Repartir gastos entre los cuatro",
+     "text": "La sección Yo trae una calculadora de gastos compartidos y se usa en este orden: primero se añaden los cuatro nombres con «+ Persona» y se pulsa «Grupo completo», que lo cierra; solo entonces aparece «Registrar pago», donde se anota quién paga cada cosa, para quién y a qué partida del presupuesto va. Lo pagado para varios se apunta ahí y no en «Añadir gasto», o contaría dos veces. «Enviar resumen» manda por WhatsApp el presupuesto entero y las transferencias que dejan las cuentas en paz, y «Enviar mis gastos» genera un archivo que otro móvil abre con «Importar gastos», de modo que los cuatro veáis la misma lista."
     }
    ]
   },
@@ -5170,11 +5223,11 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-09-27T12:00:00Z",
+  "generated_at": "2026-12-09T18:30:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
-  "web_search_count": 34,
-  "verification_note": "Coordenadas verificadas una a una con la herramienta de lugares; se han corregido las de Chureito Pagoda y las del Nintendo Museum, que estaban desplazadas. Precios y condiciones del JR Kansai-Hiroshima Area Pass y del WEST QR Kansai Area Pass comprobados en westjr.co.jp y japan-guide en septiembre de 2026. Horarios y precios de museos y templos corresponden a la temporada 2026 y conviene confirmarlos en la web oficial la semana previa al viaje, porque marzo de 2027 queda fuera del calendario publicado."
+  "web_search_count": 35,
+  "verification_note": "Coordenadas verificadas una a una con la herramienta de lugares. Importes de alojamiento convertidos de yenes a euros con el cambio del 9 de diciembre de 2026, 1 € = 174,8 ¥: la cifra en euros variará algo hasta marzo de 2027, pero el importe en yenes es el pactado. Precios y condiciones del JR Kansai-Hiroshima Area Pass comprobados en westjr.co.jp. Horarios y precios de museos y templos corresponden a la temporada publicada y conviene confirmarlos la semana previa al viaje, porque marzo de 2027 queda fuera del calendario oficial."
  }
 }
 </script>
@@ -5279,8 +5332,261 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
   }
 
+  /*SPLITCORE:INICIO*/
+  // ------------------------------------------------------
+  // GASTOS COMPARTIDOS: modelo sincronizable y fusión
+  // ------------------------------------------------------
+  // Cada viajero y cada gasto es un registro con identidad propia, número de
+  // edición (rev) y el móvil que hizo la última edición (autor). Borrar es
+  // marcar (lápida), los importes van en céntimos enteros y la fusión decide
+  // sin mirar la hora, de modo que dos móviles que intercambian sus gastos
+  // acaban con la misma lista exacta, en cualquier orden y aunque se repita.
+  const SplitCore = (() => {
+    const TOPE_GASTOS = 3000, TOPE_PERSONAS = 60, TOPE_TEXTO = 120, TOPE_NOMBRE = 40;
+    const TOPE_CENT = 10000000;          // 100.000 € por gasto: más es un error de tecleo
+    const RE_PERSONA = /^p_[a-z0-9-]{1,40}$/;
+    const RE_GASTO = /^g_[a-z0-9-]{4,60}$/;
+    const RE_AUTOR = /^d_[a-z0-9-]{4,40}$/;
+    const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+    // Partidas del presupuesto. El pago guarda la clave, nunca el nombre visible:
+    // así renombrar una partida no rompe nada y cada móvil ve sus propios nombres.
+    const PARTIDAS = ['flights', 'accommodation', 'transport', 'food', 'activities', 'shopping', 'other'];
+    const partida = (c) => (PARTIDAS.indexOf(c) > -1 ? c : 'other');
+
+    function nuevoId(prefijo) {
+      let hex = '';
+      try {
+        const b = new Uint8Array(8);
+        crypto.getRandomValues(b);
+        b.forEach(x => { hex += x.toString(16).padStart(2, '0'); });
+      } catch (e) {
+        hex = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      }
+      return prefijo + '_' + hex;
+    }
+
+    // El id de un viajero sale de su nombre normalizado: así «Ana» apuntada en
+    // dos móviles antes de sincronizar es la misma persona, y «ana» o «Ána» no
+    // crean otra. El nombre visible se guarda aparte y se puede corregir.
+    function idPersona(nombre) {
+      const base = String(nombre || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      return base ? 'p_' + base : null;
+    }
+
+    const aCentimos = (v) => Math.round((Number(v) || 0) * 100);
+
+    // Firma canónica del contenido, sin los metadatos de edición. Sirve para
+    // saber si dos versiones dicen lo mismo y como último desempate fijo.
+    function contenido(r) {
+      if (r.id && r.id.indexOf('p_') === 0) return JSON.stringify([r.name, !!r.borrado]);
+      return JSON.stringify([r.desc, r.cents, r.paidBy, (r.forWhom || []).slice().sort(), r.date || '', partida(r.cat), !!r.borrado]);
+    }
+
+    // true si «b» debe sustituir a «a» (mismo id). No depende del reloj.
+    function gana(b, a) {
+      if (b.rev !== a.rev) return b.rev > a.rev;
+      if (b.autor !== a.autor) return b.autor > a.autor;
+      return contenido(b) > contenido(a);
+    }
+
+    function editar(r, cambios, yo) {
+      return Object.assign({}, r, cambios, { rev: (r.rev || 0) + 1, autor: yo, mod: Date.now() });
+    }
+
+    // Funde una lista recibida en la propia. Devuelve la lista resultante y lo
+    // que ha cambiado. Un conflicto es una edición simultánea real: misma
+    // edición de partida en los dos móviles, autores distintos y contenido distinto.
+    function fundir(mios, recibidos) {
+      const porId = new Map(mios.map(r => [r.id, r]));
+      let nuevos = 0, cambiados = 0;
+      const conflictos = [];
+      recibidos.forEach(r => {
+        const a = porId.get(r.id);
+        if (!a) { porId.set(r.id, r); nuevos++; return; }
+        const distinto = contenido(a) !== contenido(r);
+        if (gana(r, a)) {
+          porId.set(r.id, r);
+          if (distinto) cambiados++;
+          if (distinto && r.rev === a.rev && r.autor !== a.autor) conflictos.push({ ganador: r, perdedor: a });
+        } else if (distinto && r.rev === a.rev && r.autor !== a.autor) {
+          conflictos.push({ ganador: a, perdedor: r });
+        }
+      });
+      const lista = Array.from(porId.values()).sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+      return { lista, nuevos, cambiados, conflictos };
+    }
+
+    // Todo lo que llega de otro móvil es entrada no fiable: se valida campo a
+    // campo y se descarta lo que no encaja.
+    function validarPersona(p) {
+      if (!p || typeof p !== 'object') return null;
+      if (!RE_PERSONA.test(p.id) || !RE_AUTOR.test(p.autor)) return null;
+      const name = String(p.name == null ? '' : p.name).trim().slice(0, TOPE_NOMBRE);
+      if (!name || !Number.isInteger(p.rev) || p.rev < 1 || p.rev > 1e9) return null;
+      return { id: p.id, name, rev: p.rev, autor: p.autor, mod: Number(p.mod) || 0, borrado: p.borrado === true };
+    }
+    function validarGasto(g) {
+      if (!g || typeof g !== 'object') return null;
+      if (!RE_GASTO.test(g.id) || !RE_AUTOR.test(g.autor) || !RE_PERSONA.test(g.paidBy)) return null;
+      if (!Number.isInteger(g.cents) || g.cents < 1 || g.cents > TOPE_CENT) return null;
+      if (!Number.isInteger(g.rev) || g.rev < 1 || g.rev > 1e9) return null;
+      if (!Array.isArray(g.forWhom) || !g.forWhom.length || g.forWhom.length > TOPE_PERSONAS) return null;
+      if (!g.forWhom.every(x => RE_PERSONA.test(x))) return null;
+      const desc = String(g.desc == null ? '' : g.desc).trim().slice(0, TOPE_TEXTO);
+      if (!desc) return null;
+      const date = RE_FECHA.test(g.date || '') ? g.date : '';
+      return { id: g.id, desc, cents: g.cents, paidBy: g.paidBy,
+               forWhom: Array.from(new Set(g.forWhom)).sort(), date, cat: partida(g.cat),
+               rev: g.rev, autor: g.autor, mod: Number(g.mod) || 0, borrado: g.borrado === true };
+    }
+
+    // Convierte el formato antiguo (personas por nombre, gastos por posición e
+    // importes en euros) al nuevo. Lo que ya es nuevo se valida y se deja.
+    function migrar(sp, yo) {
+      if (sp && sp.v === 2) {
+        return { v: 2,
+                 people: (sp.people || []).map(validarPersona).filter(Boolean),
+                 expenses: (sp.expenses || []).map(validarGasto).filter(Boolean),
+                 ultima: sp.ultima || null, cerrado: sp.cerrado === true };
+      }
+      const ahora = Date.now();
+      const personas = new Map();
+      const persona = (nombre) => {
+        const id = idPersona(nombre);
+        if (id && !personas.has(id)) {
+          personas.set(id, { id, name: String(nombre).trim().slice(0, TOPE_NOMBRE), rev: 1, autor: yo, mod: ahora, borrado: false });
+        }
+        return id;
+      };
+      const viejas = (sp && Array.isArray(sp.people)) ? sp.people : [];
+      const todos = viejas.map(persona).filter(Boolean);
+      const gastos = [];
+      ((sp && Array.isArray(sp.expenses)) ? sp.expenses : []).forEach(e => {
+        const pagador = persona(e.paidBy);
+        const para = (Array.isArray(e.forWhom) && e.forWhom.length ? e.forWhom.map(persona) : todos).filter(Boolean);
+        const g = validarGasto({ id: nuevoId('g'), desc: e.desc, cents: aCentimos(e.amount), paidBy: pagador,
+                                 forWhom: para, date: e.date || '', cat: 'other', rev: 1, autor: yo, mod: ahora, borrado: false });
+        if (g) gastos.push(g);
+      });
+      return { v: 2, people: Array.from(personas.values()), expenses: gastos, ultima: null,
+               cerrado: gastos.length > 0 };
+    }
+
+    // Personas que cuentan: las no borradas y cualquiera que aparezca en un
+    // gasto vigente (por si en otro móvil se borró a alguien con gastos).
+    function personasActivas(sp) {
+      const usadas = new Set();
+      sp.expenses.filter(g => !g.borrado).forEach(g => { usadas.add(g.paidBy); g.forWhom.forEach(x => usadas.add(x)); });
+      return sp.people.filter(p => !p.borrado || usadas.has(p.id))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es') || (a.id < b.id ? -1 : 1));
+    }
+
+    // Saldos en céntimos. Lo que no divide exacto se reparte céntimo a céntimo
+    // empezando por el id menor, para que todos los móviles den la misma cifra.
+    function saldos(sp) {
+      const activos = personasActivas(sp);
+      const bal = {}, pagado = {};
+      activos.forEach(p => { bal[p.id] = 0; pagado[p.id] = 0; });
+      let total = 0;
+      sp.expenses.filter(g => !g.borrado).forEach(g => {
+        const benef = g.forWhom.filter(id => id in bal).slice().sort();
+        if (!(g.paidBy in bal) || !benef.length) return;
+        total += g.cents;
+        bal[g.paidBy] += g.cents;
+        pagado[g.paidBy] += g.cents;
+        const n = benef.length, base = Math.floor(g.cents / n), resto = g.cents - base * n;
+        benef.forEach((id, i) => { bal[id] -= base + (i < resto ? 1 : 0); });
+      });
+      return { bal, pagado, total, activos };
+    }
+
+    // Liquidación voraz: el que más debe paga al que más tiene que cobrar.
+    // Empates ordenados por id para que todos los móviles den las mismas
+    // transferencias.
+    function liquidar(bal) {
+      const deben = [], cobran = [];
+      Object.keys(bal).forEach(id => {
+        if (bal[id] < 0) deben.push({ id, c: -bal[id] });
+        else if (bal[id] > 0) cobran.push({ id, c: bal[id] });
+      });
+      const orden = (a, b) => (b.c - a.c) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      deben.sort(orden); cobran.sort(orden);
+      const pagos = [];
+      let i = 0, j = 0;
+      while (i < deben.length && j < cobran.length) {
+        const c = Math.min(deben[i].c, cobran[j].c);
+        if (c > 0) pagos.push({ from: deben[i].id, to: cobran[j].id, cents: c });
+        deben[i].c -= c; cobran[j].c -= c;
+        if (deben[i].c === 0) i++;
+        if (cobran[j].c === 0) j++;
+      }
+      return pagos;
+    }
+
+    // Paquete que se manda a otro móvil
+    function paquete(sp, guia, destino, yo) {
+      return { formato: 'guia-gastos-compartidos', version: 2, guia, destino,
+               exportado: new Date().toISOString(), autor: yo,
+               personas: sp.people, gastos: sp.expenses };
+    }
+
+    // Aplica un paquete recibido. Devuelve el reparto nuevo y un informe.
+    function importar(sp, pkg) {
+      const pRecib = (Array.isArray(pkg.personas) ? pkg.personas : []).slice(0, TOPE_PERSONAS * 2);
+      const gRecib = (Array.isArray(pkg.gastos) ? pkg.gastos : []).slice(0, TOPE_GASTOS);
+      const personas = pRecib.map(validarPersona).filter(Boolean);
+      let descartados = pRecib.length - personas.length;
+      const fp = fundir(sp.people, personas);
+      const ids = new Set(fp.lista.map(p => p.id));
+      const gastos = [];
+      gRecib.forEach(g => {
+        const v = validarGasto(g);
+        if (v && ids.has(v.paidBy) && v.forWhom.every(x => ids.has(x))) gastos.push(v);
+        else descartados++;
+      });
+      const fg = fundir(sp.expenses, gastos);
+      return {
+        split: { v: 2, people: fp.lista, expenses: fg.lista.slice(0, TOPE_GASTOS), ultima: sp.ultima || null,
+                 cerrado: sp.cerrado === true },
+        informe: { nuevos: fg.nuevos, cambiados: fg.cambiados, personasNuevas: fp.nuevos,
+                   conflictos: fg.conflictos, descartados }
+      };
+    }
+
+    // Lo gastado en pagos compartidos, en céntimos y por partida. Cuenta el
+    // importe completo de cada pago: el presupuesto de la guía es del grupo.
+    function porPartida(sp) {
+      const r = {};
+      PARTIDAS.forEach(k => { r[k] = 0; });
+      sp.expenses.filter(g => !g.borrado).forEach(g => { r[partida(g.cat)] += g.cents; });
+      return r;
+    }
+
+    return { nuevoId, idPersona, aCentimos, gana, editar, fundir, migrar, validarPersona, validarGasto,
+             personasActivas, saldos, liquidar, paquete, importar, contenido, porPartida, PARTIDAS };
+  })();
+  /*SPLITCORE:FIN*/
+
   const store = loadStore();
   store.expenses = normalizarGastos(store.expenses);
+
+  // Identificador de este móvil para los gastos compartidos. Se guarda aparte
+  // del resto de datos para que restaurar en otro móvil una copia de seguridad
+  // no deje dos móviles con el mismo identificador.
+  const DISPOSITIVO = (() => {
+    const k = STORE_KEY + '_dispositivo';
+    try {
+      let d = localStorage.getItem(k);
+      if (!/^d_[a-z0-9-]{4,40}$/.test(d || '')) { d = SplitCore.nuevoId('d'); localStorage.setItem(k, d); }
+      return d;
+    } catch (e) { return SplitCore.nuevoId('d'); }
+  })();
+  // Los gastos compartidos del formato antiguo se convierten una sola vez y se
+  // guardan enseguida: si no, cada apertura les daría identificadores nuevos.
+  const splitViejo = !!store.split && store.split.v !== 2;
+  store.split = SplitCore.migrar(store.split, DISPOSITIVO);
+  if (splitViejo) saveStore();
 
   // ------------------------------------------------------
   // 2. UTILIDADES
@@ -5796,10 +6102,10 @@ body.is-offline .offline-chip { display: inline-flex; }
     const img = document.createElement('img'); img.alt = 'Foto del lugar';
     const prev = document.createElement('button');
     prev.type = 'button'; prev.className = 'photo-lightbox__nav photo-lightbox__nav--prev';
-    prev.setAttribute('aria-label', 'Foto anterior'); prev.textContent = '‹';
+    prev.setAttribute('aria-label', 'Foto anterior'); prev.textContent = '\u2039';
     const next = document.createElement('button');
     next.type = 'button'; next.className = 'photo-lightbox__nav photo-lightbox__nav--next';
-    next.setAttribute('aria-label', 'Foto siguiente'); next.textContent = '›';
+    next.setAttribute('aria-label', 'Foto siguiente'); next.textContent = '\u203a';
     stage.appendChild(prev); stage.appendChild(img); stage.appendChild(next);
 
     const count = document.createElement('div'); count.className = 'photo-lightbox__count';
@@ -6447,11 +6753,60 @@ body.is-offline .offline-chip { display: inline-flex; }
     document.getElementById('ver-later').addEventListener('click', () => b.remove());
     document.getElementById('ver-now').addEventListener('click', () => {
       document.getElementById('ver-now').textContent = 'Actualizando…';
-      // El service worker pide siempre la página a la red antes que a la caché,
-      // así que basta con recargar estando en línea para quedarse con la nueva.
-      setTimeout(() => location.reload(), 150);
+      // Se recuerda qué versión se va a buscar, para no volver a ofrecerla si
+      // el servidor aún sirve la anterior (ver comprobarVersion).
+      try { sessionStorage.setItem(STORE_KEY + '_ver_buscada', VERSION_PUBLICADA || ''); } catch (e) {}
+      // Recargar sin más no basta: el navegador puede tener la página en su caché
+      // HTTP (GitHub Pages la da por buena diez minutos). Un parámetro nuevo en
+      // la dirección obliga a pedirla al servidor; al abrir se quita de la barra.
+      const u = new URL(location.href);
+      u.searchParams.set('act', String(Date.now()));
+      setTimeout(() => location.replace(u.href), 150);
     });
   }
+
+  // --- La copia sin conexión de la propia guía ---------------------------
+  // La comprobación de versión no puede pedir './index.html' sin más: esa
+  // petición pasa por el service worker, que la sirve de su copia guardada, y
+  // esa copia se queda en la versión con la que se instaló. Comparar la página
+  // nueva con esa copia vieja daba siempre «hay versión nueva», y recargar no
+  // cambiaba nada: un bucle. Ahora se pide con un parámetro único, que el
+  // service worker no tiene guardado y por tanto busca en la red, y con lo que
+  // llega se refresca la copia sin conexión.
+  let VERSION_PUBLICADA = '';
+  const CACHE_GUIA = 'guia-v3';                   // el mismo nombre que usa sw.js
+  const MARCAS_TEMPORALES = /[?&](comprobar|act)=\d+/;
+  const carpetaGuia = () => new URL('./', location.href).href;
+
+  function limpiarCopiasTemporales() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.keys().then(nombres => Promise.all(nombres
+      .filter(n => n.indexOf('guia-') === 0)
+      .map(n => caches.open(n).then(c => c.keys().then(reqs => Promise.all(
+        reqs.filter(r => r.url.indexOf(carpetaGuia()) === 0 && MARCAS_TEMPORALES.test(r.url))
+            .map(r => c.delete(r))))))))
+      .catch(() => {});
+  }
+
+  function guardarCopiaSinConexion(html) {
+    if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    const cab = { headers: { 'Content-Type': 'text/html; charset=utf-8' } };
+    caches.open(CACHE_GUIA).then(c => Promise.all([
+      c.put(carpetaGuia(), new Response(html, cab)),
+      c.put(carpetaGuia() + 'index.html', new Response(html, cab))
+    ])).catch(() => {});
+  }
+
+  // Al abrir: se quita de la barra el parámetro de la actualización y se borran
+  // las copias temporales que dejó en la caché.
+  (function () {
+    if (MARCAS_TEMPORALES.test(location.search)) {
+      const u = new URL(location.href);
+      u.searchParams.delete('act'); u.searchParams.delete('comprobar');
+      try { history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    }
+    setTimeout(limpiarCopiasTemporales, 6000);
+  })();
 
   function comprobarVersion(manual) {
     const st = document.getElementById('ver-status');
@@ -6461,16 +6816,31 @@ body.is-offline .offline-chip { display: inline-flex; }
       return;
     }
     if (manual) decir('Comprobando…');
-    fetch('./index.html', { cache: 'no-store' })
+    fetch(carpetaGuia() + 'index.html?comprobar=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.text() : Promise.reject(new Error('respuesta ' + r.status)))
       .then(txt => {
+        setTimeout(limpiarCopiasTemporales, 3000);
         const m = txt.match(/"generated_at"\s*:\s*"([^"]+)"/);
         if (!m || !BUILD) { if (manual) decir('No se ha podido determinar la versión publicada.'); return; }
+        VERSION_PUBLICADA = m[1];
+        // Lo publicado pasa a ser la copia sin conexión, sea o no la que se ve.
+        guardarCopiaSinConexion(txt);
         if (m[1] !== BUILD) {
+          let buscada = '';
+          try { buscada = sessionStorage.getItem(STORE_KEY + '_ver_buscada') || ''; } catch (e) {}
+          if (buscada === m[1] && !manual) {
+            // Ya se intentó actualizar a esa versión y el servidor sigue dando la
+            // anterior: GitHub tarda unos minutos en repartirla. Se avisa una vez
+            // en vez de volver a ofrecer un botón que no puede funcionar todavía.
+            try { sessionStorage.removeItem(STORE_KEY + '_ver_buscada'); } catch (e) {}
+            toast('La versión nueva aún está llegando al servidor. Prueba de nuevo en unos minutos.', 5000);
+            return;
+          }
           bannerActualizacion();
           if (manual) decir('Hay una versión más reciente. Pulsa «Actualizar» en el aviso de abajo.');
-        } else if (manual) {
-          decir('Ya tienes la última versión, del <strong>' + esc(fechaBuild()) + '</strong>.');
+        } else {
+          try { sessionStorage.removeItem(STORE_KEY + '_ver_buscada'); } catch (e) {}
+          if (manual) decir('Ya tienes la última versión, del <strong>' + esc(fechaBuild()) + '</strong>.');
         }
       })
       .catch(() => { if (manual) decir('No se ha podido comprobar. Inténtalo con mejor cobertura.'); });
@@ -6636,7 +7006,11 @@ body.is-offline .offline-chip { display: inline-flex; }
     var exp = (store.expenses || []).map(function (e) {
       return '<tr><td>' + pe(e.desc) + '</td><td>' + pe(L[e.category] || e.category) + '</td>' +
              '<td class="num">' + pe(fmtMoney(e.amount, cur)) + '</td></tr>';
-    }).join('');
+    }).join('') + ((store.split && store.split.expenses) || []).filter(function (g) { return !g.borrado; })
+      .map(function (g) {
+        return '<tr><td>' + pe(g.desc) + ' (compartido)</td><td>' + pe(L[g.cat] || L.other) + '</td>' +
+               '<td class="num">' + pe(fmtMoney(g.cents / 100, cur)) + '</td></tr>';
+      }).join('');
     return '<div class="pr-sec"><h2 class="pr-h2">Presupuesto</h2>' +
       '<table class="pr-table"><tr><th>Partida</th><th class="num">Importe</th></tr>' + rows +
       '<tr><th>Total presupuestado</th><th class="num">' + pe(fmtMoney(total, cur)) + '</th></tr></table>' +
@@ -7499,7 +7873,7 @@ body.is-offline .offline-chip { display: inline-flex; }
            'T' + p(d.getHours()) + p(d.getMinutes()) + '00';
   }
   function icsEscape(s) {
-    return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\;')
+    return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;')
       .replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   }
   function icsFold(line) {
@@ -7534,7 +7908,7 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
 
   function slugFile(s) {
-    return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'recordatorio';
   }
 
@@ -7723,8 +8097,15 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
 
   // --- ME (checklist, presupuesto, packing, herramientas) --
+  // Lo gastado incluye los gastos propios y los pagos compartidos del grupo,
+  // estos por su importe completo. Se suma en céntimos para no arrastrar decimales.
+  function totalCompartido() {
+    const pp = SplitCore.porPartida(store.split);
+    return Object.keys(pp).reduce((s, k) => s + pp[k], 0) / 100;
+  }
   function totalExpenses() {
-    return store.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const propios = store.expenses.reduce((sum, e) => sum + Math.round((Number(e.amount) || 0) * 100), 0);
+    return propios / 100 + totalCompartido();
   }
   function overallProgress() {
     const allKeys = DATA.days.flatMap(d => (d.timeline || []).map((_, idx) => `d${d.day}_t${idx}`));
@@ -7952,6 +8333,502 @@ body.is-offline .offline-chip { display: inline-flex; }
     w.outerHTML = '<div id="weather-content"><div class="weather-grid">' + html + '</div>' + notaHTML + '</div>';
   }
 
+  // --- GASTOS COMPARTIDOS: interfaz ----------------------------
+  let splitEditId = null;        // gasto compartido que se está modificando
+  let splitAviso = null;         // resultado de la última importación, para enseñarlo
+
+  const nombreDe = (id) => {
+    const p = store.split.people.find(x => x.id === id);
+    return p ? p.name : '¿?';
+  };
+  const eurosDeCent = (c) => c / 100;
+
+  // Resumen para mandar por WhatsApp: el presupuesto completo, los gastos
+  // anotados en este móvil, los pagos compartidos y las cuentas del grupo.
+  // Usa la negrita (*…*) y la cursiva (_…_) de WhatsApp.
+  function splitResumenTexto(curr) {
+    const sp = store.split;
+    const L = [];
+    const linea = () => L.push('');
+    const dinero = (eur) => fmtMoney(Math.round(eur * 100) / 100, curr);
+    const fechaCorta = (f) => f ? fmtDate(f, { day: 'numeric', month: 'short' }) : '';
+    const meta = DATA.meta || {};
+    const dest = (meta.destination || {}).name || 'el viaje';
+    const etq = budgetLabels();
+
+    // Lo previsto: el presupuesto editado en este móvil o el de la guía
+    const prev = {};
+    const be = store.budget_edit && store.budget_edit.breakdown;
+    const base = (meta.budget && meta.budget.breakdown) || {};
+    BD_KEYS.forEach(k => { prev[k] = Number((be || base)[k]) || 0; });
+    // Lo gastado, separando lo propio de lo compartido, en céntimos
+    const propio = {}, comp = SplitCore.porPartida(sp);
+    BD_KEYS.forEach(k => { propio[k] = 0; });
+    store.expenses.forEach(e => {
+      const k = BD_KEYS.indexOf(e.category) > -1 ? e.category : 'other';
+      propio[k] += Math.round((Number(e.amount) || 0) * 100);
+    });
+    const sumaC = (o) => BD_KEYS.reduce((t, k) => t + o[k], 0);
+    const totPrev = BD_KEYS.reduce((t, k) => t + prev[k], 0);
+    const totPropio = sumaC(propio) / 100, totComp = sumaC(comp) / 100;
+    const totGast = totPropio + totComp;
+    const queda = totPrev - totGast;
+
+    L.push('💰 *Resumen de gastos · ' + dest + '*');
+    if (meta.dates && meta.dates.start) {
+      L.push('_' + fechaCorta(meta.dates.start) + (meta.dates.end && meta.dates.end !== meta.dates.start ? ' – ' + fechaCorta(meta.dates.end) : '') +
+             ' · a ' + fechaCorta(todayISO()) + '_');
+    }
+
+    // 1. Visión general
+    linea();
+    L.push('*1. El presupuesto en cifras*');
+    L.push('• Presupuestado: ' + dinero(totPrev));
+    L.push('• Gastado: ' + dinero(totGast) + (totPrev ? ' (' + Math.round(totGast / totPrev * 100) + ' %)' : ''));
+    L.push('   ◦ Gastos comunes: ' + dinero(totPropio));
+    L.push('   ◦ Gastos compartidos: ' + dinero(totComp));
+    L.push(queda >= 0 ? '• Queda por gastar: *' + dinero(queda) + '*'
+                      : '• ⚠️ Pasados del presupuesto en *' + dinero(-queda) + '*');
+
+    // 2. Por partidas
+    const partidas = BD_KEYS.filter(k => prev[k] || propio[k] || comp[k]);
+    if (partidas.length) {
+      linea();
+      L.push('*2. Por partidas* (gastado de previsto)');
+      partidas.forEach(k => {
+        const g = (propio[k] + comp[k]) / 100, r = prev[k] - g;
+        const aviso = r < 0 ? ' ⚠️' : '';
+        L.push('• *' + etq[k] + '*: ' + dinero(g) + ' de ' + dinero(prev[k]) + aviso);
+        const partes = [];
+        if (propio[k] && comp[k]) partes.push(dinero(propio[k] / 100) + ' comunes y ' + dinero(comp[k] / 100) + ' compartidos');
+        partes.push(r >= 0 ? 'quedan ' + dinero(r) : 'pasado en ' + dinero(-r));
+        L.push('   ' + partes.join(' · '));
+      });
+    }
+
+    // 3. Gastos anotados en el presupuesto, por partida
+    linea();
+    L.push('*3. Gastos comunes* (' + store.expenses.length + ') · anotados en el presupuesto');
+    if (!store.expenses.length) {
+      L.push('_No hay gastos anotados en este móvil._');
+    } else {
+      BD_KEYS.forEach(k => {
+        const de = store.expenses.filter(e => (BD_KEYS.indexOf(e.category) > -1 ? e.category : 'other') === k)
+          .slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        if (!de.length) return;
+        L.push('_' + etq[k] + '_');
+        de.forEach(e => {
+          L.push('• ' + (e.date ? fechaCorta(e.date) + ' · ' : '') + e.desc + ': ' + dinero(Number(e.amount) || 0) +
+                 (e.prepaid ? ' (pagado antes del viaje)' : ''));
+        });
+      });
+      L.push('Total: ' + dinero(totPropio));
+    }
+
+    // 4. Gastos compartidos, en orden de fecha
+    const vivos = sp.expenses.filter(g => !g.borrado)
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.mod - b.mod);
+    const sal = SplitCore.saldos(sp);
+    linea();
+    L.push('*4. Gastos compartidos* (' + vivos.length + ')');
+    if (!vivos.length) {
+      L.push('_Todavía no hay pagos compartidos._');
+    } else {
+      const todos = sal.activos.length;
+      vivos.forEach(g => {
+        const para = g.forWhom.length >= todos ? 'todo el grupo' : g.forWhom.map(nombreDe).join(', ');
+        L.push('• ' + (g.date ? fechaCorta(g.date) + ' · ' : '') + g.desc + ': ' + dinero(eurosDeCent(g.cents)));
+        L.push('   ' + (etq[g.cat] || etq.other) + ' · pagó ' + nombreDe(g.paidBy) + ' · para ' + para);
+      });
+      L.push('Total: ' + dinero(eurosDeCent(sal.total)));
+    }
+
+    // 5. Cuentas del grupo
+    if (vivos.length && sal.activos.length) {
+      const pagos = SplitCore.liquidar(sal.bal);
+      linea();
+      L.push('*5. Cuentas del grupo*');
+      sal.activos.forEach(p => {
+        const pag = sal.pagado[p.id] || 0, b = sal.bal[p.id] || 0, le = pag - b;
+        const estado = b > 0 ? 'le deben ' + dinero(eurosDeCent(b))
+                     : b < 0 ? 'debe ' + dinero(eurosDeCent(-b)) : 'en paz';
+        L.push('• *' + p.name + '*: pagó ' + dinero(eurosDeCent(pag)) + ', le corresponden ' + dinero(eurosDeCent(le)) + ' → ' + estado);
+      });
+      linea();
+      if (pagos.length) {
+        L.push('*Para quedar en paz:*');
+        pagos.forEach(t => { L.push('• ' + nombreDe(t.from) + ' paga ' + dinero(eurosDeCent(t.cents)) + ' a ' + nombreDe(t.to)); });
+      } else {
+        L.push('Todo saldado ✓');
+      }
+    }
+
+    linea();
+    L.push('_Los gastos comunes son los anotados en el móvil que envía este resumen; los compartidos, los de todo el grupo que se han juntado en él._');
+    return L.join('\n');
+  }
+
+  function compartirResumen(curr) {
+    const texto = splitResumenTexto(curr);
+    if (navigator.share) {
+      navigator.share({ title: 'Resumen de gastos', text: texto }).catch(() => {});
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+    }
+  }
+
+  function enviarGastos() {
+    const pkg = SplitCore.paquete(store.split, SLUG, (DATA.meta.destination || {}).name || '', DISPOSITIVO);
+    const nombre = 'gastos-' + SLUG + '-' + todayISO() + '.json';
+    const json = JSON.stringify(pkg);
+    const texto = 'Gastos compartidos de la guía de ' + ((DATA.meta.destination || {}).name || 'viaje') +
+      '. Para juntarlos con los tuyos: guarda este archivo y ábrelo en la guía desde Yo → Presupuesto → Gastos compartidos → Importar gastos.';
+    let archivo = null;
+    try { archivo = new File([json], nombre, { type: 'application/json' }); } catch (e) {}
+    if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      navigator.share({ files: [archivo], title: 'Gastos compartidos', text: texto }).catch(() => {});
+    } else {
+      triggerDownload(new Blob([json], { type: 'application/json' }), nombre);
+      toast('Archivo descargado: mándalo por WhatsApp o correo a quien tenga que juntarlo.', 5000);
+    }
+  }
+
+  function importarGastos(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      let pkg;
+      try { pkg = JSON.parse(String(r.result)); } catch (e) {
+        alert('Ese archivo no es un archivo de gastos de la guía.'); return;
+      }
+      // También vale la copia de seguridad completa: se toman solo sus gastos compartidos
+      if (pkg && pkg.formato === 'guia-viaje-backup' && pkg.datos) {
+        const sp = SplitCore.migrar(pkg.datos.split, 'd_importado');
+        pkg = { formato: 'guia-gastos-compartidos', version: 2, guia: pkg.guia, destino: pkg.destino,
+                personas: sp.people, gastos: sp.expenses };
+      }
+      if (!pkg || pkg.formato !== 'guia-gastos-compartidos') {
+        alert('Ese archivo no es un archivo de gastos compartidos de la guía.'); return;
+      }
+      if (pkg.guia !== SLUG && !confirm('Este archivo viene de la guía «' + (pkg.destino || pkg.guia) +
+          '», no de esta. ¿Juntar sus gastos con los de aquí igualmente?')) return;
+      const res = SplitCore.importar(store.split, pkg);
+      res.split.ultima = { fecha: new Date().toISOString(), nuevos: res.informe.nuevos, cambiados: res.informe.cambiados };
+      store.split = res.split;
+      splitEditId = null;
+      splitAviso = res.informe;
+      saveStore();
+      renderMeBudget();
+      renderMeOverview();
+      const f = document.getElementById('split-aviso');
+      if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    r.readAsText(file);
+  }
+
+  function splitAvisoHTML(curr) {
+    if (!splitAviso) return '';
+    const a = splitAviso;
+    const partes = [];
+    if (!a.nuevos && !a.cambiados && !a.personasNuevas) partes.push('No había nada nuevo: los dos móviles ya tenían los mismos gastos');
+    else {
+      if (a.nuevos) partes.push(a.nuevos + (a.nuevos === 1 ? ' gasto nuevo' : ' gastos nuevos'));
+      if (a.cambiados) partes.push(a.cambiados + (a.cambiados === 1 ? ' gasto actualizado' : ' gastos actualizados'));
+      if (a.personasNuevas) partes.push(a.personasNuevas + (a.personasNuevas === 1 ? ' persona nueva' : ' personas nuevas'));
+    }
+    const desc = (g) => g.borrado ? 'borrado' : fmtMoney(eurosDeCent(g.cents), curr);
+    const conf = (a.conflictos || []).map(c =>
+      `<li>«${esc(c.ganador.desc)}» se cambió en los dos móviles: se queda <strong>${esc(desc(c.ganador))}</strong>` +
+      ` y se descarta ${esc(desc(c.perdedor))}.</li>`).join('');
+    return `
+      <div id="split-aviso" class="split-aviso" role="status">
+        <div class="split-aviso__t">🔄 Gastos juntados</div>
+        <div>${esc(partes.join(' · '))}.</div>
+        ${conf ? `<ul class="split-aviso__conf">${conf}</ul><div class="split-aviso__nota">Si la versión descartada era la buena, basta con corregir el gasto con el lápiz y volver a enviarlo.</div>` : ''}
+        ${a.descartados ? `<div class="split-aviso__nota">Se han ignorado ${a.descartados} registros que no tenían un formato válido.</div>` : ''}
+        <button type="button" class="exp-cancel" id="split-aviso-cerrar">Cerrar</button>
+      </div>`;
+  }
+
+  function splitSectionHTML(curr) {
+    const sp = store.split;
+    const today = todayISO();
+    const s = SplitCore.saldos(sp);
+    const pagos = SplitCore.liquidar(s.bal);
+    const vivas = sp.people.filter(p => !p.borrado).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    const vivos = sp.expenses.filter(g => !g.borrado)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.mod - a.mod);
+    const editando = splitEditId ? sp.expenses.find(g => g.id === splitEditId && !g.borrado) : null;
+    // El grupo se cierra al empezar a anotar: desde ahí no se añaden personas.
+    // Con pagos ya anotados está cerrado siempre, también si llegan de otro móvil.
+    const cerrado = sp.cerrado === true || vivos.length > 0;
+    const bdL = budgetLabels();
+    const catSel = editando ? (editando.cat || 'other') : (BD_KEYS.indexOf(store.split_ultima_partida) > -1 ? store.split_ultima_partida : 'food');
+    const lbl = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted)';
+    const inp = 'padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px';
+    const ult = sp.ultima ? new Date(sp.ultima.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+    return `
+      <hr class="divider" style="margin:24px 0 16px">
+      <div class="tool-card" style="border:2px solid var(--accent);border-radius:var(--radius)">
+        <div class="tool-card__title">👥 Gastos compartidos</div>
+        <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">Apunta quién paga cada gasto y para quién es. La guía calcula quién debe a quién, y se pueden juntar los gastos apuntados en varios móviles.</p>
+
+        ${splitAvisoHTML(curr)}
+
+        <div style="${lbl};margin-bottom:6px">Personas del grupo</div>
+        <div id="split-people" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          ${vivas.map(p => `
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg-elev);border-radius:999px;font-size:13px;font-weight:600">
+              ${esc(p.name)}
+              ${cerrado ? '' : `<button data-rm-person="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>`}
+            </span>`).join('')}
+        </div>
+        ${cerrado ? `
+          <p class="split-grupo-nota">Grupo cerrado.${vivos.length ? '' : ' <button type="button" class="split-grupo-cambiar" id="split-grupo-abrir">¿Algo a editar antes de empezar?</button>'}</p>
+        ` : `
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <input id="split-new-person" placeholder="Nombre de la persona" maxlength="40" style="flex:1;${inp}">
+            <button id="split-add-person" class="btn btn--ghost btn--sm" aria-label="Añadir persona al grupo">+ Persona</button>
+          </div>
+          ${vivas.length >= 2
+            ? `<button type="button" id="split-grupo-ok" class="btn btn--primary btn--sm split-grupo-ok">✓ Grupo completo: empezar a anotar pagos</button>`
+            : `<p class="split-grupo-nota">Añade a todas las personas que van a compartir gastos. Cuando estén todas, se cierra el grupo y se empiezan a anotar los pagos.</p>`}
+        `}
+
+        ${cerrado && vivas.length >= 2 ? `
+          <div style="${lbl};margin-bottom:6px">${editando ? 'Modificar pago' : 'Registrar pago'}</div>
+          <div class="${editando ? 'expense-form is-editing' : ''}" style="${editando ? 'display:block;padding:10px;margin-bottom:6px' : ''}">
+          <div style="display:grid;grid-template-columns:1fr 84px;gap:6px;margin-bottom:6px">
+            <input id="split-desc" placeholder="Concepto" maxlength="120" value="${editando ? esc(editando.desc) : ''}" style="${inp};min-width:0">
+            <input id="split-amount" type="text" inputmode="decimal" placeholder="€" value="${editando ? String(eurosDeCent(editando.cents)).replace('.', ',') : ''}" style="${inp}">
+          </div>
+          <div style="margin-bottom:6px">
+            <label for="split-cat" style="font-size:11px;color:var(--text-muted);font-weight:600">Partida del presupuesto</label>
+            <select id="split-cat" style="width:100%;${inp};margin-top:2px">
+              ${BD_KEYS.map(k => `<option value="${k}" ${catSel === k ? 'selected' : ''}>${esc(bdL[k])}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center">
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Pagó</label>
+              <select id="split-who" style="width:100%;${inp};margin-top:2px">
+                ${vivas.map(p => `<option value="${esc(p.id)}" ${editando && editando.paidBy === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Fecha</label>
+              <input id="split-date" type="date" value="${editando ? esc(editando.date || today) : today}" style="width:100%;${inp};margin-top:2px">
+            </div>
+            <button id="split-add-exp" class="btn btn--primary btn--sm" style="align-self:end;margin-bottom:1px" aria-label="${editando ? 'Guardar cambios' : 'Añadir pago'}">${editando ? '✓' : '+'}</button>
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600">¿Para quién es este gasto?</label>
+            <div id="split-for-whom" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+              ${vivas.map(p => `
+                <label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg-elev);border-radius:999px;font-size:12px;cursor:pointer;user-select:none">
+                  <input type="checkbox" value="${esc(p.id)}" ${!editando || editando.forWhom.indexOf(p.id) > -1 ? 'checked' : ''} style="accent-color:var(--accent);width:14px;height:14px">
+                  ${esc(p.name)}
+                </label>`).join('')}
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Por defecto, todas seleccionadas = gasto del grupo.</div>
+          </div>
+          ${editando ? '<button type="button" id="split-cancel" class="exp-cancel">Cancelar la modificación</button>' : ''}
+          </div>
+
+          ${vivos.length > 0 ? `
+            <div style="${lbl};margin:12px 0 6px">Historial de pagos</div>
+            <ul class="expense-list" style="margin-bottom:12px">
+              ${vivos.map(g => {
+                const para = g.forWhom.length >= s.activos.length ? 'todo el grupo' : g.forWhom.map(nombreDe).join(', ');
+                return `
+                <li class="expense-item ${g.id === splitEditId ? 'is-editing' : ''}">
+                  <div>
+                    <div class="expense-item__desc">${esc(g.desc)}</div>
+                    <div class="expense-item__cat">${esc(bdL[g.cat] || bdL.other)} · Pagó: ${esc(nombreDe(g.paidBy))} · Para: ${esc(para)} · ${esc(g.date ? fmtDate(g.date, { day: 'numeric', month: 'short' }) : '')}</div>
+                  </div>
+                  <span class="expense-item__amount">${fmtMoney(eurosDeCent(g.cents), curr)}</span>
+                  <button class="expense-item__edit" data-edit-split="${esc(g.id)}" aria-label="Modificar ${esc(g.desc)}">✎</button>
+                  <button class="expense-item__del" data-del-split="${esc(g.id)}" aria-label="Borrar ${esc(g.desc)}">✕</button>
+                </li>`;
+              }).join('')}
+            </ul>
+
+            <div style="${lbl};margin:12px 0 8px">Resumen</div>
+            <div style="background:var(--bg-elev);border-radius:var(--radius);padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-soft)">
+                <span>Gasto total del grupo</span>
+                <span style="font-weight:700;color:var(--text)">${fmtMoney(eurosDeCent(s.total), curr)}</span>
+              </div>
+              <hr class="divider" style="margin:6px 0 8px">
+              ${s.activos.map(p => {
+                const b = s.bal[p.id] || 0;
+                const color = b >= 0 ? 'var(--c-success)' : 'var(--c-danger)';
+                const label = b > 0 ? `le deben ${fmtMoney(eurosDeCent(b), curr)}` : b < 0 ? `debe ${fmtMoney(eurosDeCent(-b), curr)}` : 'saldado ✓';
+                return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
+                  <div>
+                    <span style="font-weight:700">${esc(p.name)}</span>
+                    <span style="color:var(--text-muted)"> · pagó ${fmtMoney(eurosDeCent(s.pagado[p.id] || 0), curr)}</span>
+                  </div>
+                  <span style="font-weight:700;color:${color}">${label}</span>
+                </div>`;
+              }).join('')}
+
+              ${pagos.length > 0 ? `
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin:14px 0 6px">💸 Para liquidar</div>
+                ${pagos.map(t => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--line)">
+                    <span><strong>${esc(nombreDe(t.from))}</strong> paga a <strong>${esc(nombreDe(t.to))}</strong></span>
+                    <span style="font-weight:700;color:var(--accent)">${fmtMoney(eurosDeCent(t.cents), curr)}</span>
+                  </div>`).join('')}
+              ` : ''}
+            </div>
+          ` : '<div class="empty-state" style="padding:16px 0">Añade un pago para ver el resumen.</div>'}
+        ` : ''}
+
+        <div style="${lbl};margin:18px 0 8px">Compartir y juntar</div>
+        <div class="split-acciones">
+          <button type="button" class="btn btn--ghost btn--sm" id="split-import">📥 Importar gastos</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="split-export" ${sp.people.length ? '' : 'disabled'}>📤 Enviar mis gastos</button>
+          <button type="button" class="btn btn--primary btn--sm split-acciones__resumen" id="split-share" ${vivos.length || store.expenses.length ? '' : 'disabled'}>💬 Enviar resumen</button>
+          <input type="file" id="split-file" accept=".json,application/json,text/plain" hidden>
+        </div>
+        <p class="backup-note">
+          Para <strong>juntar los gastos</strong> de dos móviles, uno pulsa <em>Enviar mis gastos</em> y manda el archivo; el otro lo guarda
+          en Archivos y lo abre con <em>Importar gastos</em>. Si después el segundo hace lo mismo hacia el primero, los dos quedan iguales.
+          Se puede repetir las veces que haga falta: nada se duplica ni se pierde.<br>
+          <strong>Enviar resumen</strong> manda por WhatsApp un texto con todo el presupuesto: lo previsto y lo gastado por partidas,
+          lo que queda, los gastos comunes, los pagos compartidos y quién debe a quién. Es solo para leer.<br>
+          Cada pago suma completo en su partida del presupuesto. Lo que se paga para varias personas conviene anotarlo
+          solo aquí, y no también en <em>Añadir gasto</em>, para que no cuente dos veces.
+          ${ult ? `<br>Última vez que se juntaron gastos en este móvil: ${esc(ult)}.` : ''}
+        </p>
+      </div>
+    `;
+  }
+
+  function wireSplit(curr) {
+    const yo = DISPOSITIVO;
+    // Los pagos compartidos cambian lo gastado: se repinta también el resumen de Yo
+    const guardar = () => { saveStore(); renderMeBudget(); renderMeOverview(); };
+
+    const cerrar = document.getElementById('split-aviso-cerrar');
+    if (cerrar) cerrar.addEventListener('click', () => { splitAviso = null; renderMeBudget(); });
+
+    const addPersonBtn = document.getElementById('split-add-person');
+    const newPersonInp = document.getElementById('split-new-person');
+    if (addPersonBtn) {
+      const doAddPerson = () => {
+        const name = newPersonInp.value.trim().slice(0, 40);
+        const id = SplitCore.idPersona(name);
+        if (!id) return;
+        const ya = store.split.people.find(p => p.id === id);
+        if (ya && !ya.borrado) { toast(ya.name + ' ya está en la lista'); return; }
+        if (ya) {
+          store.split.people = store.split.people.map(p => p.id === id ? SplitCore.editar(p, { name, borrado: false }, yo) : p);
+        } else {
+          store.split.people.push({ id, name, rev: 1, autor: yo, mod: Date.now(), borrado: false });
+        }
+        guardar();
+      };
+      addPersonBtn.addEventListener('click', doAddPerson);
+      newPersonInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddPerson(); } });
+    }
+
+    const grupoOk = document.getElementById('split-grupo-ok');
+    if (grupoOk) grupoOk.addEventListener('click', () => {
+      const nombres = store.split.people.filter(p => !p.borrado).map(p => p.name)
+        .sort((a, b) => a.localeCompare(b, 'es'));
+      if (!confirm('El grupo queda formado por ' + nombres.join(', ') + '. Después no se podrán añadir más personas. ¿Empezar a anotar pagos?')) return;
+      store.split.cerrado = true;
+      guardar();
+    });
+    const grupoAbrir = document.getElementById('split-grupo-abrir');
+    if (grupoAbrir) grupoAbrir.addEventListener('click', () => {
+      store.split.cerrado = false;
+      guardar();
+    });
+
+    document.querySelectorAll('[data-rm-person]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.rmPerson;
+        const usado = store.split.expenses.some(g => !g.borrado && (g.paidBy === id || g.forWhom.indexOf(id) > -1));
+        if (usado) {
+          alert(nombreDe(id) + ' aparece en algún gasto. Para quitar a esta persona, antes hay que borrar o modificar esos gastos.');
+          return;
+        }
+        store.split.people = store.split.people.map(p => p.id === id ? SplitCore.editar(p, { borrado: true }, yo) : p);
+        guardar();
+      });
+    });
+
+    const addSplitBtn = document.getElementById('split-add-exp');
+    if (addSplitBtn) {
+      addSplitBtn.addEventListener('click', () => {
+        const desc = document.getElementById('split-desc').value.trim().slice(0, 120);
+        const cents = SplitCore.aCentimos(numDec(document.getElementById('split-amount').value));
+        const paidBy = document.getElementById('split-who').value;
+        const date = document.getElementById('split-date').value || todayISO();
+        const catEl = document.getElementById('split-cat');
+        const cat = catEl && BD_KEYS.indexOf(catEl.value) > -1 ? catEl.value : 'other';
+        const forWhom = [];
+        document.querySelectorAll('#split-for-whom input[type="checkbox"]').forEach(cb => { if (cb.checked) forWhom.push(cb.value); });
+        if (!forWhom.length) { alert('Selecciona al menos una persona para la que es el gasto.'); return; }
+        if (!desc || !(cents > 0)) return;
+        const datos = { desc, cents, paidBy, forWhom: forWhom.slice().sort(), date, cat };
+        store.split_ultima_partida = cat;     // la próxima vez se propone la misma
+        if (splitEditId) {
+          store.split.expenses = store.split.expenses.map(g => g.id === splitEditId ? SplitCore.editar(g, datos, yo) : g);
+          splitEditId = null;
+          toast('Pago modificado');
+        } else {
+          store.split.expenses.push(Object.assign({ id: SplitCore.nuevoId('g'), rev: 1, autor: yo, mod: Date.now(), borrado: false }, datos));
+        }
+        guardar();
+      });
+    }
+
+    const cancel = document.getElementById('split-cancel');
+    if (cancel) cancel.addEventListener('click', () => { splitEditId = null; renderMeBudget(); });
+
+    document.querySelectorAll('[data-edit-split]').forEach(b => {
+      b.addEventListener('click', () => {
+        splitEditId = b.dataset.editSplit;
+        renderMeBudget();
+        const f = document.getElementById('split-desc');
+        if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus(); }
+      });
+    });
+
+    document.querySelectorAll('[data-del-split]').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.delSplit;
+        const g = store.split.expenses.find(x => x.id === id);
+        if (!g) return;
+        if (!confirm('¿Borrar «' + g.desc + '» (' + fmtMoney(eurosDeCent(g.cents), curr) + ')?')) return;
+        // Borrar es marcar: si se quitara, el otro móvil lo devolvería al juntar los gastos
+        store.split.expenses = store.split.expenses.map(x => x.id === id ? SplitCore.editar(x, { borrado: true }, yo) : x);
+        if (splitEditId === id) splitEditId = null;
+        guardar();
+      });
+    });
+
+    const bShare = document.getElementById('split-share');
+    if (bShare) bShare.addEventListener('click', () => compartirResumen(curr));
+    const bExp = document.getElementById('split-export');
+    if (bExp) bExp.addEventListener('click', enviarGastos);
+    const bImp = document.getElementById('split-import');
+    const fInp = document.getElementById('split-file');
+    if (bImp && fInp) {
+      bImp.addEventListener('click', () => fInp.click());
+      fInp.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) importarGastos(f);
+      });
+    }
+  }
+
   let budgetEditId = null;       // gasto que se está modificando, si lo hay
 
   function renderMeBudget() {
@@ -7974,10 +8851,6 @@ body.is-offline .offline-chip { display: inline-flex; }
         }
       };
     }
-    // Inicializar gastos compartidos si no existe
-    if (!store.split) {
-      store.split = { people: [], expenses: [] };
-    }
 
     const be = store.budget_edit;
     const bdKeys = ['flights', 'accommodation', 'transport', 'food', 'activities', 'shopping', 'other'];
@@ -7992,6 +8865,10 @@ body.is-offline .offline-chip { display: inline-flex; }
       const k = bdKeys.indexOf(e.category) > -1 ? e.category : 'other';
       gastadoPor[k] += Number(e.amount) || 0;
     });
+    // Los pagos compartidos suman en su partida igual que los gastos propios
+    const compPor = SplitCore.porPartida(store.split);
+    bdKeys.forEach(k => { gastadoPor[k] = Math.round(gastadoPor[k] * 100 + compPor[k]) / 100; });
+    const totalComp = totalCompartido();
     const editando = store.expenses.find(e => e.id === budgetEditId) || null;
 
 
@@ -8025,6 +8902,7 @@ body.is-offline .offline-chip { display: inline-flex; }
           <span class="budget-row__label">Gastado</span>
           <span class="budget-row__value">${fmtMoney(totalExp, curr)}</span>
         </div>
+        ${totalComp ? `<div class="bd-nota-comp">De ello, ${fmtMoney(totalComp, curr)} en gastos compartidos.</div>` : ''}
         <div class="budget-progress">
           <div class="budget-progress__fill ${totalExp > budgetTotal ? 'is-over' : ''}" style="width:${Math.min(100, budgetTotal ? (totalExp/budgetTotal)*100 : 0)}%"></div>
         </div>
@@ -8058,166 +8936,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     `;
 
     // --- Sección gastos compartidos ---
-    const sp = store.split;
-    const today = todayISO();
-
-    // Calcular balances netos: para cada gasto, cada beneficiario debe su parte proporcional
-    const balances = {}; // balance positivo = le deben, negativo = debe
-    sp.people.forEach(p => { balances[p] = 0; });
-    const splitGrandTotal = sp.expenses.reduce((s, e) => s + e.amount, 0);
-
-    sp.expenses.forEach(e => {
-      const beneficiaries = (e.forWhom && e.forWhom.length > 0) ? e.forWhom : sp.people;
-      const share = e.amount / beneficiaries.length;
-      // El pagador adelanta el total
-      balances[e.paidBy] = (balances[e.paidBy] || 0) + e.amount;
-      // Cada beneficiario "consume" su parte
-      beneficiaries.forEach(b => {
-        balances[b] = (balances[b] || 0) - share;
-      });
-    });
-
-    // Calcular transferencias mínimas para liquidar
-    function calcTransfers(bal) {
-      const debtors = []; // deben dinero (balance negativo)
-      const creditors = []; // les deben (balance positivo)
-      Object.keys(bal).forEach(p => {
-        const b = Math.round(bal[p] * 100) / 100;
-        if (b < -0.01) debtors.push({ name: p, amount: -b });
-        else if (b > 0.01) creditors.push({ name: p, amount: b });
-      });
-      // Ordenar de mayor a menor para minimizar transferencias
-      debtors.sort((a,b) => b.amount - a.amount);
-      creditors.sort((a,b) => b.amount - a.amount);
-
-      const transfers = [];
-      let di = 0, ci = 0;
-      while (di < debtors.length && ci < creditors.length) {
-        const pay = Math.min(debtors[di].amount, creditors[ci].amount);
-        if (pay > 0.01) {
-          transfers.push({ from: debtors[di].name, to: creditors[ci].name, amount: Math.round(pay * 100) / 100 });
-        }
-        debtors[di].amount -= pay;
-        creditors[ci].amount -= pay;
-        if (debtors[di].amount < 0.01) di++;
-        if (creditors[ci].amount < 0.01) ci++;
-      }
-      return transfers;
-    }
-
-    const transfers = sp.expenses.length > 0 ? calcTransfers({...balances}) : [];
-
-    // Cuánto ha pagado cada persona en total
-    const totalPaid = {};
-    sp.people.forEach(p => { totalPaid[p] = 0; });
-    sp.expenses.forEach(e => { totalPaid[e.paidBy] = (totalPaid[e.paidBy] || 0) + e.amount; });
-
-    // HTML de la sección
-    const splitHTML = `
-      <hr class="divider" style="margin:24px 0 16px">
-      <div class="tool-card" style="border:2px solid var(--accent);border-radius:var(--radius)">
-        <div class="tool-card__title">👥 Gastos compartidos</div>
-        <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">Añade viajeros, registra quién paga cada gasto y para quién es. Al final del viaje, verás quién debe pagar a quién.</p>
-
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px">Viajeros</div>
-        <div id="split-people" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          ${sp.people.map((p, i) => `
-            <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg-elev);border-radius:999px;font-size:13px;font-weight:600">
-              ${esc(p)}
-              <button data-rm-person="${i}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>
-            </span>`).join('')}
-        </div>
-        <div style="display:flex;gap:6px;margin-bottom:16px">
-          <input id="split-new-person" placeholder="Nombre" style="flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px">
-          <button id="split-add-person" class="btn btn--primary btn--sm">Añadir</button>
-        </div>
-
-        ${sp.people.length >= 2 ? `
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px">Registrar pago</div>
-          <div style="display:grid;grid-template-columns:1fr 70px;gap:6px;margin-bottom:6px">
-            <input id="split-desc" placeholder="Concepto" style="padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;min-width:0">
-            <input id="split-amount" type="text" inputmode="decimal" placeholder="€" style="padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center">
-            <div>
-              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Pagó</label>
-              <select id="split-who" style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;margin-top:2px">
-                ${sp.people.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Fecha</label>
-              <input id="split-date" type="date" value="${today}" style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;margin-top:2px">
-            </div>
-            <button id="split-add-exp" class="btn btn--primary btn--sm" style="align-self:end;margin-bottom:1px">+</button>
-          </div>
-          <div style="margin-bottom:12px">
-            <label style="font-size:11px;color:var(--text-muted);font-weight:600">¿Para quién es este gasto?</label>
-            <div id="split-for-whom" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
-              ${sp.people.map(p => `
-                <label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg-elev);border-radius:999px;font-size:12px;cursor:pointer;user-select:none">
-                  <input type="checkbox" value="${esc(p)}" checked style="accent-color:var(--accent);width:14px;height:14px">
-                  ${esc(p)}
-                </label>`).join('')}
-            </div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Por defecto, todos seleccionados = gasto del grupo.</div>
-          </div>
-
-          ${sp.expenses.length > 0 ? `
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:12px 0 6px">Historial de pagos</div>
-            <ul class="expense-list" style="margin-bottom:12px">
-              ${sp.expenses.slice().reverse().map((e, ri) => {
-                const idx = sp.expenses.length - 1 - ri;
-                const forLabel = (e.forWhom && e.forWhom.length > 0 && e.forWhom.length < sp.people.length)
-                  ? e.forWhom.join(', ')
-                  : 'todos';
-                return `
-                <li class="expense-item" style="grid-template-columns:1fr auto auto">
-                  <div>
-                    <div class="expense-item__desc">${esc(e.desc)}</div>
-                    <div class="expense-item__cat">Pagó: ${esc(e.paidBy)} · Para: ${esc(forLabel)} · ${esc(e.date || '')}</div>
-                  </div>
-                  <span class="expense-item__amount">${fmtMoney(e.amount, curr)}</span>
-                  <button class="expense-item__del" data-del-split="${idx}">✕</button>
-                </li>`;
-              }).join('')}
-            </ul>
-
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:12px 0 8px">Resumen</div>
-            <div style="background:var(--bg-elev);border-radius:var(--radius);padding:12px 14px">
-              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-soft)">
-                <span>Gasto total del grupo</span>
-                <span style="font-weight:700;color:var(--text)">${fmtMoney(splitGrandTotal, curr)}</span>
-              </div>
-              <hr class="divider" style="margin:6px 0 8px">
-              ${sp.people.map(p => {
-                const paid = totalPaid[p] || 0;
-                const bal = Math.round((balances[p] || 0) * 100) / 100;
-                const color = bal >= 0 ? 'var(--c-success)' : 'var(--c-danger)';
-                const label = bal > 0.01 ? `le deben ${fmtMoney(bal, curr)}` : bal < -0.01 ? `debe ${fmtMoney(-bal, curr)}` : 'saldado ✓';
-                return `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
-                  <div>
-                    <span style="font-weight:700">${esc(p)}</span>
-                    <span style="color:var(--text-muted)"> · pagó ${fmtMoney(paid, curr)}</span>
-                  </div>
-                  <span style="font-weight:700;color:${color}">${label}</span>
-                </div>`;
-              }).join('')}
-
-              ${transfers.length > 0 ? `
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin:14px 0 6px">💸 Para liquidar</div>
-                ${transfers.map(t => `
-                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--line)">
-                    <span><strong>${esc(t.from)}</strong> paga a <strong>${esc(t.to)}</strong></span>
-                    <span style="font-weight:700;color:var(--accent)">${fmtMoney(t.amount, curr)}</span>
-                  </div>`).join('')}
-              ` : ''}
-            </div>
-          ` : '<div class="empty-state" style="padding:16px 0">Añade un pago para ver el resumen.</div>'}
-        ` : sp.people.length === 1 ? '<p style="font-size:13px;color:var(--text-muted)">Añade al menos 2 viajeros para usar los gastos compartidos.</p>' : ''}
-      </div>
-    `;
+    const splitHTML = splitSectionHTML(curr);
 
     paneEl.innerHTML = budgetHTML + splitHTML;
 
@@ -8291,64 +9010,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
 
     // --- Listeners para gastos compartidos ---
-    const addPersonBtn = document.getElementById('split-add-person');
-    const newPersonInp = document.getElementById('split-new-person');
-    if (addPersonBtn) {
-      const doAddPerson = () => {
-        const name = newPersonInp.value.trim();
-        if (!name || store.split.people.includes(name)) return;
-        store.split.people.push(name);
-        saveStore();
-        renderMeBudget();
-      };
-      addPersonBtn.addEventListener('click', doAddPerson);
-      newPersonInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddPerson(); } });
-    }
-
-    document.querySelectorAll('[data-rm-person]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.rmPerson);
-        const removed = store.split.people[idx];
-        store.split.people.splice(idx, 1);
-        store.split.expenses = store.split.expenses.filter(e => e.paidBy !== removed);
-        // También limpiar de forWhom
-        store.split.expenses.forEach(e => {
-          if (e.forWhom) e.forWhom = e.forWhom.filter(p => p !== removed);
-        });
-        saveStore();
-        renderMeBudget();
-      });
-    });
-
-    const addSplitBtn = document.getElementById('split-add-exp');
-    if (addSplitBtn) {
-      addSplitBtn.addEventListener('click', () => {
-        const desc = document.getElementById('split-desc').value.trim();
-        const amount = numDec(document.getElementById('split-amount').value);
-        const who = document.getElementById('split-who').value;
-        const date = document.getElementById('split-date').value || todayISO();
-        // Leer beneficiarios seleccionados
-        const checkboxes = document.querySelectorAll('#split-for-whom input[type="checkbox"]');
-        const forWhom = [];
-        checkboxes.forEach(cb => { if (cb.checked) forWhom.push(cb.value); });
-        if (!desc || !amount || isNaN(amount) || !who || forWhom.length === 0) {
-          if (forWhom.length === 0) alert('Selecciona al menos una persona como beneficiario del gasto.');
-          return;
-        }
-        store.split.expenses.push({ desc, amount, paidBy: who, forWhom, date });
-        saveStore();
-        renderMeBudget();
-      });
-    }
-
-    document.querySelectorAll('[data-del-split]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.delSplit);
-        store.split.expenses.splice(idx, 1);
-        saveStore();
-        renderMeBudget();
-      });
-    });
+    wireSplit(curr);
   }
 
   function getPackingData() {
@@ -8670,7 +9332,7 @@ body.is-offline .offline-chip { display: inline-flex; }
   });
   el('#search-close').addEventListener('click', () => searchOverlay.classList.remove('is-open'));
 
-  function normalize(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function normalize(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 
   searchInput.addEventListener('input', () => {
     const q = normalize(searchInput.value.trim());
