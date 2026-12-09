@@ -1499,9 +1499,14 @@ body.is-offline .offline-chip { display: inline-flex; }
 .tour-box__n { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .tour-box__t { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 3px 0 7px; line-height: 1.2; }
 .tour-box__p { font-size: 13.5px; color: var(--text-soft); line-height: 1.6; }
-.tour-box__row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.tour-box__row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.tour-x { position: absolute; top: 9px; right: 10px; width: 30px; height: 30px; border: 0;
+  border-radius: 50%; background: none; color: var(--text-muted); font-size: 16px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; }
+.tour-x:hover { background: var(--bg-soft); color: var(--text); }
 .tour-box__dots { display: flex; gap: 5px; flex: 1; flex-wrap: wrap; }
-.tour-box__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.tour-box__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line);
+  cursor: pointer; flex-shrink: 0; }
 .tour-box__dot.is-on { background: var(--accent); }
 html.tour-on, html.tour-on body { overflow: hidden; }
 .tour-skip { border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 13px;
@@ -5482,7 +5487,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-12-09T21:30:00Z",
+  "generated_at": "2026-12-09T22:10:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
   "web_search_count": 37,
@@ -6352,24 +6357,34 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   const TOUR_V = 1;                // sube cuando la guía gana algo que explicar
   let tourPaso = 0, tourLista = [];
 
+  // El día que mejor enseña los botones de cada parada: el primero con
+  // itinerario de verdad, no el de la llegada de madrugada.
+  function tourDiaEjemplo() {
+    const d = (DATA.days || []).find(x => (x.timeline || []).length >= 4) || (DATA.days || [])[0];
+    return d ? d.day : 1;
+  }
+
   function tourPasos() {
     const p = [{
+      page: 'home',
       t: 'Bienvenidos a vuestra guía',
       x: 'Todo lo que toquéis aquí —notas, gastos, fotos y lo que marquéis— se queda en este móvil: ' +
          'no hay cuenta ni contraseña, y funciona sin cobertura. Medio minuto y sabréis dónde está cada cosa.'
     }, {
-      sel: '[data-tab="days"]', t: 'El día a día',
-      x: 'Cada jornada trae su itinerario con horas y tiempos de trayecto. En cada parada hay tres botones ' +
-         'pequeños: ✓ para darla por hecha, ♡ para lo que os encante y ⊘ para descartar lo que al final no ' +
-         'hagáis. Y al pie del día se pueden añadir paradas vuestras.'
+      day: tourDiaEjemplo(),
+      sels: ['#page-day .tl-item__acts', '[data-tab="days"]'],
+      t: 'Los tres botones de cada parada',
+      x: 'Estos de aquí, que se repiten en cada hito del itinerario: ♡ para lo que os encante, ⊘ para ' +
+         'descartar lo que al final no hagáis —se queda a la vista, tachado, y sale del mapa— y el círculo ' +
+         'de la derecha para darla por hecha. Al pie del día se pueden añadir paradas vuestras.'
     }, {
-      sel: '[data-tab="map"]', t: 'El mapa, día por día',
+      page: 'map', sels: ['.map-days', '[data-tab="map"]'], t: 'El mapa, día por día',
       x: 'Debajo del mapa hay una fila de botones: «Todos» enseña el viaje entero y cada día aísla esa ' +
          'jornada, con las paradas numeradas por orden de visita. Lo que hayáis descartado sale apagado y ' +
          'fuera de la línea, así que el mapa refleja el día que de verdad vais a hacer.'
     }];
     if (staysList().length) p.push({
-      sel: '[data-tab="stays"]', t: 'Dónde dormís',
+      page: 'stays', sel: '[data-tab="stays"]', t: 'Dónde dormís',
       x: 'Las direcciones de los alojamientos, juntas y en orden. Cada una lleva un botón para enseñarla ' +
          'a pantalla completa —a un taxista, en recepción— y otro para abrirla en el mapa. Es la pestaña ' +
          'de los días de traslado.'
@@ -6380,7 +6395,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
          'móvil tiene la voz del idioma instalada, también la pronuncia. No necesita internet.'
     });
     p.push({
-      sel: '#btn-search', t: 'Buscar',
+      page: 'tips', sel: '#btn-search', t: 'Buscar',
       x: 'Busca en toda la guía a la vez: un templo, un restaurante, «paraguas», «propina». Es lo más ' +
          'rápido cuando sabéis que algo está escrito pero no recordáis dónde.'
     });
@@ -6390,22 +6405,24 @@ html.tour-on, html.tour-on body { overflow: hidden; }
          'va en la mano y no a un palmo de la cara.'
     });
     p.push({
-      sel: '[data-tab="me"]', t: 'Vuestras cosas',
-      x: 'Aquí está el resto: lo que lleváis gastado por partidas, las cuentas del grupo, la lista de ' +
-         'favoritos, el equipaje, los documentos y la copia de seguridad. Conviene descargar esa copia ' +
-         'cada dos o tres días de viaje.'
+      page: 'me', sel: '[data-tab="me"]', t: 'Vuestras cosas',
+      x: 'Seis pestañas, por orden de uso: lo que lleváis gastado por partidas y las cuentas del grupo, ' +
+         'las herramientas, el equipaje, los documentos y lo que hayáis marcado con el corazón.'
     });
     p.push({
+      page: 'me', metab: 'tools', sels: ['#bk-offline', '[data-tab="me"]'],
       t: 'Y lo más importante, antes de salir',
-      x: 'Con wifi, lo mejor es entrar en Yo → Herramientas y pulsar «Preparar para usar sin conexión». ' +
-         'Descarga la guía, las fotos y los mapas ya vistos, y desde ese momento la guía se abre en modo ' +
-         'avión, que es como se va a usar la mitad del viaje.'
+      x: 'Este botón, con wifi y antes de coger el avión. Descarga la guía, las fotos y los mapas ya ' +
+         'vistos, y a partir de ahí se abre en modo avión, que es como se va a usar media mañana de ' +
+         'cada día. Aquí al lado está también la copia de seguridad: conviene bajarla cada dos o tres días.'
     });
     return p;
   }
 
+  let tourTeclas = null;
   function tourQuitar() {
     document.querySelectorAll('.tour-hole, .tour-box, .tour-cap').forEach(n => n.remove());
+    if (tourTeclas) { document.removeEventListener('keydown', tourTeclas); tourTeclas = null; }
   }
 
   function tourCerrar(completado) {
@@ -6414,9 +6431,52 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     if (completado) { try { localStorage.setItem(STORE_KEY + '_tour_v', String(TOUR_V)); } catch (e) {} }
   }
 
+  // Se lleva la guía a la pantalla que el paso explica, para que se vea de
+  // fondo: señalar un botón sin enseñar lo que hay detrás explica la mitad.
+  function tourNavegar(paso) {
+    let movido = false;
+    if (paso.day) { window.__nav.goDay(paso.day); movido = true; }
+    else if (paso.page) { showPage(paso.page); movido = true; }
+    if (paso.metab) {
+      const b = document.querySelector(`[data-me-tab="${paso.metab}"]`);
+      if (b) { b.click(); movido = true; }
+    }
+    return movido ? 340 : 0;
+  }
+
+  // Si lo que se señala queda fuera de la pantalla, se acerca antes de medir.
+  // El bloqueo de desplazamiento se levanta un instante: con overflow oculto
+  // el navegador ignora la petición y el hueco acabaría en el sitio
+  // equivocado, que es el fallo clásico de este tipo de guiados.
+  function tourEnfocar(paso) {
+    const sels = paso.sels || (paso.sel ? [paso.sel] : []);
+    let obj = null;
+    for (const s of sels) {
+      const o = document.querySelector(s);
+      if (o && o.getBoundingClientRect().width) { obj = o; break; }
+    }
+    if (!obj) return null;
+    const r = obj.getBoundingClientRect();
+    if (r.top < 64 || r.bottom > window.innerHeight - 96) {
+      document.documentElement.classList.remove('tour-on');
+      try { obj.scrollIntoView({ block: 'center' }); } catch (e) {}
+      document.documentElement.classList.add('tour-on');
+    }
+    return obj;
+  }
+
   function tourPintar() {
     const paso = tourLista[tourPaso];
     if (!paso) { tourCerrar(true); return; }
+    tourQuitar();
+    const espera = tourNavegar(paso);
+    if (espera) { setTimeout(tourDibujar, espera); return; }
+    tourDibujar();
+  }
+
+  function tourDibujar() {
+    const paso = tourLista[tourPaso];
+    if (!paso) return;
     tourQuitar();
 
     // La capa de debajo recoge los toques fuera del bocadillo y avanza.
@@ -6428,8 +6488,8 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     // dentro se ve nítido y el resto de la pantalla se oscurece.
     const hole = document.createElement('div');
     hole.className = 'tour-hole';
-    const obj = paso.sel ? document.querySelector(paso.sel) : null;
-    const r = (obj && obj.getBoundingClientRect) ? obj.getBoundingClientRect() : null;
+    const obj = tourEnfocar(paso);
+    const r = obj ? obj.getBoundingClientRect() : null;
     const señalado = !!(r && r.width);
     if (señalado) {
       const m = 8;
@@ -6448,13 +6508,16 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     box.className = 'tour-box';
     box.setAttribute('role', 'dialog');
     box.innerHTML =
+      '<button type="button" class="tour-x" id="tour-skip" aria-label="Cerrar la presentación" ' +
+        'title="Cerrar la presentación">✕</button>' +
       '<div class="tour-box__n">Paso ' + (tourPaso + 1) + ' de ' + tourLista.length + '</div>' +
       '<div class="tour-box__t">' + esc(paso.t) + '</div>' +
       '<div class="tour-box__p">' + esc(paso.x) + '</div>' +
       '<div class="tour-box__row"><div class="tour-box__dots">' +
-        tourLista.map((_, i) => '<span class="tour-box__dot' + (i === tourPaso ? ' is-on' : '') + '"></span>').join('') +
+        tourLista.map((_, i) => '<span class="tour-box__dot' + (i === tourPaso ? ' is-on' : '') +
+          '" data-tourgo="' + i + '"></span>').join('') +
       '</div>' +
-      (ultimo ? '' : '<button type="button" class="tour-skip" id="tour-skip">Saltar</button>') +
+      (tourPaso > 0 ? '<button type="button" class="tour-skip" id="tour-prev">Atrás</button>' : '') +
       '<button type="button" class="btn btn--primary btn--sm" id="tour-next">' +
         (ultimo ? 'Entendido' : 'Siguiente') + '</button></div>';
     document.body.appendChild(box);
@@ -6467,10 +6530,24 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     box.style.top = Math.max(12, Math.min(top, window.innerHeight - alto - 12)) + 'px';
 
     const pasar = () => { tourPaso++; tourPintar(); };
+    const volver = () => { if (tourPaso > 0) { tourPaso--; tourPintar(); } };
     cap.addEventListener('click', pasar);
     box.querySelector('#tour-next').addEventListener('click', pasar);
-    const sk = box.querySelector('#tour-skip');
-    if (sk) sk.addEventListener('click', () => tourCerrar(true));
+    const pv = box.querySelector('#tour-prev');
+    if (pv) pv.addEventListener('click', volver);
+    box.querySelector('#tour-skip').addEventListener('click', () => tourCerrar(true));
+    // Los puntos también navegan: tocar el tercero lleva al tercer paso.
+    box.querySelectorAll('[data-tourgo]').forEach(d => d.addEventListener('click', (e) => {
+      e.stopPropagation();
+      tourPaso = +d.dataset.tourgo;
+      tourPintar();
+    }));
+    tourTeclas = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); pasar(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); volver(); }
+      else if (e.key === 'Escape') { tourCerrar(true); }
+    };
+    document.addEventListener('keydown', tourTeclas);
   }
 
   function tourAbrir() {
@@ -9360,11 +9437,11 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   function renderMe() {
     const tabs = [
       { k: 'overview', l: 'Resumen' },
-      { k: 'favs', l: 'Favoritos' },
       { k: 'budget', l: 'Presupuesto' },
+      { k: 'tools', l: 'Herramientas' },
       { k: 'packing', l: 'Equipaje' },
       { k: 'docs', l: 'Documentos' },
-      { k: 'tools', l: 'Herramientas' }
+      { k: 'favs', l: 'Favoritos' }
     ];
 
     el('#page-me').innerHTML = `
@@ -9373,11 +9450,11 @@ html.tour-on, html.tour-on body { overflow: hidden; }
         ${tabs.map(t => `<button class="me-tab ${t.k === 'overview' ? 'is-active' : ''}" data-me-tab="${t.k}">${t.l}</button>`).join('')}
       </div>
       <div class="me-pane is-active" data-me-pane="overview"></div>
-      <div class="me-pane" data-me-pane="favs"></div>
       <div class="me-pane" data-me-pane="budget"></div>
+      <div class="me-pane" data-me-pane="tools"></div>
       <div class="me-pane" data-me-pane="packing"></div>
       <div class="me-pane" data-me-pane="docs"></div>
-      <div class="me-pane" data-me-pane="tools"></div>
+      <div class="me-pane" data-me-pane="favs"></div>
     `;
 
     document.querySelectorAll('[data-me-tab]').forEach(btn => {
