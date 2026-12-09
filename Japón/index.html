@@ -1346,6 +1346,140 @@ body.is-offline .offline-chip { display: inline-flex; }
 .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 14px; }
 .divider { height: 1px; background: var(--line); margin: 20px 0; border: none; }
 
+/* =========================================================
+   v1.27 — ENSEÑAR, TIRA DE DÍAS, ALOJAMIENTOS, BANQUILLO,
+   FRASES Y PRESUPUESTO DEL DÍA EN MONEDA LOCAL
+   ========================================================= */
+
+/* La barra inferior pasa de cinco a seis destinos */
+.tabbar { grid-template-columns: repeat(6, 1fr); }
+.tabbar__item { font-size: 10px; letter-spacing: 0; padding: 8px 2px; }
+.tabbar__item svg { width: 20px; height: 20px; }
+
+/* Enseñar: el texto en el idioma del destino, tan grande como quepa */
+.showbig { position: fixed; inset: 0; z-index: 10050; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 28px 22px calc(54px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.showbig__text { font-size: clamp(32px, 10.5vw, 74px); font-weight: 700; line-height: 1.24; word-break: break-word; }
+.showbig__sub { font-size: 15px; color: var(--text-soft); line-height: 1.5; max-width: 34ch; }
+.showbig__hint { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  font-size: 12.5px; color: var(--text-muted); }
+.btn-local { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 12px;
+  font: inherit; font-size: 13px; cursor: pointer; max-width: 100%; }
+.btn-local b { font-weight: 700; }
+.btn-local span { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.btn-local:hover { border-color: var(--accent); }
+.place-card__local { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+
+/* Tira de días: dónde estáis dentro del viaje, con un color por base */
+.daystrip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.daystrip::-webkit-scrollbar { display: none; }
+.daystrip__d { flex: 0 0 auto; width: 38px; border: 0; background: transparent; cursor: pointer;
+  font: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0;
+  -webkit-tap-highlight-color: transparent; }
+.daystrip__n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 700; color: var(--text-soft);
+  border: 2px solid var(--line); background: var(--bg-card); }
+.daystrip__d.is-now .daystrip__n { color: #fff; border-color: transparent; }
+.daystrip__w { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--text-muted); font-weight: 700; }
+
+/* Lista de días agrupada por base */
+.base-head { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; }
+.base-head__dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.base-head__t { font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--text-muted); }
+
+/* Banquillo de alternativas por base */
+.extras-btn { width: 100%; margin-top: 10px; border: 1.5px dashed var(--line); background: transparent;
+  color: var(--accent); border-radius: var(--radius); padding: 11px; font: inherit; font-size: 13px;
+  font-weight: 700; cursor: pointer; }
+.extras-btn:hover { border-color: var(--accent); }
+.extras { display: none; margin-top: 10px; }
+.extras.is-open { display: block; }
+.extras__note { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; margin: 0 0 10px; }
+.extra-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 13px 15px; margin-bottom: 8px; }
+.extra-card__area { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--text-muted); font-weight: 700; }
+.extra-card__name { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; margin-bottom: 5px; }
+.extra-card__text { font-size: 13px; color: var(--text-soft); line-height: 1.5; margin-bottom: 10px; }
+.extra-card__acts { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+/* Alojamientos */
+.stay { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  overflow: hidden; margin-bottom: 14px; }
+.stay__top { background: var(--c-teal); color: #F6EED9; padding: 14px 16px; }
+[data-theme="dark"] .stay__top { background: var(--c-teal-dark); }
+.stay__city { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--c-gold); }
+.stay__name { font-family: var(--font-display); font-size: 18px; font-weight: 600; margin-top: 2px; line-height: 1.2; }
+.stay__nights { font-size: 12.5px; color: rgba(246,238,217,0.82); margin-top: 3px; }
+.stay__body { padding: 14px 16px; }
+.stay__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line); margin-bottom: 12px; }
+.stay__lab { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.stay__val { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.stay__txt { font-size: 13px; color: var(--text-soft); line-height: 1.55; margin-top: 3px; }
+.stay__jp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.stay__jpbox { flex: 1 1 160px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+  font-size: 14.5px; line-height: 1.45; background: var(--bg); }
+.stay__sec { margin-top: 13px; }
+.stay__warn { margin-top: 13px; border-radius: var(--radius); padding: 11px 13px; font-size: 13px; line-height: 1.55;
+  color: var(--text-soft); background: rgba(184,74,58,0.09); border: 1px solid rgba(184,74,58,0.3); }
+.stay__warn b { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--c-danger); margin-bottom: 4px; }
+
+/* Manual de frases */
+.phrases__groups { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; scrollbar-width: none; }
+.phrases__groups::-webkit-scrollbar { display: none; }
+.phrases__g { flex: 0 0 auto; border: 1.5px solid var(--line); background: transparent; color: var(--text-muted);
+  border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.phrases__g.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.phrase { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 14px; margin-bottom: 8px; }
+.phrase__es { font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
+.phrase__lo { font-size: 19px; font-weight: 600; line-height: 1.4; }
+.phrase__ro { font-size: 12.5px; color: var(--text-soft); font-style: italic; margin-top: 3px; }
+.phrase__acts { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+
+/* El bolsillo de hoy, en la moneda del país */
+.bd-hoy { background: var(--c-teal); color: #F6EED9; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 14px; }
+[data-theme="dark"] .bd-hoy { background: var(--c-teal-dark); }
+.bd-hoy__lab { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--c-gold); }
+.bd-hoy__big { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.1; margin-top: 4px; }
+.bd-hoy__eur { font-size: 14px; font-weight: 400; color: rgba(246,238,217,0.8); }
+.bd-hoy__bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; margin: 11px 0 7px; }
+.bd-hoy__bar span { display: block; height: 100%; background: var(--c-gold); border-radius: 999px; transition: width .3s; }
+.bd-hoy__bar span.is-over { background: #E8806A; }
+.bd-hoy__rest { font-size: 12.5px; color: rgba(246,238,217,0.85); line-height: 1.45; }
+.exp-cur { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.exp-cur button { border: 0; background: var(--bg); color: var(--text-muted); font: inherit;
+  font-size: 13px; font-weight: 700; padding: 7px 14px; cursor: pointer; }
+.exp-cur button.is-on { background: var(--accent); color: var(--accent-ink); }
+.exp-eq { font-size: 12px; color: var(--text-muted); min-height: 16px; }
+.conv-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.conv-chips button { border: 1px solid var(--line); background: var(--bg); color: var(--text-soft);
+  border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.conv-chips button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Favoritos, paradas ocultas y paradas propias */
+.tl-item__acts { display: flex; gap: 2px; align-items: center; flex-shrink: 0; }
+.tl-mini { border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; line-height: 1;
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  color: var(--text-muted); transition: background .15s, color .15s; }
+.tl-mini:hover { background: rgba(127,127,127,0.14); }
+.tl-mini.is-on { color: var(--c-danger); }
+.tl-item.is-off { opacity: .45; }
+.tl-item.is-off .tl-item__description, .tl-item.is-off .tl-item__place { display: none; }
+.tl-item.is-off .tl-item__title { text-decoration: line-through; }
+.tl-item--mine::before { border-style: dashed; }
+.tl-add { width: 100%; margin-top: 2px; border: 1.5px dashed var(--line); background: transparent;
+  color: var(--accent); border-radius: var(--radius); padding: 11px; font: inherit; font-size: 13px;
+  font-weight: 700; cursor: pointer; }
+.tl-add:hover { border-color: var(--accent); }
+
 @media (min-width: 640px) {
   .props-grid { grid-template-columns: 1fr 1fr 1fr; }
   .expense-form { grid-template-columns: 2fr 1fr 1fr auto; }
@@ -1365,6 +1499,9 @@ body.is-offline .offline-chip { display: inline-flex; }
   <div class="app-header__actions">
     <button class="icon-btn" id="btn-search" aria-label="Buscar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+    </button>
+    <button class="icon-btn" id="btn-phrases" aria-label="Manual de frases" title="Cómo se dice">
+      <span style="font-weight:700;line-height:1;font-size:15px">語</span>
     </button>
     <button class="icon-btn" id="btn-font" aria-label="Tamaño del texto" title="Tamaño del texto">
       <span id="icon-font" style="font-weight:700;letter-spacing:-.5px;line-height:1">Aa</span>
@@ -1397,6 +1534,9 @@ body.is-offline .offline-chip { display: inline-flex; }
   <div class="map-legend">Las líneas unen las paradas de cada día en el orden del itinerario. Son trazos rectos, no rutas de carretera: sirven para leer la forma del día, no para navegar. Con «Todos» se ven discontinuas y numeradas por día. Al elegir un día concreto pasan a continuas y los números indican el orden de las paradas. El 🛏 marca los alojamientos: cada día arranca en el de la noche anterior y termina en el de esa noche. El ✈️ señala el aeropuerto, principio y fin del viaje.</div>
 </main>
 
+<!-- ALOJAMIENTOS -->
+<main class="page" id="page-stays"></main>
+
 <!-- CONSEJOS -->
 <main class="page" id="page-tips"></main>
 
@@ -1417,6 +1557,19 @@ body.is-offline .offline-chip { display: inline-flex; }
 </div>
 
 <!-- =========================================================
+     MANUAL DE FRASES
+     ========================================================= -->
+<div class="search-overlay" id="phrases-overlay">
+  <div class="search-overlay__head">
+    <div style="flex:1;min-width:0;font-family:var(--font-display);font-size:20px;font-weight:600">Cómo se dice</div>
+    <button class="icon-btn" id="phrases-close" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </button>
+  </div>
+  <div id="phrases-body"></div>
+</div>
+
+<!-- =========================================================
      TABBAR
      ========================================================= -->
 <nav class="tabbar">
@@ -1431,6 +1584,10 @@ body.is-offline .offline-chip { display: inline-flex; }
   <button class="tabbar__item" data-tab="map">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
     Mapa
+  </button>
+  <button class="tabbar__item" data-tab="stays">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18V8"></path><path d="M2 12h14a4 4 0 0 1 4 4v2"></path><path d="M22 18v-2"></path><circle cx="7" cy="9" r="2"></circle></svg>
+    Casas
   </button>
   <button class="tabbar__item" data-tab="tips">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"></path></svg>
@@ -1517,7 +1674,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "amount": 645,
      "day": 11
     }
-   ]
+   ],
+   "daily_local": 46000
   },
   "interests": [
    "cultura tradicional",
@@ -1539,7 +1697,9 @@ body.is-offline .offline-chip { display: inline-flex; }
   "local_currency": "JPY",
   "timezone": "Asia/Tokyo",
   "cover_image": "cover.jpg",
-  "theme_color": "#C62828"
+  "theme_color": "#C62828",
+  "local_rate_hint": 174.8,
+  "speech_lang": "ja-JP"
  },
  "intro": {
   "narrative": "Quince días para cruzar Japón de este a oeste sin prisas pero sin perder una hora de luz. La fórmula es sencilla: levantarse temprano para tener Fushimi Inari, el bosque de bambú o Senso-ji casi en exclusiva, y bajar el ritmo a partir del mediodía, cuando llegan los autobuses de excursión. Desayunos y muchos almuerzos de konbini para poder permitirse un gyukatsu, unas ostras de Miyajima o la tortilla voladora de Kichi Kichi cuando de verdad apetece. De Shinjuku a Kansai, con las maletas viajando por su cuenta en Yamato y vosotros ligeros en el Shinkansen.",
@@ -2415,7 +2575,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Japón va ocho horas por delante de la España peninsular en marzo. El 28 de marzo, con el cambio de hora español, la diferencia pasa a siete."
     ]
-   }
+   },
+   "base": "En camino"
   },
   {
    "day": 2,
@@ -2478,7 +2639,10 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "226.000 ¥ los dos apartamentos por las cinco noches, a repartir entre las dos parejas",
      "tips": "Conviene confirmar con el anfitrión cómo se entra (caja de llaves o código) antes de volar, porque se llega de noche. Está en el borde de Kabukicho: la zona es segura para caminar a cualquier hora, pero lo mejor es ignorar a los captadores de la calle, que son la trampa turística clásica de Shinjuku. El konbini más cercano abre 24 horas, así que el desayuno del día siguiente se puede dejar comprado esta misma noche.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.698,139.7047",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "city": "Tokio",
+     "address": "Kabukicho 2-19-14, Shinjuku-ku, Tokio 160-0021 · junto al APA Hotel Higashi-Shinjuku Kabukicho",
+     "address_local": "東京都新宿区歌舞伎町2-19-14 アパホテル〈東新宿 歌舞伎町〉付近"
     }
    ],
    "restaurants": [
@@ -2514,7 +2678,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Haneda mueve más de 80 millones de pasajeros al año y encabeza con frecuencia los rankings de puntualidad de OAG."
     ]
-   }
+   },
+   "base": "Tokio"
   },
   {
    "day": 3,
@@ -2619,7 +2784,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis",
      "tips": "Al llegar tan pronto, las tiendas de Nakamise estarán cerradas: es el precio de tener el templo vacío. Para comprar amuletos, lo suyo es pasar de vuelta del paseo por el Sumida.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.7148,139.7967",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "浅草寺"
     },
     {
      "id": "samurai-museum",
@@ -2646,7 +2812,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Tiendas aproximadamente de 10:00 a 20:00 o 21:00.",
      "price": "Gratis pasear",
      "tips": "Los maid cafés que reparten folletos en la calle principal son la trampa turística del barrio: suman cover, consumición mínima y foto de pago. Si apetece la experiencia, lo prudente es preguntar el precio total antes de sentarse.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.7023,139.7745"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.7023,139.7745",
+     "name_local": "秋葉原電気街"
     }
    ],
    "restaurants": [
@@ -2692,7 +2859,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "El farolillo rojo de la Kaminarimon pesa unos 700 kilos y se sustituye aproximadamente cada diez años."
     ]
-   }
+   },
+   "base": "Tokio"
   },
   {
    "day": 4,
@@ -2808,7 +2976,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis. El jardín interior tiene entrada aparte, en torno a 500 ¥",
      "tips": "La puerta sur, junto a Harajuku Station, es la entrada natural. Si os cruzáis con una boda sintoísta, lo correcto es apartarse y no fotografiar de cerca a la comitiva.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6764,139.6993",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "明治神宮"
     },
     {
      "id": "yoyogi-park",
@@ -2822,7 +2991,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratuito",
      "tips": "Se atraviesa en poco más de veinte minutos desde la salida norte de Meiji Jingu hasta la boca de Takeshita Street. Si el sakura ha abierto, merece la pena añadir diez minutos y acercarse a la pradera del lado este.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6700649,139.6949656",
-     "verified_at": "2026-09-27"
+     "verified_at": "2026-09-27",
+     "name_local": "代々木公園"
     },
     {
      "id": "takeshita-street",
@@ -2836,7 +3006,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Entrada libre; un crepe ronda los 600 ¥",
      "tips": "Va siempre llena y se avanza despacio, así que media hora basta. Para comprar de verdad, mejor seguir hasta Cat Street o Omotesando, a dos manzanas.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6710335,139.7051821",
-     "verified_at": "2026-09-27"
+     "verified_at": "2026-09-27",
+     "name_local": "竹下通り"
     },
     {
      "id": "omotesando",
@@ -2849,7 +3020,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Comercios aproximadamente de 11:00 a 20:00.",
      "price": "Gratis pasear",
      "tips": "Las calles laterales de Ura-Harajuku son donde están las cafeterías y las tiendas pequeñas, lejos del flujo principal. Merece la pena desviarse un par de manzanas.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6659,139.7126"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6659,139.7126",
+     "name_local": "表参道"
     },
     {
      "id": "shibuya-crossing",
@@ -2862,7 +3034,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Abierto siempre",
      "price": "Gratis",
      "tips": "El pasillo acristalado de Mark City, dentro de la estación, y la segunda planta del Starbucks son los dos mejores puntos elevados sin pagar nada.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6595,139.7004"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6595,139.7004",
+     "name_local": "渋谷スクランブル交差点"
     },
     {
      "id": "shibuya-sky",
@@ -2876,7 +3049,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 2.700-3.400 ¥ según la franja horaria y el canal de compra; más caro a partir de media tarde",
      "tips": "En la azotea no se permiten trípodes ni palos de selfie, así que el gimbal se queda en la mochila. Si hay viento fuerte o tormenta cierran la terraza y solo se accede al interior, de modo que interesa mirar el parte antes de elegir la franja.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.658,139.7016",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "渋谷スカイ"
     }
    ],
    "restaurants": [
@@ -2922,7 +3096,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Los árboles de Meiji Jingu fueron donados desde todo Japón en 1920 y plantados por voluntarios: el bosque parece milenario pero tiene poco más de un siglo."
     ]
-   }
+   },
+   "base": "Tokio"
   },
   {
    "day": 5,
@@ -3018,7 +3193,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 4.200 ¥ por adulto",
      "tips": "La franja horaria se reserva con semanas de antelación. Lo cómodo es ir con pantalón que se pueda subir por encima de la rodilla; prestan pantalones cortos, pero resulta incómodo. Se entra descalzo, sin calcetines, y hay taquillas gratuitas para todo lo demás.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6494,139.7906",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "チームラボプラネッツ TOKYO"
     },
     {
      "id": "yotsugi",
@@ -3031,7 +3207,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Abierto siempre: son estatuas en la vía pública.",
      "price": "Gratis",
      "tips": "El mapa de las estatuas conviene descargarlo antes de ir, porque están repartidas en un radio de un kilómetro y sin plano se pierden dos o tres. Es un barrio residencial, así que lo educado es hablar bajo y no bloquear portales al fotografiar.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.7452,139.8368"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.7452,139.8368",
+     "name_local": "四ツ木"
     },
     {
      "id": "don-quijote-shinjuku",
@@ -3045,7 +3222,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis entrar",
      "tips": "El mostrador de tax-free está en una planta concreta y suele tener cola, así que interesa ir con tiempo y con el pasaporte encima. Comprar aquí los dulces y la cosmética, y no en las tiendas de los templos, ahorra fácilmente la mitad.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6931,139.7036",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "ドン・キホーテ 新宿東口本店"
     }
    ],
    "restaurants": [
@@ -3082,7 +3260,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Yoichi Takahashi empezó Captain Tsubasa en 1981, y la serie es responsable directa de que varias generaciones de futbolistas europeos y japoneses se aficionaran al fútbol."
     ]
-   }
+   },
+   "base": "Tokio"
   },
   {
    "day": 6,
@@ -3187,7 +3366,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis",
      "tips": "El Fuji se ve mejor por la mañana temprano y en días fríos y secos; a mediodía la cumbre se nubla con frecuencia. Los 398 escalones equivalen a unas trece plantas, y hay una rampa lateral más suave para quien la prefiera.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.5012626,138.8013852",
-     "verified_at": "2026-09-27"
+     "verified_at": "2026-09-27",
+     "name_local": "忠霊塔 新倉山浅間公園"
     },
     {
      "id": "honcho-street",
@@ -3201,7 +3381,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratuito",
      "tips": "La imagen sale desde la acera, a la altura del paso de peatones del aparcamiento municipal de Honmachidori. Lo sensato es esperar un hueco entre coches en lugar de bajar a la calzada.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.4924294,138.8037455",
-     "verified_at": "2026-09-27"
+     "verified_at": "2026-09-27",
+     "name_local": "本町通り"
     },
     {
      "id": "nakano-broadway",
@@ -3215,7 +3396,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis entrar",
      "tips": "Lo que más se repite en las reseñas es que conviene comparar antes de comprar: la misma figura puede costar 1.980 ¥ en una tienda y 2.990 ¥ en la de al lado. El edificio es un laberinto y la señalización deja que desear, así que merece la pena subir a la segunda planta primero y bajar después. El sótano tiene un puesto famoso por sus helados gigantes de ocho sabores apilados.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.7092,139.6657",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "中野ブロードウェイ"
     }
    ],
    "restaurants": [],
@@ -3244,7 +3426,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "El Monte Fuji es visible desde Tokio unos 80 días al año, casi todos entre noviembre y marzo: vuestras fechas caen en la mejor ventana posible."
     ]
-   }
+   },
+   "base": "Tokio"
   },
   {
    "day": 7,
@@ -3366,7 +3549,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 2.000-2.500 ¥ por maleta hasta Kioto, según tamaño",
      "tips": "El envío tarda un día completo, así que la maleta sale el 24 y llega al Travelodge el 25: todo lo de la primera noche en Kioto tiene que ir en la mochila. Hace falta el nombre y la dirección del hotel de destino en japonés, que el propio mostrador ayuda a rellenar, y el destino debe tener recepción, cosa que el Travelodge cumple. Al abrir a las 8:00 en punto, presentarse a esa hora evita la cola. Conviene fotografiar la maleta antes de entregarla: hay reseñas de desperfectos y la reclamación es más fácil con foto.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.6959,139.7006",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "ヤマト運輸"
     },
     {
      "id": "kiyomizu-dera",
@@ -3380,7 +3564,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 400-500 ¥",
      "tips": "La bajada natural es por Sannenzaka y Ninenzaka, que además pasan por delante de Mochi Mochi y terminan cerca de Gion. Los escalones de esas dos calles tienen fama de traer mala suerte si uno tropieza, así que la broma local es bajarlas despacio.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.9949,135.785",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "清水寺"
     },
     {
      "id": "mochi-mochi",
@@ -3408,7 +3593,10 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "133.200 ¥ las dos habitaciones por las cuatro noches",
      "tips": "Al hacer el check-in vale la pena pedir habitación interior, por el ruido de Kawaramachi. Aquí llegan las maletas enviadas desde Tokio, previsiblemente el día 25, así que interesa avisar en recepción de que hay un envío de Yamato en camino a nombre de la reserva. Enfrente hay un Don Quijote abierto hasta tarde para lo que falte.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.0073,135.7689",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "city": "Kioto",
+     "address": "Yamazaki-cho 240, Kawaramachi-dori Sanjo-sagaru 2-chome, Nakagyo-ku, Kioto 604-8032",
+     "address_local": "京都府京都市中京区河原町通三条下ル二丁目山崎町240"
     }
    ],
    "restaurants": [
@@ -3445,7 +3633,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "La expresión japonesa «saltar desde la terraza del Kiyomizu» equivale a nuestro «tirarse a la piscina»: en la era Edo hubo 234 saltos documentados, con un 85 % de supervivencia."
     ]
-   }
+   },
+   "base": "Kioto"
   },
   {
    "day": 8,
@@ -3558,7 +3747,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis",
      "tips": "El mirador de Yotsutsuji está a unos treinta o cuarenta minutos de subida y es donde la mayoría da la vuelta; a partir de ahí el bosque se queda vacío del todo. Los torii llevan grabado el nombre del donante en la cara interior, así que se leen al bajar y no al subir. Con este horario todavía estarán cerrados los puestos de inari-zushi de la calle de acceso, que es el pequeño precio del madrugón.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.9671,135.7727",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "伏見稲荷大社"
     },
     {
      "id": "kinkakuji",
@@ -3572,7 +3762,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 500 ¥",
      "tips": "Casi todo el mundo se agolpa en el primer mirador, pero unos metros más adelante hay dos ángulos más despejados y casi igual de buenos. Las reseñas avisan de que los grupos organizados son lo que más estorba, y a las once todavía no ha llegado el grueso.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.0394,135.7292",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "金閣寺"
     },
     {
      "id": "nishiki-market",
@@ -3586,7 +3777,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis entrar",
      "tips": "En buena parte del mercado está prohibido comer andando: lo correcto es comprar y comer junto al puesto. Si alguien quiere un cuchillo grabado con su nombre, lo suyo es encargarlo al principio de la visita y recogerlo al salir, porque tardan un rato.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.005,135.7649",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "錦市場"
     }
    ],
    "restaurants": [
@@ -3623,7 +3815,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Un torii pequeño en Fushimi Inari cuesta desde unos 400.000 ¥ y los grandes superan el millón. Todos son donaciones de empresas y particulares, y la lista de espera es de años."
     ]
-   }
+   },
+   "base": "Kioto"
   },
   {
    "day": 9,
@@ -3772,7 +3965,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis",
      "tips": "A las ocho hay quizá diez personas; a las diez y media, varios cientos. Es el ejemplo más claro de por qué funciona vuestra estrategia de madrugar.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.017,135.6713",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "嵐山 竹林の小径"
     },
     {
      "id": "tenryuji",
@@ -3786,7 +3980,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 500 ¥ el jardín, con suplemento para los edificios",
      "tips": "La puerta norte del jardín sale directamente al bosque de bambú, de modo que entrando por el templo se enlazan las dos visitas sin desandar camino.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.0159,135.6738",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "天龍寺"
     },
     {
      "id": "togetsukyo",
@@ -3800,7 +3995,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratuito",
      "tips": "A las diez de la mañana el bambú ya está colapsado y el puente todavía no, así que el orden bambú–Tenryu-ji–puente aprovecha bien las horas. Los puestos de dango de la orilla norte abren sobre las 10:00.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.0128769,135.6777748",
-     "verified_at": "2026-09-27"
+     "verified_at": "2026-09-27",
+     "name_local": "渡月橋"
     },
     {
      "id": "ceremonia-te-kimono",
@@ -3827,7 +4023,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Calles abiertas siempre; comercios de 10:00 a 18:00.",
      "price": "Gratis",
      "tips": "Hay tramos privados donde está prohibido fotografiar y los carteles rojos lo señalan con claridad. A media tarde la luz cae de lado sobre las fachadas de madera y es cuando mejor salen las fotos.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.9975,135.7808"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.9975,135.7808",
+     "name_local": "二年坂・三年坂"
     },
     {
      "id": "gion",
@@ -3840,7 +4037,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Abierto siempre.",
      "price": "Gratis",
      "tips": "Perseguir o fotografiar de cerca a una maiko está penado con multas de 10.000 ¥ en los callejones privados, que están señalizados, y además está muy mal visto. Con verlas pasar y bajar la cámara basta.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.0036,135.7747"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=35.0036,135.7747",
+     "name_local": "祇園 花見小路"
     }
    ],
    "restaurants": [],
@@ -3867,7 +4065,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Quedan en torno a 200 geiko y maiko en activo en Kioto, frente a las más de 80.000 que hubo en todo Japón a principios del siglo XX."
     ]
-   }
+   },
+   "base": "Kioto"
   },
   {
    "day": 10,
@@ -3972,7 +4171,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Abierto siempre.",
      "price": "Gratis; las galletas cuestan unos 200 ¥",
      "tips": "Enseñar la galleta sin darla es el error clásico, y los mapas de papel conviene llevarlos guardados porque se los comen literalmente. Si un grupo se pone pesado, basta con abrir las manos para mostrar que no queda nada y se van.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6851,135.843"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6851,135.843",
+     "name_local": "奈良公園"
     },
     {
      "id": "todaiji",
@@ -3986,7 +4186,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 600-800 ¥",
      "tips": "Al fondo, a la derecha del Buda, hay un pilar con un agujero del tamaño de su nariz; pasar por él da buena suerte, aunque la cola suele ser mayoritariamente de niños.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6889,135.8398",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "東大寺"
     },
     {
      "id": "kasuga-taisha",
@@ -4000,7 +4201,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Exterior gratis; la sala interior en torno a 500 ¥",
      "tips": "La sala de los faroles iluminados es lo único que justifica la entrada de pago, pero la justifica de sobra. El camino de acceso, entre faroles de piedra y ciervos, ya merece el paseo aunque no se entre.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6815,135.8483",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "春日大社"
     },
     {
      "id": "nintendo-museum",
@@ -4014,7 +4216,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 3.300 ¥ por adulto",
      "tips": "Solo se entra por sorteo mensual en la web oficial, y para finales de marzo de 2027 hay que participar hacia diciembre de 2026 o enero de 2027. Hace falta cuenta Nintendo gratuita y el nombre debe coincidir con el del pasaporte. No venden en taquilla, así que sin sorteo ganado no hay acceso y entra en juego el plan de Uji.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.8927989,135.784166",
-     "verified_at": "2026-09-27"
+     "verified_at": "2026-09-27",
+     "name_local": "ニンテンドーミュージアム"
     }
    ],
    "restaurants": [],
@@ -4041,7 +4244,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Nintendo se fundó en 1889 fabricando cartas hanafuda pintadas a mano, y siguió haciéndolo casi ochenta años antes de tocar un videojuego."
     ]
-   }
+   },
+   "base": "Kioto"
   },
   {
    "day": 11,
@@ -4147,7 +4351,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Parque gratis; torre en torno a 600 ¥; jardín Nishinomaru unos 200-350 ¥ en temporada de sakura",
      "tips": "La mejor vista exterior está desde el puente Gokuraku, al noreste. El jardín Nishinomaru es de pago pero en floración vale cada yen: trescientos cerezos con la torre de fondo.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6873,135.5259",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "大阪城"
     },
     {
      "id": "kuromon-market",
@@ -4161,7 +4366,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis entrar",
      "tips": "Los puestos de vieiras y bogavante gigante de la entrada están claramente orientados al turista. El tramo central, donde compran los cocineros locales, tiene el mismo producto a la mitad de precio, así que compensa caminar antes de pedir.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6656,135.5062",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "黒門市場"
     },
     {
      "id": "dotonbori",
@@ -4174,7 +4380,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Abierto siempre; restaurantes aproximadamente de 11:00 a 23:00.",
      "price": "Gratis",
      "tips": "El puente Ebisubashi es el punto de la foto del Glico Man. Los restaurantes con captador en la puerta y fotos enormes de wagyu suelen cobrar el triple que un local de una calle paralela por lo mismo.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6687,135.5013"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6687,135.5013",
+     "name_local": "道頓堀"
     },
     {
      "id": "alojamiento-osaka",
@@ -4188,7 +4395,10 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "112.860 ¥ las dos habitaciones por las cuatro noches",
      "tips": "El detalle que más aparece en las reseñas es que dan una sola tarjeta por habitación, sin excepciones, y hace falta para entrar al edificio y usar el ascensor: si la pareja se separa, hay que contar con ello. El checkout de las 10:00 se aplica con rigor y retrasarse se cobra caro, así que el último día conviene madrugar y dejar el equipaje en consigna, que sí es gratuita. La lavadora de la planta 13 resuelve la colada a mitad de viaje.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6655,135.5058",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "city": "Osaka",
+     "address": "Nipponbashi 1-20-6, Chuo-ku, Osaka 542-0073",
+     "address_local": "大阪府大阪市中央区日本橋1-20-6"
     }
    ],
    "restaurants": [
@@ -4225,7 +4435,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "El cartel del Glico Man lleva en Dotonbori desde 1935 y va por su sexta versión; la actual es de LED y se instaló en 2014."
     ]
-   }
+   },
+   "base": "Osaka"
   },
   {
    "day": 12,
@@ -4288,7 +4499,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Studio Pass en torno a 8.600-10.900 ¥ según fecha, con precio dinámico. El Express Pass va aparte, desde unos 6.800 ¥",
      "tips": "Super Nintendo World funciona con entrada temporizada gratuita que se agota a media mañana: hay que pedirla en la app nada más entrar, antes incluso de montar en nada. El Express Pass no es imprescindible un lunes de marzo, pero quien lo quiera tiene que comprarlo con semanas de antelación porque se agota.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6654,135.4323",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "ユニバーサル・スタジオ・ジャパン"
     }
    ],
    "restaurants": [],
@@ -4314,7 +4526,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "Super Nintendo World costó unos 60.000 millones de yenes y abrió en marzo de 2021, antes que sus versiones de Hollywood y Orlando."
     ]
-   }
+   },
+   "base": "Osaka"
   },
   {
    "day": 13,
@@ -4428,7 +4641,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis",
      "tips": "La Llama de la Paz lleva encendida desde 1964 y está previsto que se apague solo cuando desaparezca la última arma nuclear del planeta. El monumento de las grullas suele estar rodeado de guirnaldas enviadas por escuelas de todo el mundo.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.3955,132.4536",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "平和記念公園"
     },
     {
      "id": "peace-museum",
@@ -4442,7 +4656,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 200 ¥",
      "tips": "La audioguía cambia bastante la visita, porque hay mucho texto y sin ella se pierde contexto. Ochenta o noventa minutos es el mínimo razonable.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.3915,132.4518",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "広島平和記念資料館"
     },
     {
      "id": "itsukushima",
@@ -4456,7 +4671,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 300-500 ¥ el santuario",
      "tips": "La tabla de mareas decide qué versión se ve: con marea alta el torii flota, que es la foto clásica, y con marea baja se camina hasta él y se ven las conchas pegadas a la base. Las dos están bien, pero conviene saber cuál toca antes de ir.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.2959,132.3199",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "厳島神社"
     },
     {
      "id": "miyajima-omotesando",
@@ -4470,7 +4686,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Una ostra a la brasa, 400–500 ¥; una caja de momiji manju, desde 700 ¥",
      "tips": "Los ciervos de aquí son bastante más descarados que los de Nara y abren bolsas, así que la comida mejor en la mano o guardada. Las tiendas cierran pronto: lo que se quiera comprar, mejor antes de las cinco.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.2989747,132.3218356",
-     "verified_at": "2026-09-27"
+     "verified_at": "2026-09-27",
+     "name_local": "宮島表参道商店街"
     }
    ],
    "restaurants": [],
@@ -4498,7 +4715,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "El Domo quedó en pie porque la explosión ocurrió casi en su vertical y la onda expansiva lo golpeó desde arriba en lugar de de lado."
     ]
-   }
+   },
+   "base": "Osaka"
   },
   {
    "day": 14,
@@ -4579,7 +4797,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis; la torre Tsutenkaku en torno a 900-1.200 ¥",
      "tips": "De día es completamente seguro y muy fotogénico. Por la noche la zona sur, hacia Nishinari, se vuelve algo más desangelada, así que lo cómodo es quedarse en el eje comercial.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6524,135.5063",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "新世界"
     },
     {
      "id": "abeno-harukas",
@@ -4593,7 +4812,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "En torno a 1.500-2.000 ¥",
      "tips": "Con día claro se ve hasta Awaji y el Castillo de Osaka en miniatura. Si Shibuya Sky ya ha cubierto el cupo de miradores, este tiempo se aprovecha mejor en Shinsaibashi.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6458,135.5136",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "あべのハルカス"
     },
     {
      "id": "shinsaibashi",
@@ -4606,7 +4826,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "hours": "Tiendas aproximadamente de 10:00 a 20:00 o 21:00.",
      "price": "Gratis entrar",
      "tips": "Al estar techada es el plan perfecto si el último día amanece lloviendo. El Don Quijote del extremo sur, ya en Dotonbori, tiene el tax-free más rápido de la zona.",
-     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6739,135.501"
+     "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6739,135.501",
+     "name_local": "心斎橋筋商店街"
     }
    ],
    "restaurants": [
@@ -4643,7 +4864,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "La torre Tsutenkaku actual es de 1956; la primera, de 1912, se desmontó durante la guerra para fundir su acero."
     ]
-   }
+   },
+   "base": "Osaka"
   },
   {
    "day": 15,
@@ -4730,7 +4952,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratis entrar",
      "tips": "Al abrir a las once, encaja perfecto en esta última mañana. Muchas tiendas hacen tax-free, así que merece la pena dejar aquí las compras grandes de última hora en lugar de pagar precio de aeropuerto. Está de camino natural entre el hotel y Namba Station.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=34.6605,135.5062",
-     "verified_at": "2026-08-13"
+     "verified_at": "2026-08-13",
+     "name_local": "日本橋でんでんタウン"
     }
    ],
    "restaurants": [],
@@ -4755,7 +4978,8 @@ body.is-offline .offline-chip { display: inline-flex; }
     "facts": [
      "La isla artificial de Kansai se hunde unos centímetros al año desde su construcción, algo previsto en el diseño y compensado con gatos hidráulicos bajo la terminal."
     ]
-   }
+   },
+   "base": "Osaka"
   }
  ],
  "practical_tips": [
@@ -4918,6 +5142,10 @@ body.is-offline .offline-chip { display: inline-flex; }
     {
      "subtitle": "Fotografía con cabeza",
      "text": "En Gion hay multas de 10.000 ¥ por fotografiar en los callejones privados, y perseguir a una maiko para una foto está muy mal visto. En templos, los carteles señalan las salas donde no se puede fotografiar."
+    },
+    {
+     "subtitle": "Enseñar en lugar de explicar",
+     "text": "Fuera de los circuitos turísticos el inglés escasea, y señalar una pantalla resuelve en dos segundos lo que una conversación no resuelve en cinco minutos. Cada lugar de la guía lleva su nombre en japonés con un botón que lo pone a pantalla completa, los alojamientos llevan la dirección para dársela a un taxista, y el botón 語 de la cabecera abre un manual con cuarenta y cuatro frases que funciona sin cobertura. Conviene sacar el móvil ya con la frase puesta: enseñarla de entrada evita el momento incómodo."
     }
    ]
   },
@@ -5044,6 +5272,10 @@ body.is-offline .offline-chip { display: inline-flex; }
     {
      "subtitle": "Repartir gastos entre los cuatro",
      "text": "La sección Yo trae una calculadora de gastos compartidos y se usa en este orden: primero se añaden los cuatro nombres con «+ Persona» y se pulsa «Grupo completo», que lo cierra; solo entonces aparece «Registrar pago», donde se anota quién paga cada cosa, para quién y a qué partida del presupuesto va. Lo pagado para varios se apunta ahí y no en «Añadir gasto», o contaría dos veces. «Enviar resumen» manda por WhatsApp el presupuesto entero y las transferencias que dejan las cuentas en paz, y «Enviar mis gastos» genera un archivo que otro móvil abre con «Importar gastos», de modo que los cuatro veáis la misma lista."
+    },
+    {
+     "subtitle": "El bolsillo de hoy, en yenes",
+     "text": "La sección Yo → Presupuesto abre con lo gastado hoy en yenes y lo que queda de los 46.000 ¥ diarios que salen de repartir entre los quince días el dinero que no está pagado. Los gastos se pueden teclear directamente en yenes con el conmutador € / ¥, que es como vais a leer los precios allí; la guía los guarda convertidos a euros y enseña la equivalencia mientras escribís. El cambio se queda grabado en cuanto hay cobertura una vez, así que la conversión sigue funcionando en el metro."
     }
    ]
   },
@@ -5223,12 +5455,401 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-12-09T18:30:00Z",
+  "generated_at": "2026-12-09T19:00:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
-  "web_search_count": 35,
-  "verification_note": "Coordenadas verificadas una a una con la herramienta de lugares. Importes de alojamiento convertidos de yenes a euros con el cambio del 9 de diciembre de 2026, 1 € = 174,8 ¥: la cifra en euros variará algo hasta marzo de 2027, pero el importe en yenes es el pactado. Precios y condiciones del JR Kansai-Hiroshima Area Pass comprobados en westjr.co.jp. Horarios y precios de museos y templos corresponden a la temporada publicada y conviene confirmarlos la semana previa al viaje, porque marzo de 2027 queda fuera del calendario oficial."
- }
+  "web_search_count": 37,
+  "verification_note": "Coordenadas verificadas una a una con la herramienta de lugares, incluidas las doce del banquillo de alternativas. Los nombres en japonés son las grafías estándar de cada sitio; las direcciones de los tres alojamientos son la transcripción de las que devuelve Google Places, y la de Tokio apunta al APA Hotel contiguo porque los apartamentos no tienen dirección pública propia. Importes de alojamiento convertidos de yenes a euros con el cambio del 9 de diciembre de 2026, 1 € = 174,8 ¥: la cifra en euros variará algo hasta marzo de 2027, pero el importe en yenes es el pactado. Precios y condiciones del JR Kansai-Hiroshima Area Pass comprobados en westjr.co.jp. Horarios de museos y templos corresponden a la temporada publicada y conviene confirmarlos la semana previa, porque marzo de 2027 queda fuera del calendario oficial. El Toei Kyoto Studio Park figura en Google como Uzumasa Kyoto Village tras su cambio de nombre."
+ },
+ "extras": [
+  {
+   "base": "Tokio",
+   "places": [
+    {
+     "name": "Museo Nezu",
+     "name_local": "根津美術館",
+     "area": "Minami-Aoyama",
+     "coords": {
+      "lat": 35.6622568,
+      "lng": 139.7170937
+     },
+     "text": "El jardín de un coleccionista del XIX con el edificio que le puso encima Kengo Kuma. Está a cinco minutos de Omotesando y es el contrapeso exacto de Takeshita Street: aquí nadie grita. Cierra los lunes."
+    },
+    {
+     "name": "Yanaka Ginza",
+     "name_local": "谷中銀座",
+     "area": "Taito",
+     "coords": {
+      "lat": 35.7276965,
+      "lng": 139.7657226
+     },
+     "text": "La calle comercial de uno de los pocos barrios que los bombardeos no arrasaron, así que aquí sigue en pie el Tokio de dos plantas y tejado de teja. Croquetas, gatos y ni un rascacielos. Las tiendas abren pasadas las once."
+    },
+    {
+     "name": "Shimokitazawa",
+     "name_local": "下北沢",
+     "area": "Setagaya",
+     "coords": {
+      "lat": 35.6615848,
+      "lng": 139.6668918
+     },
+     "text": "Ropa de segunda mano, discos y cafés en callejones de dos metros, a doce minutos de tren desde Shinjuku. Si alguien quiere traerse algo que no se encuentre en España, está aquí y no en Harajuku."
+    },
+    {
+     "name": "Mirador del Gobierno Metropolitano",
+     "name_local": "東京都庁 展望室",
+     "area": "Nishi-Shinjuku",
+     "coords": {
+      "lat": 35.689733,
+      "lng": 139.6916563
+     },
+     "text": "Doscientos dos metros de altura, entrada gratuita y quince minutos a pie desde el apartamento. Con el aire limpio del final del invierno se ve el Fuji al atardecer. Cierra los lunes."
+    }
+   ]
+  },
+  {
+   "base": "Kioto",
+   "places": [
+    {
+     "name": "Sanjusangendo",
+     "name_local": "三十三間堂",
+     "area": "Higashiyama",
+     "coords": {
+      "lat": 34.9878845,
+      "lng": 135.7717126
+     },
+     "text": "Mil una estatuas de Kannon alineadas en una sala de ciento veinte metros, levantada en mil ciento sesenta y cuatro. No se pueden fotografiar, y por eso la gente mira en lugar de encuadrar. A diez minutos de la estación de Kioto."
+    },
+    {
+     "name": "Nanzen-ji",
+     "name_local": "南禅寺",
+     "area": "Sakyo",
+     "coords": {
+      "lat": 35.0114138,
+      "lng": 135.7944841
+     },
+     "text": "Un templo zen enorme con un acueducto de ladrillo rojo de la era Meiji cruzando el recinto, que no pega nada y es lo más fotografiado del sitio. El jardín seco se ve sentado en el porche, que es como está pensado."
+    },
+    {
+     "name": "Camino de la Filosofía",
+     "name_local": "哲学の道",
+     "area": "Sakyo",
+     "coords": {
+      "lat": 35.0214532,
+      "lng": 135.7942948
+     },
+     "text": "Dos kilómetros de canal entre cerezos, de Nanzen-ji hasta Ginkaku-ji. A finales de marzo es de los sitios con más papeletas de pillar el sakura abierto, y a primera hora está casi vacío."
+    },
+    {
+     "name": "Toei Kyoto Studio Park",
+     "name_local": "東映太秦映画村",
+     "area": "Uzumasa",
+     "coords": {
+      "lat": 35.0164521,
+      "lng": 135.7080227
+     },
+     "text": "El plató donde se rodaban las películas de samuráis, convertido en parque: una calle de Edo entera, combates de espada y una atracción de Evangelion. Cierra los martes. Es el plan de día de lluvia con el que nadie cuenta."
+    }
+   ]
+  },
+  {
+   "base": "Osaka",
+   "places": [
+    {
+     "name": "Shitenno-ji",
+     "name_local": "四天王寺",
+     "area": "Tennoji",
+     "coords": {
+      "lat": 34.6544581,
+      "lng": 135.5165239
+     },
+     "text": "El primer templo budista oficial de Japón, del año quinientos noventa y tres. El recinto exterior es gratuito y a media mañana está vacío, al revés que el castillo. Queda de camino a Abeno Harukas."
+    },
+    {
+     "name": "Mirador del Umeda Sky Building",
+     "name_local": "梅田スカイビル 空中庭園展望台",
+     "area": "Kita",
+     "coords": {
+      "lat": 34.7054375,
+      "lng": 135.4903279
+     },
+     "text": "Dos torres unidas por un anillo a ciento setenta y tres metros, con una escalera mecánica colgada en el aire entre las dos. Abre hasta las diez y media de la noche, así que cabe después de cenar."
+    },
+    {
+     "name": "Museo de la Vivienda y la Vida de Osaka",
+     "name_local": "大阪くらしの今昔館",
+     "area": "Tenjinbashi",
+     "coords": {
+      "lat": 34.7103406,
+      "lng": 135.5113276
+     },
+     "text": "Una calle entera del Osaka de hace doscientos años reconstruida a tamaño real bajo techo, con el cielo cambiando de hora sobre los tejados. Se puede recorrer en kimono. Dos horas y a cubierto."
+    },
+    {
+     "name": "Nakazakicho",
+     "name_local": "中崎町",
+     "area": "Kita",
+     "coords": {
+      "lat": 34.7064275,
+      "lng": 135.5044536
+     },
+     "text": "Manzanas de casas de madera que se salvaron de los bombardeos y hoy son cafés y tiendas diminutas, a una parada de Umeda. Es lo contrario de Dotonbori y está a diez minutos de él en metro."
+    }
+   ]
+  }
+ ],
+ "phrasebook": [
+  {
+   "group": "Lo imprescindible",
+   "items": [
+    {
+     "es": "Buenos días / hola",
+     "local": "こんにちは",
+     "romaji": "Konnichiwa"
+    },
+    {
+     "es": "Gracias",
+     "local": "ありがとうございます",
+     "romaji": "Arigatō gozaimasu"
+    },
+    {
+     "es": "Perdón, disculpe",
+     "local": "すみません",
+     "romaji": "Sumimasen"
+    },
+    {
+     "es": "Sí / No",
+     "local": "はい／いいえ",
+     "romaji": "Hai / Iie"
+    },
+    {
+     "es": "Por favor",
+     "local": "お願いします",
+     "romaji": "Onegai shimasu"
+    },
+    {
+     "es": "No entiendo",
+     "local": "わかりません",
+     "romaji": "Wakarimasen"
+    },
+    {
+     "es": "No hablo japonés",
+     "local": "日本語が話せません",
+     "romaji": "Nihongo ga hanasemasen"
+    },
+    {
+     "es": "¿Habla inglés?",
+     "local": "英語を話せますか？",
+     "romaji": "Eigo o hanasemasu ka?"
+    },
+    {
+     "es": "¿Me lo puede escribir?",
+     "local": "書いてもらえますか？",
+     "romaji": "Kaite moraemasu ka?"
+    }
+   ]
+  },
+  {
+   "group": "Moverse",
+   "items": [
+    {
+     "es": "¿Dónde está el baño?",
+     "local": "トイレはどこですか？",
+     "romaji": "Toire wa doko desu ka?"
+    },
+    {
+     "es": "¿Dónde está la estación?",
+     "local": "駅はどこですか？",
+     "romaji": "Eki wa doko desu ka?"
+    },
+    {
+     "es": "Quiero ir aquí",
+     "local": "ここに行きたいです",
+     "romaji": "Koko ni ikitai desu"
+    },
+    {
+     "es": "¿Qué andén es?",
+     "local": "何番線ですか？",
+     "romaji": "Nanbansen desu ka?"
+    },
+    {
+     "es": "¿Cuánto se tarda?",
+     "local": "どのくらいかかりますか？",
+     "romaji": "Dono kurai kakarimasu ka?"
+    },
+    {
+     "es": "¿Dónde se compran los billetes?",
+     "local": "切符はどこで買えますか？",
+     "romaji": "Kippu wa doko de kaemasu ka?"
+    },
+    {
+     "es": "Un taxi, por favor",
+     "local": "タクシーをお願いします",
+     "romaji": "Takushī o onegai shimasu"
+    },
+    {
+     "es": "Me he perdido",
+     "local": "道に迷いました",
+     "romaji": "Michi ni mayoimashita"
+    }
+   ]
+  },
+  {
+   "group": "Comer",
+   "items": [
+    {
+     "es": "Somos cuatro",
+     "local": "四人です",
+     "romaji": "Yonin desu"
+    },
+    {
+     "es": "La carta, por favor",
+     "local": "メニューをお願いします",
+     "romaji": "Menyū o onegai shimasu"
+    },
+    {
+     "es": "¿Tienen carta en inglés?",
+     "local": "英語のメニューはありますか？",
+     "romaji": "Eigo no menyū wa arimasu ka?"
+    },
+    {
+     "es": "Esto, por favor",
+     "local": "これをください",
+     "romaji": "Kore o kudasai"
+    },
+    {
+     "es": "¿Qué me recomienda?",
+     "local": "おすすめは何ですか？",
+     "romaji": "Osusume wa nan desu ka?"
+    },
+    {
+     "es": "¿Lleva carne de cerdo?",
+     "local": "豚肉は入っていますか？",
+     "romaji": "Butaniku wa haitte imasu ka?"
+    },
+    {
+     "es": "Soy alérgico al marisco",
+     "local": "甲殻類のアレルギーがあります",
+     "romaji": "Kōkakurui no arerugī ga arimasu"
+    },
+    {
+     "es": "Estaba buenísimo",
+     "local": "とても美味しかったです",
+     "romaji": "Totemo oishikatta desu"
+    },
+    {
+     "es": "La cuenta, por favor",
+     "local": "お会計をお願いします",
+     "romaji": "Okaikei o onegai shimasu"
+    }
+   ]
+  },
+  {
+   "group": "Comprar y pagar",
+   "items": [
+    {
+     "es": "¿Cuánto cuesta?",
+     "local": "いくらですか？",
+     "romaji": "Ikura desu ka?"
+    },
+    {
+     "es": "¿Puedo pagar con tarjeta?",
+     "local": "カードで払えますか？",
+     "romaji": "Kādo de haraemasu ka?"
+    },
+    {
+     "es": "Solo estoy mirando",
+     "local": "見ているだけです",
+     "romaji": "Mite iru dake desu"
+    },
+    {
+     "es": "¿Se puede hacer tax-free?",
+     "local": "免税はできますか？",
+     "romaji": "Menzei wa dekimasu ka?"
+    },
+    {
+     "es": "¿Tienen una talla más grande?",
+     "local": "もっと大きいサイズはありますか？",
+     "romaji": "Motto ōkii saizu wa arimasu ka?"
+    },
+    {
+     "es": "¿Me lo envuelve, por favor?",
+     "local": "包んでもらえますか？",
+     "romaji": "Tsutsunde moraemasu ka?"
+    }
+   ]
+  },
+  {
+   "group": "En el alojamiento",
+   "items": [
+    {
+     "es": "Tengo una reserva",
+     "local": "予約しています",
+     "romaji": "Yoyaku shite imasu"
+    },
+    {
+     "es": "¿Me guardan la maleta?",
+     "local": "荷物を預かってもらえますか？",
+     "romaji": "Nimotsu o azukatte moraemasu ka?"
+    },
+    {
+     "es": "¿Cuál es la contraseña del wifi?",
+     "local": "Wi-Fiのパスワードは何ですか？",
+     "romaji": "Waifai no pasuwādo wa nan desu ka?"
+    },
+    {
+     "es": "¿A qué hora hay que dejar la habitación?",
+     "local": "チェックアウトは何時ですか？",
+     "romaji": "Chekkuauto wa nanji desu ka?"
+    },
+    {
+     "es": "Quiero enviar esta maleta a este hotel",
+     "local": "この荷物をこのホテルに送りたいです",
+     "romaji": "Kono nimotsu o kono hoteru ni okuritai desu"
+    }
+   ]
+  },
+  {
+   "group": "Si algo va mal",
+   "items": [
+    {
+     "es": "Ayuda, por favor",
+     "local": "助けてください",
+     "romaji": "Tasukete kudasai"
+    },
+    {
+     "es": "Llame a una ambulancia",
+     "local": "救急車を呼んでください",
+     "romaji": "Kyūkyūsha o yonde kudasai"
+    },
+    {
+     "es": "Llame a la policía",
+     "local": "警察を呼んでください",
+     "romaji": "Keisatsu o yonde kudasai"
+    },
+    {
+     "es": "Me encuentro mal",
+     "local": "気分が悪いです",
+     "romaji": "Kibun ga warui desu"
+    },
+    {
+     "es": "¿Dónde hay una farmacia?",
+     "local": "薬局はどこですか？",
+     "romaji": "Yakkyoku wa doko desu ka?"
+    },
+    {
+     "es": "¿Dónde hay un hospital?",
+     "local": "病院はどこですか？",
+     "romaji": "Byōin wa doko desu ka?"
+    },
+    {
+     "es": "He perdido esto",
+     "local": "これをなくしました",
+     "romaji": "Kore o nakushimashita"
+    }
+   ]
+  }
+ ]
 }
 </script>
 
@@ -5254,6 +5875,10 @@ body.is-offline .offline-chip { display: inline-flex; }
     packing_custom: null,// items añadidos/editados por el usuario (override de DATA.packing_list)
     budget_edit: null,   // { breakdown } editado por el usuario
     split: null,         // { people: [], expenses: [] } gastos compartidos
+    fav: {},             // { "d3_t2": true } hitos marcados con el corazón
+    hidden: {},          // { "d3_t2": true } hitos que el viajero ha descartado
+    extra_stops: {},     // { "d3": [{ time, title, description }] } paradas propias
+    exp_cur: null,       // moneda en la que se teclean los gastos: EUR o la local
     theme: null          // "light" | "dark" | null (= auto)
   };
 
@@ -5775,16 +6400,283 @@ body.is-offline .offline-chip { display: inline-flex; }
     refreshOnline();
   }
 
-  // --- DAYS LIST ------------------------------------------
-  function dayProgress(day) {
-    const items = day.timeline || [];
-    if (!items.length) return 0;
-    const done = items.filter((_, idx) => store.checklist[`d${day.day}_t${idx}`]).length;
-    return Math.round((done / items.length) * 100);
+  // ------------------------------------------------------
+  // 3 bis. ENSEÑAR, MONEDA LOCAL, TIRA DE DÍAS Y BANQUILLO
+  // ------------------------------------------------------
+
+  // --- ENSEÑAR A PANTALLA COMPLETA -----------------------------
+  // Un texto en la escritura del destino, tan grande como quepa, para
+  // enseñárselo a quien tenéis delante: un taxista, el mostrador de una
+  // estación o el camarero de un sitio sin carta en inglés. Lo usan el
+  // nombre de un lugar, la dirección de un alojamiento y el manual de frases.
+  function showBig(texto, pie) {
+    if (!texto) return;
+    const ov = document.createElement('div');
+    ov.className = 'showbig';
+    ov.setAttribute('role', 'dialog');
+    const t = document.createElement('div'); t.className = 'showbig__text'; t.textContent = texto;
+    ov.appendChild(t);
+    if (pie) { const s = document.createElement('div'); s.className = 'showbig__sub'; s.textContent = pie; ov.appendChild(s); }
+    const h = document.createElement('div'); h.className = 'showbig__hint'; h.textContent = 'Para cerrar, basta con tocar la pantalla';
+    ov.appendChild(h);
+    function cerrar() { ov.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape' || e.key === 'Enter') cerrar(); }
+    ov.addEventListener('click', cerrar);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-big]');
+    if (!b) return;
+    ev.preventDefault();
+    showBig(b.dataset.big, b.dataset.bigsub || '');
+  });
+
+  // Botón que abre esa pantalla. Con `soloEtiqueta` no repite el texto dentro,
+  // que es lo que conviene cuando lo que se enseña es una dirección entera.
+  function botonLocal(txt, pie, etiqueta, soloEtiqueta) {
+    if (!txt) return '';
+    const cuerpo = soloEtiqueta
+      ? esc(etiqueta || 'Enseñar en grande')
+      : '<b>' + esc(txt) + '</b><span>' + esc(etiqueta || 'Enseñar') + '</span>';
+    return '<button type="button" class="btn-local" data-big="' + esc(txt) + '"' +
+           (pie ? ' data-bigsub="' + esc(pie) + '"' : '') +
+           ' title="Enseñar a pantalla completa">' + cuerpo + '</button>';
   }
 
-  function renderDaysList() {
-    const daysHTML = DATA.days.map(d => {
+  // --- MONEDA DEL PAÍS -----------------------------------------
+  // El tipo de cambio se guarda en cuanto se consigue, para que el día a día
+  // en moneda local siga funcionando sin cobertura. Si no se ha conseguido
+  // nunca, se usa el que venía escrito en la guía al generarla.
+  const LOCAL_CUR = (DATA.meta && DATA.meta.local_currency) || '';
+  const RATE_KEY = STORE_KEY + '_rate';
+  function rateLocal() {
+    try {
+      const v = JSON.parse(localStorage.getItem(RATE_KEY) || 'null');
+      if (v && v.cur === LOCAL_CUR && v.rate > 0) return v.rate;
+    } catch (e) {}
+    const hint = Number((DATA.meta && DATA.meta.local_rate_hint) || 0);
+    return hint > 0 ? hint : null;
+  }
+  function saveRate(r) {
+    if (!(r > 0) || !LOCAL_CUR) return;
+    try { localStorage.setItem(RATE_KEY, JSON.stringify({ cur: LOCAL_CUR, rate: r, ts: Date.now() })); } catch (e) {}
+  }
+  // Cuántos decimales tiene la moneda del destino. El yen no tiene céntimos,
+  // así que cero es lo correcto y no el truncado de euros que se corrigió en
+  // la v4.2: los importes en euros siguen mostrándose con sus dos decimales.
+  const DEC_LOCAL = Number.isInteger((DATA.meta || {}).local_decimals) ? DATA.meta.local_decimals : 0;
+  function fmtLocal(n) {
+    const f = Math.pow(10, DEC_LOCAL);
+    const v = Math.round((Number(n) || 0) * f) / f;
+    try {
+      return new Intl.NumberFormat('es-ES', { style: 'currency', currency: LOCAL_CUR,
+        currencyDisplay: 'narrowSymbol',
+        minimumFractionDigits: DEC_LOCAL, maximumFractionDigits: DEC_LOCAL }).format(v);
+    } catch (e) { return v.toLocaleString('es-ES') + ' ' + LOCAL_CUR; }
+  }
+  function simboloLocal() {
+    try {
+      return new Intl.NumberFormat('es-ES', { style: 'currency', currency: LOCAL_CUR,
+        currencyDisplay: 'narrowSymbol', maximumFractionDigits: DEC_LOCAL })
+        .formatToParts(1).filter(p => p.type === 'currency').map(p => p.value)[0] || LOCAL_CUR;
+    } catch (e) { return LOCAL_CUR; }
+  }
+
+  // --- TIRA DE DÍAS --------------------------------------------
+  // Dónde estáis dentro del viaje de un vistazo, con un color por base.
+  // Si la guía no declara `base`, la tira sale igual pero sin colores.
+  const BASES = (function () {
+    const orden = [], idx = {};
+    (DATA.days || []).forEach(d => { if (d.base && orden.indexOf(d.base) === -1) orden.push(d.base); });
+    orden.forEach((b, i) => { idx[b] = i; });
+    return { orden: orden, idx: idx };
+  })();
+  function baseColor(b) {
+    return (b && BASES.idx[b] !== undefined) ? dayColor(BASES.idx[b] + 1) : accentColor();
+  }
+  function daystripHTML(actual) {
+    if ((DATA.days || []).length < 2) return '';
+    return '<div class="daystrip">' + DATA.days.map(d => {
+      const col = baseColor(d.base), on = d.day === actual;
+      return '<button type="button" class="daystrip__d' + (on ? ' is-now' : '') + '" data-goday="' + d.day + '"' +
+        ' title="' + esc((d.base ? d.base + ' · ' : '') + d.title) + '">' +
+        '<span class="daystrip__n" style="' + (on ? 'background:' + col : 'border-color:' + col) + '">' + d.day + '</span>' +
+        '<span class="daystrip__w">' + esc(fmtDate(d.date, { weekday: 'short' }).replace('.', '').slice(0, 3)) + '</span>' +
+        '</button>';
+    }).join('') + '</div>';
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-goday]');
+    if (b) window.__nav.goDay(+b.dataset.goday);
+  });
+
+  // --- BANQUILLO DE ALTERNATIVAS -------------------------------
+  // Sitios que NO están en el itinerario, uno por base: por si llueve, por si
+  // cierra algo o por si un día cunde más de lo previsto. Viajan dentro del
+  // archivo, así que la lista funciona sin cobertura.
+  function extrasDe(base) {
+    const g = (DATA.extras || []).filter(e => e.base === base)[0];
+    return (g && g.places) || [];
+  }
+  function extrasHTML(base, gi) {
+    const lista = extrasDe(base);
+    if (!lista.length) return '';
+    const cards = lista.map(p => {
+      const q = p.coords ? p.coords.lat + ',' + p.coords.lng : '';
+      const gm = 'https://www.google.com/maps/search/?api=1&query=' +
+                 encodeURIComponent(p.name || q) + (q ? '%20' + q : '');
+      return '<div class="extra-card">' +
+        (p.area ? '<div class="extra-card__area">' + esc(p.area) + '</div>' : '') +
+        '<div class="extra-card__name">' + esc(p.name) + '</div>' +
+        (p.text ? '<div class="extra-card__text">' + esc(p.text) + '</div>' : '') +
+        '<div class="extra-card__acts">' +
+          '<a class="btn btn--ghost btn--sm" href="' + gm + '" target="_blank" rel="noopener">Maps</a>' +
+          botonLocal(p.name_local, p.name, 'Enseñar') +
+        '</div></div>';
+    }).join('');
+    return '<button type="button" class="extras-btn" data-extras="' + gi + '">' +
+           '✧ Si sobra una tarde en ' + esc(base) + ' · ' + lista.length + ' ideas</button>' +
+           '<div class="extras" id="extras-' + gi + '">' +
+           '<p class="extras__note">Ninguna de estas entra en el plan. Están aquí por si llueve, por si cierra algo ' +
+           'o por si un día cunde más de lo previsto. La lista viaja dentro de la guía, así que funciona sin cobertura.</p>' +
+           cards + '</div>';
+  }
+  function wireExtras() {
+    document.querySelectorAll('[data-extras]').forEach(b => {
+      b.addEventListener('click', () => {
+        const caja = document.getElementById('extras-' + b.dataset.extras);
+        if (caja) caja.classList.toggle('is-open');
+      });
+    });
+  }
+
+  // --- ALOJAMIENTOS --------------------------------------------
+  // Las estancias del viaje seguidas: cuándo se entra, cuándo se sale, la
+  // dirección para enseñar y lo operativo. La ficha completa, con sus fotos,
+  // sigue viviendo en el día en que se llega.
+  function staysList() {
+    const out = [];
+    (DATA.days || []).forEach(d => (d.places || []).forEach(p => {
+      if (String(p.id).indexOf('alojamiento-') === 0) out.push({ day: d.day, date: d.date, p: p });
+    }));
+    // Las noches salen de la distancia hasta el siguiente alojamiento, o hasta
+    // el final del viaje en el último. Así no hace falta declararlas a mano.
+    const fin = (DATA.days || []).length ? DATA.days[DATA.days.length - 1].day : 0;
+    out.forEach((s, i) => { s.nights = (i + 1 < out.length ? out[i + 1].day : fin) - s.day; });
+    return out;
+  }
+  function renderStays() {
+    const lista = staysList();
+    const cab = '<h2 class="section-title" style="margin-top:0">Dónde dormís</h2>';
+    if (!lista.length) {
+      el('#page-stays').innerHTML = cab + '<div class="empty-state">Esta guía no declara alojamientos.</div>';
+      return;
+    }
+    const html = lista.map(s => {
+      const p = s.p, q = p.coords.lat + ',' + p.coords.lng;
+      const gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name) + '%20' + q;
+      return '<div class="stay">' +
+        '<div class="stay__top">' +
+          (p.city ? '<div class="stay__city">' + esc(p.city) + '</div>' : '') +
+          '<div class="stay__name">' + esc(p.name) + '</div>' +
+          (p.hours ? '<div class="stay__nights">' + esc(p.hours) + '</div>' : '') +
+        '</div><div class="stay__body">' +
+          '<div class="stay__row">' +
+            '<div><div class="stay__lab">Se llega</div><div class="stay__val">Día ' + s.day + ' · ' +
+              esc(fmtDate(s.date, { day: 'numeric', month: 'short' })) + '</div></div>' +
+            '<div><div class="stay__lab">Noches</div><div class="stay__val">' +
+              (s.nights > 0 ? s.nights : '—') + '</div></div>' +
+          '</div>' +
+          (p.price ? '<div class="stay__sec"><div class="stay__lab">Precio</div>' +
+                     '<div class="stay__txt">' + esc(p.price) + '</div></div>' : '') +
+          '<div class="stay__sec"><div class="stay__lab">Dónde</div>' +
+          (p.address ? '<div class="stay__txt">' + esc(p.address) + '</div>' : '') + '</div>' +
+          (p.address_local
+            ? '<div class="stay__jp"><div class="stay__jpbox">' + esc(p.address_local) + '</div>' +
+              botonLocal(p.address_local, p.name, 'Enseñar en grande', true) + '</div>'
+            : '') +
+          (p.review ? '<div class="stay__sec"><div class="stay__lab">El sitio</div><div class="stay__txt">' +
+                      esc(p.review) + '</div></div>' : '') +
+          (p.tips ? '<div class="stay__warn"><b>A mano al llegar</b>' + esc(p.tips) + '</div>' : '') +
+          '<div class="place-card__actions" style="margin-top:14px">' +
+            '<a class="btn btn--primary btn--sm" href="' + gm + '" target="_blank" rel="noopener">Abrir en Maps</a>' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-goday="' + s.day + '">Ver el día ' + s.day + '</button>' +
+          '</div>' +
+        '</div></div>';
+    }).join('');
+    el('#page-stays').innerHTML = cab +
+      '<p style="font-size:13px;color:var(--text-soft);line-height:1.55;margin-bottom:16px">' +
+      'Las estancias del viaje de un vistazo, con la dirección lista para enseñar en un taxi. ' +
+      'La ficha completa de cada una, con sus fotos y su sitio en el mapa, sigue estando en el día en que llegáis.</p>' + html;
+  }
+
+  // --- MANUAL DE FRASES ----------------------------------------
+  // Treinta y tantas frases que viajan dentro del archivo: sin internet, sin
+  // cuenta y sin esperar a que cargue nada. No sustituye a un traductor, pero
+  // cubre lo que de verdad hace falta decir.
+  let faseGrupo = 0;
+  function renderPhrases() {
+    const libro = DATA.phrasebook || [];
+    const cont = document.getElementById('phrases-body');
+    if (!cont) return;
+    if (!libro.length) {
+      cont.innerHTML = '<div class="empty-state">Esta guía no trae manual de frases.</div>';
+      return;
+    }
+    if (faseGrupo >= libro.length) faseGrupo = 0;
+    const chips = libro.map((g, i) =>
+      '<button type="button" class="phrases__g' + (i === faseGrupo ? ' is-on' : '') + '" data-pg="' + i + '">' +
+      esc(g.group) + '</button>').join('');
+    const items = (libro[faseGrupo].items || []).map(f =>
+      '<div class="phrase">' +
+        '<div class="phrase__es">' + esc(f.es) + '</div>' +
+        '<div class="phrase__lo">' + esc(f.local) + '</div>' +
+        (f.romaji ? '<div class="phrase__ro">' + esc(f.romaji) + '</div>' : '') +
+        '<div class="phrase__acts">' + botonLocal(f.local, f.es, 'Enseñar en grande', true) +
+          '<button type="button" class="btn-local" data-say="' + esc(f.local) + '">🔊 Escuchar</button>' +
+        '</div>' +
+      '</div>').join('');
+    cont.innerHTML = '<div class="phrases__groups">' + chips + '</div>' + items;
+    cont.querySelectorAll('[data-pg]').forEach(b => {
+      b.addEventListener('click', () => { faseGrupo = +b.dataset.pg; renderPhrases(); });
+    });
+  }
+  // La voz es la del propio móvil. Si no tiene voz del idioma instalada no
+  // pasa nada: el botón lo dice en lugar de quedarse mudo.
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-say]');
+    if (!b) return;
+    const voz = window.speechSynthesis;
+    if (!voz) { toast('Este navegador no sabe leer en voz alta.'); return; }
+    try {
+      voz.cancel();
+      const u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = (DATA.meta && DATA.meta.speech_lang) || 'ja-JP';
+      u.rate = 0.9;
+      voz.speak(u);
+    } catch (e) { toast('No se ha podido reproducir la frase.'); }
+  });
+
+  // --- DAYS LIST ------------------------------------------
+  // Las paradas que de verdad cuentan ese día: las del plan que no se han
+  // descartado, más las que haya añadido el viajero.
+  function dayKeys(day) {
+    const out = [];
+    (day.timeline || []).forEach((_, idx) => {
+      const k = `d${day.day}_t${idx}`;
+      if (!store.hidden[k]) out.push(k);
+    });
+    ((store.extra_stops || {})['d' + day.day] || []).forEach((_, i) => out.push(`d${day.day}_x${i}`));
+    return out;
+  }
+  function dayProgress(day) {
+    const ks = dayKeys(day);
+    if (!ks.length) return 0;
+    return Math.round((ks.filter(k => store.checklist[k]).length / ks.length) * 100);
+  }
+
+  function tarjetaDia(d) {
       const sum = DATA.summary.find(s => s.day === d.day)?.summary || '';
       const prog = dayProgress(d);
       return `
@@ -5803,12 +6695,30 @@ body.is-offline .offline-chip { display: inline-flex; }
             </div>
           </div>
         </button>`;
+  }
+
+  function renderDaysList() {
+    // Los días se agrupan por base: quince tarjetas seguidas no dicen dónde
+    // duerme uno cada noche, y tres bloques con su color sí.
+    const grupos = [];
+    DATA.days.forEach(d => {
+      const b = d.base || '';
+      if (!grupos.length || grupos[grupos.length - 1].base !== b) grupos.push({ base: b, dias: [] });
+      grupos[grupos.length - 1].dias.push(d);
+    });
+    const html = grupos.map((g, gi) => {
+      const cab = g.base
+        ? '<div class="base-head"><span class="base-head__dot" style="background:' + baseColor(g.base) + '"></span>' +
+          '<span class="base-head__t">' + esc(g.base) + ' · desde el ' +
+          esc(fmtDate(g.dias[0].date, { day: 'numeric', month: 'short' })) + '</span></div>'
+        : '';
+      return cab + '<div class="days-list">' + g.dias.map(tarjetaDia).join('') + '</div>' + extrasHTML(g.base, gi);
     }).join('');
 
-    el('#page-days').innerHTML = `
-      <h2 class="section-title" style="margin-top:0">Itinerario día a día</h2>
-      <div class="days-list">${daysHTML}</div>
-    `;
+    el('#page-days').innerHTML =
+      '<h2 class="section-title" style="margin-top:0">Itinerario día a día</h2>' +
+      daystripHTML(null) + html;
+    wireExtras();
   }
 
   // Minutos -> "1 h 27 min" / "45 min". Devuelve '' si no hay dato.
@@ -5834,27 +6744,43 @@ body.is-offline .offline-chip { display: inline-flex; }
       if (t.place_id && !hitoDe[t.place_id]) hitoDe[t.place_id] = `d${d.day}_t${idx}`;
     });
 
-    const timelineHTML = (d.timeline || []).map((t, idx) => {
-      const key = `d${d.day}_t${idx}`;
+    // Un hito se pinta igual venga del plan o lo haya añadido el viajero.
+    function hitoHTML(t, key, place, propia) {
       const done = !!store.checklist[key];
-      const place = t.place_id ? (d.places || []).find(p => p.id === t.place_id) : null;
+      const oculto = !!store.hidden[key];
+      const fav = !!store.fav[key];
       // Los hitos de tipo transporte muestran el tiempo de trayecto; el resto, cuanto dura la parada
       const isMove = t.type === 'transport';
       const durTxt = fmtDur(t.duration_min);
       const durHTML = durTxt
         ? `<span class="tl-item__dur ${isMove ? 'tl-item__dur--move' : ''}" title="${isMove ? 'Tiempo de trayecto' : 'Duración aproximada'}">${isMove ? '🚙' : '⏱'} ${esc(durTxt)}</span>`
         : '';
+      const quitar = propia
+        ? `<button type="button" class="tl-mini" data-drop="${key}" aria-label="Borrar esta parada" title="Borrar esta parada">🗑</button>`
+        : `<button type="button" class="tl-mini" data-hide="${key}" aria-label="${oculto ? 'Devolver al plan' : 'Descartar esta parada'}" title="${oculto ? 'Devolver al plan' : 'Descartar: sigue a la vista, pero no cuenta'}">${oculto ? '↺' : '⊘'}</button>`;
       return `
-        <div class="tl-item ${done ? 'is-done' : ''}" id="tl-${key}" data-icon="${esc(t.icon || '•')}" data-key="${key}">
+        <div class="tl-item ${done ? 'is-done' : ''} ${oculto ? 'is-off' : ''} ${propia ? 'tl-item--mine' : ''}" id="tl-${key}" data-icon="${esc(t.icon || '•')}" data-key="${key}">
           <div class="tl-item__head">
             <span class="tl-item__when"><span class="tl-item__time">${esc(t.time)}</span>${durHTML}</span>
-            <button class="tl-item__check" onclick="window.__actions.toggleChecklist('${key}')"></button>
+            <span class="tl-item__acts">
+              <button type="button" class="tl-mini ${fav ? 'is-on' : ''}" data-fav="${key}" aria-label="${fav ? 'Quitar de favoritos' : 'Marcar como favorito'}" title="${fav ? 'Quitar de favoritos' : 'Nos ha encantado'}">${fav ? '♥' : '♡'}</button>
+              ${quitar}
+              <button class="tl-item__check" onclick="window.__actions.toggleChecklist('${key}')"></button>
+            </span>
           </div>
           <div class="tl-item__title">${esc(t.title)}</div>
           <div class="tl-item__description">${esc(t.description)}</div>
           ${place ? `<button type="button" class="tl-item__place" data-goto="place-${esc(place.id)}" title="Ver la ficha de este lugar">📍 ${esc(place.name)}</button>` : ''}
         </div>`;
-    }).join('');
+    }
+
+    const mias = (store.extra_stops || {})['d' + d.day] || [];
+    const timelineHTML =
+      (d.timeline || []).map((t, idx) =>
+        hitoHTML(t, `d${d.day}_t${idx}`, t.place_id ? (d.places || []).find(p => p.id === t.place_id) : null, false)
+      ).join('') +
+      mias.map((t, i) => hitoHTML(t, `d${d.day}_x${i}`, null, true)).join('') +
+      `<button type="button" class="tl-add" data-addstop="${d.day}">+ Añadir una parada a este día</button>`;
 
     const placesHTML = (d.places || []).map(p => {
       // Blindaje: ignorar enlaces cortos (goo.gl / maps.app) que suelen ser inventados y no funcionan.
@@ -5872,6 +6798,7 @@ body.is-offline .offline-chip { display: inline-flex; }
           ${hitoDe[p.id]
             ? `<button type="button" class="place-card__name place-card__name--link" data-goto="tl-${hitoDe[p.id]}" title="Ver este lugar en el itinerario del día">📍 ${esc(p.name)}<span class="place-card__back">↑ en el itinerario</span></button>`
             : `<div class="place-card__name">📍 ${esc(p.name)}</div>`}
+          ${p.name_local ? `<div class="place-card__local">${botonLocal(p.name_local, p.name, 'Enseñar')}</div>` : ''}
           ${p.review ? `<p class="place-card__review">${esc(p.review)}</p>` : ''}
           <div class="place-card__meta">
             ${p.hours ? `<div class="place-card__meta-item"><span class="place-card__meta-label">🕐</span> ${esc(p.hours)}</div>` : ''}
@@ -5954,6 +6881,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     const noteVal = store.notes[noteKey] || '';
 
     el('#page-day').innerHTML = `
+      ${daystripHTML(d.day)}
       <div class="day-detail__head">
         <button class="back-btn" onclick="window.__nav.go('days')">← Volver al itinerario</button>
         <div class="day-detail__eyebrow">Día ${d.day} — ${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
@@ -5992,9 +6920,59 @@ body.is-offline .offline-chip { display: inline-flex; }
     initAudioguias(el('#page-day'));
     renderDayDocs(d.day);
 
+    window.__diaActual = d.day;
     el('#header-title').textContent = `Día ${d.day} · ${d.title}`;
   }
 
+
+  // --- CORAZÓN, DESCARTE Y PARADAS PROPIAS ---------------------
+  // Lo que el viajero toca vive en su móvil, no en el archivo: al regenerar
+  // la guía se conserva, porque va indexado por día y posición.
+  function repintarDia() {
+    const pag = el('#page-day');
+    if (pag && pag.classList.contains('is-active') && window.__diaActual) renderDay(window.__diaActual);
+  }
+  document.addEventListener('click', (ev) => {
+    const f = ev.target.closest('[data-fav]');
+    if (f) {
+      const k = f.dataset.fav;
+      if (store.fav[k]) delete store.fav[k]; else store.fav[k] = true;
+      saveStore();
+      f.classList.toggle('is-on', !!store.fav[k]);
+      f.textContent = store.fav[k] ? '♥' : '♡';
+      return;
+    }
+    const h = ev.target.closest('[data-hide]');
+    if (h) {
+      const k = h.dataset.hide;
+      if (store.hidden[k]) delete store.hidden[k]; else store.hidden[k] = true;
+      saveStore(); repintarDia();
+      return;
+    }
+    const b = ev.target.closest('[data-drop]');
+    if (b) {
+      const p = b.dataset.drop.split('_x');
+      const lista = (store.extra_stops || {})[p[0]] || [];
+      const i = +p[1];
+      if (!lista[i]) return;
+      if (!confirm('¿Borrar «' + lista[i].title + '»?')) return;
+      lista.splice(i, 1);
+      saveStore(); repintarDia();
+      return;
+    }
+    const a = ev.target.closest('[data-addstop]');
+    if (a) {
+      const titulo = (prompt('¿Qué queréis añadir a este día?') || '').trim();
+      if (!titulo) return;
+      const hora = (prompt('¿A qué hora? Por ejemplo 16:30', '12:00') || '').trim() || '—';
+      const nota = (prompt('Una nota, si hace falta (se puede dejar vacío)') || '').trim();
+      const clave = 'd' + a.dataset.addstop;
+      if (!store.extra_stops) store.extra_stops = {};
+      if (!store.extra_stops[clave]) store.extra_stops[clave] = [];
+      store.extra_stops[clave].push({ time: hora, title: titulo, description: nota, icon: '✦', type: 'free' });
+      if (saveStore()) repintarDia();
+    }
+  });
 
   // --- FOTOS DE LUGARES (IndexedDB) -------------------------
   // Las fotos no caben en localStorage (5 MB), asi que van a IndexedDB
@@ -6926,12 +7904,20 @@ body.is-offline .offline-chip { display: inline-flex; }
 
     if ((d.timeline || []).length) {
       parts.push('<div class="pr-h4">Itinerario</div><ul class="pr-tl">');
-      d.timeline.forEach(function (t, i) {
-        var done = store.checklist['day' + d.day + '_tl' + i] ? '☑' : '☐';
+      var filas = d.timeline.map(function (t, i) { return { t: t, k: 'd' + d.day + '_t' + i, mia: false }; })
+        .filter(function (f) { return !store.hidden[f.k]; })
+        .concat(((store.extra_stops || {})['d' + d.day] || []).map(function (t, i) {
+          return { t: t, k: 'd' + d.day + '_x' + i, mia: true };
+        }));
+      filas.forEach(function (f) {
+        var t = f.t;
+        var done = store.checklist[f.k] ? '☑' : '☐';
         var dur = fmtDur(t.duration_min);
         var durTxt = dur ? ' <span class="pr-dur">(' + (t.type === 'transport' ? 'trayecto ' : '') + pe(dur) + ')</span>' : '';
-        parts.push('<li><span class="pr-time">' + pe(t.time) + '</span>' + done + ' <strong>' +
-          pe(t.title) + '</strong>' + durTxt + '. ' + pe(t.description) + '</li>');
+        parts.push('<li><span class="pr-time">' + pe(t.time) + '</span>' + done +
+          (store.fav[f.k] ? ' ♥' : '') + ' <strong>' + pe(t.title) + '</strong>' +
+          (f.mia ? ' <span class="pr-dur">(añadida por vosotros)</span>' : '') +
+          durTxt + '. ' + pe(t.description) + '</li>');
       });
       parts.push('</ul>');
     }
@@ -7119,6 +8105,18 @@ body.is-offline .offline-chip { display: inline-flex; }
       p.push('<div><h2 class="pr-h2">Emergencias</h2><ul class="pr-ul">' +
         Object.keys(DATA.emergency).map(function (k) { return '<li>' + pe(DATA.emergency[k]) + '</li>'; }).join('') +
         '</ul></div>');
+    }
+
+    if ((DATA.phrasebook || []).length) {
+      p.push('<div class="pr-sec"><h2 class="pr-h2">Cómo se dice</h2>');
+      DATA.phrasebook.forEach(function (g) {
+        p.push('<div class="pr-h3">' + pe(g.group) + '</div><table class="pr-table">' +
+          (g.items || []).map(function (f) {
+            return '<tr><td>' + pe(f.es) + '</td><td><strong>' + pe(f.local) + '</strong>' +
+                   (f.romaji ? '<br>' + pe(f.romaji) : '') + '</td></tr>';
+          }).join('') + '</table>');
+      });
+      p.push('</div>');
     }
 
     if ((DATA.apps_recommended || []).length) {
@@ -8108,7 +9106,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     return propios / 100 + totalCompartido();
   }
   function overallProgress() {
-    const allKeys = DATA.days.flatMap(d => (d.timeline || []).map((_, idx) => `d${d.day}_t${idx}`));
+    const allKeys = DATA.days.flatMap(d => dayKeys(d));
     if (!allKeys.length) return 0;
     const done = allKeys.filter(k => store.checklist[k]).length;
     return Math.round((done / allKeys.length) * 100);
@@ -8307,13 +9305,19 @@ body.is-offline .offline-chip { display: inline-flex; }
     }
 
     const nHist = days.filter(function (d) { return d.hist; }).length;
+    // Cuántos días faltan para salir: explica por qué todavía no hay previsión
+    // real, que es la pregunta que se hace cualquiera al ver el borde discontinuo.
+    const diasParaSalir = Math.round((tripStart - today) / 86400000);
+    const cuenta = diasParaSalir > 0
+      ? ' Faltan ' + diasParaSalir + (diasParaSalir === 1 ? ' día' : ' días') + ' para salir, y la previsión de cada jornada aparece unos quince días antes.'
+      : '';
     let nota = '';
     if (nHist && nHist < days.length) {
       nota = 'Los ' + nHist + (nHist === 1 ? ' último día es del' : ' últimos días son del') +
-             ' mismo periodo del año pasado (borde discontinuo). La previsión real irá apareciendo según se acerque la fecha.';
+             ' mismo periodo del año pasado (borde discontinuo). La previsión real irá apareciendo según se acerque la fecha.' + cuenta;
     } else if (nHist) {
-      nota = 'Datos del mismo periodo del año anterior. La previsión real estará disponible hacia el ' +
-             addDays(tripStart, -FORECAST_DAYS).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '.';
+      nota = 'Datos del mismo periodo del año anterior, que sirven para hacerse una idea de la ropa. La previsión real estará disponible hacia el ' +
+             addDays(tripStart, -FORECAST_DAYS).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '.' + cuenta;
     }
     if (faltan) {
       nota = (nota ? nota + ' ' : '') + 'No se han podido recuperar los últimos días.';
@@ -8872,7 +9876,44 @@ body.is-offline .offline-chip { display: inline-flex; }
     const editando = store.expenses.find(e => e.id === budgetEditId) || null;
 
 
-    const budgetHTML = `
+    // Lo del bolsillo de hoy, en la moneda del país, que es como se piensa
+    // allí. Solo aparece si la guía trae moneda local y un objetivo diario.
+    const diaria = Number((DATA.meta.budget || {}).daily_local) || 0;
+    const rl = rateLocal();
+    let hoyHTML = '';
+    if (diaria > 0 && LOCAL_CUR && rl) {
+      const hoyISO = todayISO();
+      const gastHoy = store.expenses
+        .filter(e => e.date === hoyISO && !e.prepaid)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const gastHoyL = gastHoy * rl;
+      const resta = diaria - gastHoyL;
+      hoyHTML = `
+      <div class="bd-hoy">
+        <div class="bd-hoy__lab">Gastado hoy</div>
+        <div class="bd-hoy__big">${fmtLocal(gastHoyL)} <span class="bd-hoy__eur">≈ ${fmtMoney(gastHoy, curr)}</span></div>
+        <div class="bd-hoy__bar"><span class="${resta < 0 ? 'is-over' : ''}" style="width:${Math.min(100, diaria ? gastHoyL / diaria * 100 : 0)}%"></span></div>
+        <div class="bd-hoy__rest">${resta >= 0
+          ? 'Quedan ' + fmtLocal(resta) + ' de los ' + fmtLocal(diaria) + ' que os habéis puesto al día'
+          : 'Hoy os habéis pasado ' + fmtLocal(-resta) + ' del objetivo diario'}</div>
+      </div>`;
+    }
+
+    // En qué moneda se teclea el gasto. Al modificar uno ya anotado se vuelve
+    // al euro, porque lo guardado está en euros y leerlo en yenes engañaría.
+    const puedeLocal = !!(LOCAL_CUR && rl);
+    const expCur = (puedeLocal && !editando && store.exp_cur === LOCAL_CUR) ? LOCAL_CUR : curr;
+    const simLoc = puedeLocal ? simboloLocal() : '';
+    const monedaHTML = puedeLocal ? `
+      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:-4px 0 12px">
+        <div class="exp-eq" id="exp-eq"></div>
+        <div class="exp-cur">
+          <button type="button" data-expcur="${curr}" class="${expCur === curr ? 'is-on' : ''}">€</button>
+          <button type="button" data-expcur="${LOCAL_CUR}" class="${expCur === LOCAL_CUR ? 'is-on' : ''}">${esc(simLoc)}</button>
+        </div>
+      </div>` : '';
+
+    const budgetHTML = hoyHTML + `
       <div class="budget-summary">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:0 0 10px">Presupuesto estimado</div>
         <div class="bd-head">
@@ -8915,10 +9956,11 @@ body.is-offline .offline-chip { display: inline-flex; }
       <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:20px 0 8px">${editando ? 'Modificar gasto' : 'Añadir gasto'}</div>
       <div class="expense-form ${editando ? 'is-editing' : ''}">
         <input id="exp-desc" placeholder="Concepto" value="${editando ? esc(editando.desc) : ''}">
-        <input id="exp-amount" type="text" inputmode="decimal" placeholder="€ (admite 23,60 o 23.60)" value="${editando ? String(editando.amount).replace('.', ',') : ''}">
+        <input id="exp-amount" type="text" inputmode="decimal" placeholder="${expCur === curr ? '€ (admite 23,60 o 23.60)' : esc(simLoc) + ' (yenes)'}" value="${editando ? String(editando.amount).replace('.', ',') : ''}">
         <select id="exp-cat">${bdKeys.map(k => `<option value="${k}" ${editando && editando.category === k ? 'selected' : ''}>${esc(bdLabels[k])}</option>`).join('')}</select>
         <button id="exp-add" aria-label="${editando ? 'Guardar cambios' : 'Añadir gasto'}">${editando ? '✓' : '+'}</button>
       </div>
+      ${monedaHTML}
       ${editando ? '<button type="button" id="exp-cancel" class="exp-cancel">Cancelar la modificación</button>' : ''}
       <ul class="expense-list" id="exp-list">
         ${store.expenses.length === 0 ? '<li class="empty-state">Aún no has añadido gastos.</li>' : ''}
@@ -8969,7 +10011,8 @@ body.is-offline .offline-chip { display: inline-flex; }
 
     document.getElementById('exp-add').addEventListener('click', () => {
       const desc = document.getElementById('exp-desc').value.trim();
-      const amount = numDec(document.getElementById('exp-amount').value);
+      let amount = numDec(document.getElementById('exp-amount').value);
+      if (expCur !== curr && rl) amount = Math.round((amount / rl) * 100) / 100;
       const category = document.getElementById('exp-cat').value;
       if (!desc || !amount || isNaN(amount)) return;
       if (budgetEditId) {
@@ -8983,6 +10026,24 @@ body.is-offline .offline-chip { display: inline-flex; }
                               desc, amount, category, date: todayISO() });
       }
       repintar();
+    });
+
+    // Equivalencia en vivo mientras se teclea, y cambio de moneda
+    const eqEl = document.getElementById('exp-eq');
+    const amtEl = document.getElementById('exp-amount');
+    function pintarEq() {
+      if (!eqEl || !amtEl || !rl) return;
+      const v = numDec(amtEl.value);
+      eqEl.textContent = !v ? ''
+        : (expCur === curr ? '≈ ' + fmtLocal(v * rl) : '≈ ' + fmtMoney(v / rl, curr));
+    }
+    if (amtEl && eqEl) { amtEl.addEventListener('input', pintarEq); pintarEq(); }
+    document.querySelectorAll('[data-expcur]').forEach(b => {
+      b.addEventListener('click', () => {
+        store.exp_cur = b.dataset.expcur;
+        saveStore();
+        renderMeBudget();
+      });
     });
 
     const cancelar = document.getElementById('exp-cancel');
@@ -9170,6 +10231,9 @@ body.is-offline .offline-chip { display: inline-flex; }
           <div style="align-self:center;font-weight:700;font-size:14px;color:var(--accent)">${esc(destCurr)}</div>
         </div>
         <div class="tool-card__result" id="conv-result-rev">—</div>
+        <div class="conv-chips">
+          ${[100, 500, 1000, 3000, 10000].map(v => `<button type="button" data-convq="${v}">${esc(simboloLocal())}${new Intl.NumberFormat('es-ES').format(v)}</button>`).join('')}
+        </div>
 
         <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:0.06em">EUR → ${esc(destCurr)}</div>
         <div class="tool-card__row" style="margin-bottom:4px">
@@ -9214,6 +10278,7 @@ body.is-offline .offline-chip { display: inline-flex; }
           const j = await r.json();
           if (j.result === 'success' && j.rates && j.rates[destCurr]) {
             cachedRate = j.rates[destCurr];
+            saveRate(cachedRate);
             rateEl.textContent = '1 EUR = ' + cachedRate.toFixed(4) + ' ' + destCurr + ' (actualizado ' + (j.time_last_update_utc || 'hoy').split(' ').slice(0,4).join(' ') + ')';
             return cachedRate;
           }
@@ -9224,10 +10289,17 @@ body.is-offline .offline-chip { display: inline-flex; }
           const j2 = await r2.json();
           if (j2.rates && j2.rates[destCurr]) {
             cachedRate = j2.rates[destCurr];
+            saveRate(cachedRate);
             rateEl.textContent = '1 EUR = ' + cachedRate.toFixed(4) + ' ' + destCurr;
             return cachedRate;
           }
         } catch (e) {}
+        const guardado = rateLocal();
+        if (guardado) {
+          cachedRate = guardado;
+          rateEl.textContent = '1 EUR ≈ ' + guardado.toFixed(2) + ' ' + destCurr + ' · último cambio conocido, sin conexión';
+          return guardado;
+        }
         rateEl.textContent = 'Sin conexión para obtener tasas';
         return null;
       }
@@ -9255,6 +10327,9 @@ body.is-offline .offline-chip { display: inline-flex; }
 
       eurInput.addEventListener('input', convertFwd);
       localInput.addEventListener('input', convertRev);
+      document.querySelectorAll('[data-convq]').forEach(b => {
+        b.addEventListener('click', () => { localInput.value = b.dataset.convq; convertRev(); });
+      });
       convertRev();
     }
   }
@@ -9288,6 +10363,7 @@ body.is-offline .offline-chip { display: inline-flex; }
       case 'home': renderHome(); break;
       case 'days': renderDaysList(); el('#header-title').textContent = 'Itinerario'; break;
       case 'map':  renderMap(); el('#header-title').textContent = 'Mapa'; break;
+      case 'stays': renderStays(); el('#header-title').textContent = 'Dónde dormís'; break;
       case 'tips': renderTips(); el('#header-title').textContent = 'Consejos'; break;
       case 'me':   renderMe(); el('#header-title').textContent = 'Mi viaje'; break;
     }
@@ -9316,6 +10392,16 @@ body.is-offline .offline-chip { display: inline-flex; }
     (DATA.practical_tips || []).forEach(g => {
       (g.items || []).forEach(i => idx.push({ type: `Consejo · ${g.title}`, title: i.subtitle, snippet: i.text, action: () => window.__nav.go('tips') }));
     });
+    staysList().forEach(s => idx.push({
+      type: 'Alojamiento', title: s.p.name,
+      snippet: [s.p.address, s.p.hours].filter(Boolean).join(' · '),
+      action: () => window.__nav.go('stays') }));
+    (DATA.extras || []).forEach(g => (g.places || []).forEach(p => idx.push({
+      type: `Si sobra una tarde · ${g.base}`, title: p.name, snippet: p.text || '',
+      action: () => window.__nav.go('days') })));
+    (DATA.phrasebook || []).forEach((g, gi) => (g.items || []).forEach(f => idx.push({
+      type: `Cómo se dice · ${g.group}`, title: f.es, snippet: f.local + (f.romaji ? ' · ' + f.romaji : ''),
+      action: () => { faseGrupo = gi; renderPhrases(); el('#phrases-overlay').classList.add('is-open'); } })));
     return idx;
   }
 
@@ -9331,6 +10417,16 @@ body.is-offline .offline-chip { display: inline-flex; }
     setTimeout(() => searchInput.focus(), 60);
   });
   el('#search-close').addEventListener('click', () => searchOverlay.classList.remove('is-open'));
+
+  const phrasesOverlay = el('#phrases-overlay');
+  el('#btn-phrases').addEventListener('click', () => {
+    renderPhrases();
+    phrasesOverlay.classList.add('is-open');
+  });
+  el('#phrases-close').addEventListener('click', () => phrasesOverlay.classList.remove('is-open'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') phrasesOverlay.classList.remove('is-open');
+  });
 
   function normalize(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 
@@ -9366,7 +10462,6 @@ body.is-offline .offline-chip { display: inline-flex; }
 
 })();
 </script>
-
 
 </body>
 </html>
