@@ -1439,10 +1439,22 @@ body.is-offline .offline-chip { display: inline-flex; }
 .phrases__g.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .phrase { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 12px 14px; margin-bottom: 8px; }
-.phrase__es { font-size: 13px; color: var(--text-muted); margin-bottom: 5px; }
-.phrase__lo { font-size: 19px; font-weight: 600; line-height: 1.4; }
+/* El español es la línea por la que se busca, así que se lee de un vistazo;
+   la local es la que se enseña, y manda en tamaño. */
+.phrase__es { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.35; margin-bottom: 7px; }
+.phrase__lo { font-size: 20px; font-weight: 600; line-height: 1.4; }
 .phrase__ro { font-size: 12.5px; color: var(--text-soft); font-style: italic; margin-top: 3px; }
 .phrase__acts { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+.phrases__bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.phrases__bar small { flex: 1; font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+.phrase--mov { display: flex; align-items: center; gap: 12px; }
+.phrase--mov .phrase__body { flex: 1; min-width: 0; }
+.phrase--mov .phrase__es { margin-bottom: 3px; }
+.phrase--mov .phrase__lo { font-size: 16px; color: var(--text-soft); }
+.phrase__mov { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+.phrase__mov button { width: 38px; height: 32px; border-radius: 9px; border: 1.5px solid var(--line);
+  background: var(--bg-soft); color: var(--text); font-size: 15px; line-height: 1; cursor: pointer; }
+.phrase__mov button:disabled { opacity: .3; cursor: default; }
 
 /* El bolsillo de hoy, en la moneda del país */
 .bd-hoy { background: var(--c-teal); color: #F6EED9; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 14px; }
@@ -5485,7 +5497,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-12-10T00:35:00Z",
+  "generated_at": "2026-12-10T07:45:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
   "web_search_count": 37,
@@ -5633,11 +5645,6 @@ html.tour-on, html.tour-on body { overflow: hidden; }
    "group": "Lo imprescindible",
    "items": [
     {
-     "es": "Buenos días / hola",
-     "local": "こんにちは",
-     "romaji": "Konnichiwa"
-    },
-    {
      "es": "Gracias",
      "local": "ありがとうございます",
      "romaji": "Arigatō gozaimasu"
@@ -5648,9 +5655,9 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Sumimasen"
     },
     {
-     "es": "Sí / No",
-     "local": "はい／いいえ",
-     "romaji": "Hai / Iie"
+     "es": "Buenos días / hola",
+     "local": "こんにちは",
+     "romaji": "Konnichiwa"
     },
     {
      "es": "Por favor",
@@ -5658,19 +5665,24 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Onegai shimasu"
     },
     {
+     "es": "Sí / No",
+     "local": "はい／いいえ",
+     "romaji": "Hai / Iie"
+    },
+    {
      "es": "No entiendo",
      "local": "わかりません",
      "romaji": "Wakarimasen"
     },
     {
-     "es": "No hablo japonés",
-     "local": "日本語が話せません",
-     "romaji": "Nihongo ga hanasemasen"
-    },
-    {
      "es": "¿Habla inglés?",
      "local": "英語を話せますか？",
      "romaji": "Eigo o hanasemasu ka?"
+    },
+    {
+     "es": "No hablo japonés",
+     "local": "日本語が話せません",
+     "romaji": "Nihongo ga hanasemasen"
     },
     {
      "es": "¿Me lo puede escribir?",
@@ -5688,14 +5700,14 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Toire wa doko desu ka?"
     },
     {
-     "es": "¿Dónde está la estación?",
-     "local": "駅はどこですか？",
-     "romaji": "Eki wa doko desu ka?"
-    },
-    {
      "es": "Quiero ir aquí",
      "local": "ここに行きたいです",
      "romaji": "Koko ni ikitai desu"
+    },
+    {
+     "es": "¿Dónde está la estación?",
+     "local": "駅はどこですか？",
+     "romaji": "Eki wa doko desu ka?"
     },
     {
      "es": "¿Qué andén es?",
@@ -5703,14 +5715,14 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Nanbansen desu ka?"
     },
     {
-     "es": "¿Cuánto se tarda?",
-     "local": "どのくらいかかりますか？",
-     "romaji": "Dono kurai kakarimasu ka?"
-    },
-    {
      "es": "¿Dónde se compran los billetes?",
      "local": "切符はどこで買えますか？",
      "romaji": "Kippu wa doko de kaemasu ka?"
+    },
+    {
+     "es": "¿Cuánto se tarda?",
+     "local": "どのくらいかかりますか？",
+     "romaji": "Dono kurai kakarimasu ka?"
     },
     {
      "es": "Un taxi, por favor",
@@ -5733,6 +5745,11 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Yonin desu"
     },
     {
+     "es": "Esto, por favor",
+     "local": "これをください",
+     "romaji": "Kore o kudasai"
+    },
+    {
      "es": "La carta, por favor",
      "local": "メニューをお願いします",
      "romaji": "Menyū o onegai shimasu"
@@ -5743,14 +5760,19 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Eigo no menyū wa arimasu ka?"
     },
     {
-     "es": "Esto, por favor",
-     "local": "これをください",
-     "romaji": "Kore o kudasai"
+     "es": "La cuenta, por favor",
+     "local": "お会計をお願いします",
+     "romaji": "Okaikei o onegai shimasu"
     },
     {
      "es": "¿Qué me recomienda?",
      "local": "おすすめは何ですか？",
      "romaji": "Osusume wa nan desu ka?"
+    },
+    {
+     "es": "Estaba buenísimo",
+     "local": "とても美味しかったです",
+     "romaji": "Totemo oishikatta desu"
     },
     {
      "es": "¿Lleva carne de cerdo?",
@@ -5761,16 +5783,6 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "es": "Soy alérgico al marisco",
      "local": "甲殻類のアレルギーがあります",
      "romaji": "Kōkakurui no arerugī ga arimasu"
-    },
-    {
-     "es": "Estaba buenísimo",
-     "local": "とても美味しかったです",
-     "romaji": "Totemo oishikatta desu"
-    },
-    {
-     "es": "La cuenta, por favor",
-     "local": "お会計をお願いします",
-     "romaji": "Okaikei o onegai shimasu"
     }
    ]
   },
@@ -5788,14 +5800,14 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Kādo de haraemasu ka?"
     },
     {
-     "es": "Solo estoy mirando",
-     "local": "見ているだけです",
-     "romaji": "Mite iru dake desu"
-    },
-    {
      "es": "¿Se puede hacer tax-free?",
      "local": "免税はできますか？",
      "romaji": "Menzei wa dekimasu ka?"
+    },
+    {
+     "es": "Solo estoy mirando",
+     "local": "見ているだけです",
+     "romaji": "Mite iru dake desu"
     },
     {
      "es": "¿Tienen una talla más grande?",
@@ -5848,16 +5860,6 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Tasukete kudasai"
     },
     {
-     "es": "Llame a una ambulancia",
-     "local": "救急車を呼んでください",
-     "romaji": "Kyūkyūsha o yonde kudasai"
-    },
-    {
-     "es": "Llame a la policía",
-     "local": "警察を呼んでください",
-     "romaji": "Keisatsu o yonde kudasai"
-    },
-    {
      "es": "Me encuentro mal",
      "local": "気分が悪いです",
      "romaji": "Kibun ga warui desu"
@@ -5868,14 +5870,24 @@ html.tour-on, html.tour-on body { overflow: hidden; }
      "romaji": "Yakkyoku wa doko desu ka?"
     },
     {
+     "es": "He perdido esto",
+     "local": "これをなくしました",
+     "romaji": "Kore o nakushimashita"
+    },
+    {
      "es": "¿Dónde hay un hospital?",
      "local": "病院はどこですか？",
      "romaji": "Byōin wa doko desu ka?"
     },
     {
-     "es": "He perdido esto",
-     "local": "これをなくしました",
-     "romaji": "Kore o nakushimashita"
+     "es": "Llame a una ambulancia",
+     "local": "救急車を呼んでください",
+     "romaji": "Kyūkyūsha o yonde kudasai"
+    },
+    {
+     "es": "Llame a la policía",
+     "local": "警察を呼んでください",
+     "romaji": "Keisatsu o yonde kudasai"
     }
    ]
   }
@@ -5909,6 +5921,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     hidden: {},          // { "d3_t2": true } hitos que el viajero ha descartado
     extra_stops: {},     // { "d3": [{ time, title, description }] } paradas propias
     exp_cur: null,       // moneda en la que se teclean los gastos: EUR o la local
+    phrase_order: {},    // { "Comer": ["Somos cuatro", ...] } orden propio de cada grupo
     theme: null          // "light" | "dark" | null (= auto)
   };
 
@@ -6942,7 +6955,42 @@ html.tour-on, html.tour-on body { overflow: hidden; }
   // Sin manual de frases no hay botón: una guía por España no necesita que
   // nadie le enseñe a nadie cómo se dice «¿dónde está el baño?».
   const hayFrases = ((DATA.phrasebook || []).length > 0);
-  let faseGrupo = 0;
+  let faseGrupo = 0, ordenandoFrases = false;
+
+  // El orden de cada grupo lo decide el viajero: lo que más use, arriba. Se
+  // guarda por el texto en español de la frase, no por su posición, para que
+  // una guía regenerada no desbarate lo que ya había ordenado. Las frases que
+  // no estén en la lista guardada —las que añada una versión nueva— se quedan
+  // al final, en el orden en que vienen.
+  function ordenGrupo(g) {
+    const items = (g.items || []).slice();
+    const guardado = (store.phrase_order || {})[g.group];
+    if (!guardado || !guardado.length) return items;
+    const pos = {};
+    guardado.forEach((k, i) => { pos[k] = i; });
+    return items
+      .map((f, i) => ({ f: f, i: i, p: pos[f.es] === undefined ? Infinity : pos[f.es] }))
+      .sort((a, b) => (a.p === b.p ? a.i - b.i : a.p - b.p))
+      .map(x => x.f);
+  }
+
+  function moverFrase(g, idx, dir) {
+    const lista = ordenGrupo(g).map(f => f.es);
+    const j = idx + dir;
+    if (j < 0 || j >= lista.length) return;
+    const t = lista[idx]; lista[idx] = lista[j]; lista[j] = t;
+    store.phrase_order = store.phrase_order || {};
+    store.phrase_order[g.group] = lista;
+    saveStore();
+    renderPhrases();
+  }
+
+  function resetOrdenFrases(g) {
+    if (store.phrase_order) delete store.phrase_order[g.group];
+    saveStore();
+    renderPhrases();
+    toast('Orden original restablecido en «' + g.group + '».');
+  }
   function renderPhrases() {
     const libro = DATA.phrasebook || [];
     const cont = document.getElementById('phrases-body');
@@ -6955,19 +7003,51 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     const chips = libro.map((g, i) =>
       '<button type="button" class="phrases__g' + (i === faseGrupo ? ' is-on' : '') + '" data-pg="' + i + '">' +
       esc(g.group) + '</button>').join('');
-    const items = (libro[faseGrupo].items || []).map(f =>
-      '<div class="phrase">' +
-        '<div class="phrase__es">' + esc(f.es) + '</div>' +
-        '<div class="phrase__lo">' + esc(f.local) + '</div>' +
-        (f.romaji ? '<div class="phrase__ro">' + esc(f.romaji) + '</div>' : '') +
-        '<div class="phrase__acts">' + botonLocal(f.local, f.es, 'Enseñar en grande', true) +
-          '<button type="button" class="btn-local" data-say="' + esc(f.local) + '">🔊 Escuchar</button>' +
-        '</div>' +
-      '</div>').join('');
-    cont.innerHTML = '<div class="phrases__groups">' + chips + '</div>' + items;
+    const grupo = libro[faseGrupo];
+    const lista = ordenGrupo(grupo);
+    const tocado = !!((store.phrase_order || {})[grupo.group]);
+
+    const barra = ordenandoFrases
+      ? '<div class="phrases__bar"><small>Con las flechas se suben y se bajan las frases. ' +
+          'Las de arriba son las que veréis al abrir este grupo.</small>' +
+          (tocado ? '<button type="button" class="btn btn--ghost btn--sm" id="ph-reset">Original</button>' : '') +
+          '<button type="button" class="btn btn--primary btn--sm" id="ph-done">Listo</button></div>'
+      : '<div class="phrases__bar"><small>' + (tocado ? 'Orden personalizado.' : '') + '</small>' +
+          '<button type="button" class="btn btn--ghost btn--sm" id="ph-sort">↕ Ordenar</button></div>';
+
+    const items = lista.map((f, i) => ordenandoFrases
+      ? '<div class="phrase phrase--mov"><div class="phrase__body">' +
+          '<div class="phrase__es">' + esc(f.es) + '</div>' +
+          '<div class="phrase__lo">' + esc(f.local) + '</div>' +
+        '</div><div class="phrase__mov">' +
+          '<button type="button" data-ph-up="' + i + '" aria-label="Subir"' +
+            (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-ph-down="' + i + '" aria-label="Bajar"' +
+            (i === lista.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '</div></div>'
+      : '<div class="phrase">' +
+          '<div class="phrase__es">' + esc(f.es) + '</div>' +
+          '<div class="phrase__lo">' + esc(f.local) + '</div>' +
+          (f.romaji ? '<div class="phrase__ro">' + esc(f.romaji) + '</div>' : '') +
+          '<div class="phrase__acts">' + botonLocal(f.local, f.es, 'Enseñar en grande', true) +
+            '<button type="button" class="btn-local" data-say="' + esc(f.local) + '">🔊 Escuchar</button>' +
+          '</div>' +
+        '</div>').join('');
+
+    cont.innerHTML = '<div class="phrases__groups">' + chips + '</div>' + barra + items;
     cont.querySelectorAll('[data-pg]').forEach(b => {
       b.addEventListener('click', () => { faseGrupo = +b.dataset.pg; renderPhrases(); });
     });
+    const bs = cont.querySelector('#ph-sort');
+    if (bs) bs.addEventListener('click', () => { ordenandoFrases = true; renderPhrases(); });
+    const bd = cont.querySelector('#ph-done');
+    if (bd) bd.addEventListener('click', () => { ordenandoFrases = false; renderPhrases(); });
+    const br = cont.querySelector('#ph-reset');
+    if (br) br.addEventListener('click', () => resetOrdenFrases(grupo));
+    cont.querySelectorAll('[data-ph-up]').forEach(b =>
+      b.addEventListener('click', () => moverFrase(grupo, +b.dataset.phUp, -1)));
+    cont.querySelectorAll('[data-ph-down]').forEach(b =>
+      b.addEventListener('click', () => moverFrase(grupo, +b.dataset.phDown, 1)));
   }
   // La voz es la del propio móvil. Si no tiene voz del idioma instalada no
   // pasa nada: el botón lo dice en lugar de quedarse mudo.
@@ -10817,7 +10897,10 @@ html.tour-on, html.tour-on body { overflow: hidden; }
       action: () => window.__nav.go('days') })));
     (DATA.phrasebook || []).forEach((g, gi) => (g.items || []).forEach(f => idx.push({
       type: `Cómo se dice · ${g.group}`, title: f.es, snippet: f.local + (f.romaji ? ' · ' + f.romaji : ''),
-      action: () => { faseGrupo = gi; renderPhrases(); el('#phrases-overlay').classList.add('is-open'); } })));
+      action: () => {
+        faseGrupo = gi; ordenandoFrases = false; renderPhrases();
+        el('#phrases-overlay').classList.add('is-open');
+      } })));
     return idx;
   }
 
@@ -10840,6 +10923,7 @@ html.tour-on, html.tour-on body { overflow: hidden; }
     if (phrasesOverlay) phrasesOverlay.remove();
   } else {
     el('#btn-phrases').addEventListener('click', () => {
+      ordenandoFrases = false;
       renderPhrases();
       phrasesOverlay.classList.add('is-open');
     });
