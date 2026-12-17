@@ -135,7 +135,7 @@ La reserva con matrícula sin la cual la barrera no abre. Conviene tenerlo a man
 Todo lo que lleve nombre, apellido, matrícula o localizador se queda en el dispositivo, en la pestaña Documentos de la sección Yo. Nada de esto debería subirse al repositorio.
 
 - Tarjetas de embarque de los vuelos Valencia–Bérgamo y Bérgamo–Valencia.
-- Contrato y condiciones del coche de alquiler, con la franquicia del seguro premium.
+- **Comprobante del alquiler de coche**, con el localizador, el número de vuelo y el nombre del conductor principal. Es el documento que piden en el mostrador junto con el carné y la tarjeta de crédito, y el que lleva el teléfono de la lanzadera por si el vuelo se retrasa. Nominativo de principio a fin: con el localizador y el apellido, cualquiera puede entrar en «Gestionar reserva» y modificarla o cancelarla, así que **este no sube al repositorio bajo ningún concepto**.
 - Confirmación del apartamento de Bolzano y del B&B Il Sogno.
 - **Justificante de la reserva del peaje de las Tre Cime**, que lleva la matrícula. La web donde se reserva es pública y va al repositorio; el justificante, no.
 - **Justificante de la reserva del parking P2 de Compatsch**, con su código QR y la matrícula. Mismo caso.
