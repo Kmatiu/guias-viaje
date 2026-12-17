@@ -1109,6 +1109,31 @@ body.is-offline .offline-chip { display: inline-flex; }
   text-decoration: underline; cursor: pointer; padding: 6px 0; margin-top: 4px;
 }
 
+/* Gastos compartidos: compartir, juntar y aviso del resultado */
+/* Dos botones para juntar gastos, lado a lado, y debajo el resumen, destacado */
+.split-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.split-acciones .btn { justify-content: center; }
+.split-acciones .split-acciones__resumen { grid-column: 1 / -1; padding-top: 9px; padding-bottom: 9px; font-size: 13px; }
+.split-acciones .btn[disabled] { opacity: .45; pointer-events: none; }
+/* El grupo: primero se forma y se cierra; después solo se registran pagos */
+.split-grupo-ok { width: 100%; justify-content: center; margin: 4px 0 16px; padding-top: 9px; padding-bottom: 9px; }
+.split-grupo-nota { font-size: 12px; color: var(--text-muted); margin: -2px 0 14px; line-height: 1.45; }
+.split-grupo-cambiar {
+  font: inherit; font-size: 12px; background: none; border: 0; color: var(--text-muted);
+  text-decoration: underline; cursor: pointer; padding: 0; margin-left: 2px;
+}
+.bd-nota-comp { font-size: 11.5px; color: var(--text-muted); text-align: right; margin-top: 2px; }
+.split-aviso {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c-success) 12%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--c-success) 40%, transparent);
+  font-size: 13px; line-height: 1.5; color: var(--text);
+}
+.split-aviso__t { font-weight: 700; margin-bottom: 3px; }
+.split-aviso__conf { margin: 8px 0 4px; padding-left: 18px; }
+.split-aviso__conf li { margin-bottom: 4px; }
+.split-aviso__nota { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+
 /* Presupuesto: partida, previsto y gastado en tres columnas, con barra */
 .bd-head, .bd-row {
   display: grid;
@@ -1321,6 +1346,182 @@ body.is-offline .offline-chip { display: inline-flex; }
 .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 14px; }
 .divider { height: 1px; background: var(--line); margin: 20px 0; border: none; }
 
+/* =========================================================
+   v1.27 — ENSEÑAR, TIRA DE DÍAS, ALOJAMIENTOS, BANQUILLO,
+   FRASES Y PRESUPUESTO DEL DÍA EN MONEDA LOCAL
+   ========================================================= */
+
+/* La barra inferior pasa de cinco a seis destinos */
+.tabbar { grid-template-columns: repeat(6, 1fr); }
+.tabbar__item { font-size: 10px; letter-spacing: 0; padding: 8px 2px; }
+.tabbar__item svg { width: 20px; height: 20px; }
+
+/* Enseñar: el texto en el idioma del destino, tan grande como quepa */
+.showbig { position: fixed; inset: 0; z-index: 10050; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 28px 22px calc(54px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.showbig__text { font-size: clamp(32px, 10.5vw, 74px); font-weight: 700; line-height: 1.24; word-break: break-word; }
+.showbig__sub { font-size: 15px; color: var(--text-soft); line-height: 1.5; max-width: 34ch; }
+.showbig__hint { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  font-size: 12.5px; color: var(--text-muted); }
+.btn-local { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 12px;
+  font: inherit; font-size: 13px; cursor: pointer; max-width: 100%; }
+.btn-local b { font-weight: 700; }
+.btn-local span { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.btn-local:hover { border-color: var(--accent); }
+.place-card__local { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+
+/* Tira de días: dónde estáis dentro del viaje, con un color por base */
+.daystrip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.daystrip::-webkit-scrollbar { display: none; }
+.daystrip__d { flex: 0 0 auto; width: 38px; border: 0; background: transparent; cursor: pointer;
+  font: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0;
+  -webkit-tap-highlight-color: transparent; }
+.daystrip__n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 700; color: var(--text-soft);
+  border: 2px solid var(--line); background: var(--bg-card); }
+.daystrip__d.is-now .daystrip__n { color: #fff; border-color: transparent; }
+.daystrip__w { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--text-muted); font-weight: 700; }
+
+/* Lista de días agrupada por base */
+.base-head { display: flex; align-items: center; gap: 8px; margin: 24px 0 10px; }
+.base-head__dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.base-head__t { font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--text-muted); }
+
+/* Banquillo de alternativas por base */
+.extras-btn { width: 100%; margin-top: 10px; border: 1.5px dashed var(--line); background: transparent;
+  color: var(--accent); border-radius: var(--radius); padding: 11px; font: inherit; font-size: 13px;
+  font-weight: 700; cursor: pointer; }
+.extras-btn:hover { border-color: var(--accent); }
+.extras { display: none; margin-top: 10px; }
+.extras.is-open { display: block; }
+.extras__note { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; margin: 0 0 10px; }
+.extra-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 13px 15px; margin-bottom: 8px; }
+.extra-card__area { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--text-muted); font-weight: 700; }
+.extra-card__name { font-family: var(--font-display); font-size: 15.5px; font-weight: 700; margin-bottom: 5px; }
+.extra-card__text { font-size: 13px; color: var(--text-soft); line-height: 1.5; margin-bottom: 10px; }
+.extra-card__acts { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+/* Alojamientos */
+.stay { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  overflow: hidden; margin-bottom: 14px; }
+.stay__top { background: var(--c-teal); color: #F6EED9; padding: 14px 16px; }
+[data-theme="dark"] .stay__top { background: var(--c-teal-dark); }
+.stay__city { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--c-gold); }
+.stay__name { font-family: var(--font-display); font-size: 18px; font-weight: 600; margin-top: 2px; line-height: 1.2; }
+.stay__nights { font-size: 12.5px; color: rgba(246,238,217,0.82); margin-top: 3px; }
+.stay__body { padding: 14px 16px; }
+.stay__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line); margin-bottom: 12px; }
+.stay__lab { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.stay__val { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.stay__txt { font-size: 13px; color: var(--text-soft); line-height: 1.55; margin-top: 3px; }
+.stay__jp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.stay__jpbox { flex: 1 1 160px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+  font-size: 14.5px; line-height: 1.45; background: var(--bg); }
+.stay__sec { margin-top: 13px; }
+.stay__warn { margin-top: 13px; border-radius: var(--radius); padding: 11px 13px; font-size: 13px; line-height: 1.55;
+  color: var(--text-soft); background: rgba(184,74,58,0.09); border: 1px solid rgba(184,74,58,0.3); }
+.stay__warn b { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--c-danger); margin-bottom: 4px; }
+
+/* Manual de frases */
+.phrases__groups { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; scrollbar-width: none; }
+.phrases__groups::-webkit-scrollbar { display: none; }
+.phrases__g { flex: 0 0 auto; border: 1.5px solid var(--line); background: transparent; color: var(--text-muted);
+  border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.phrases__g.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.phrase { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 14px; margin-bottom: 8px; }
+/* El español es la línea por la que se busca, así que se lee de un vistazo;
+   la local es la que se enseña, y manda en tamaño. */
+.phrase__es { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.35; margin-bottom: 7px; }
+.phrase__lo { font-size: 20px; font-weight: 600; line-height: 1.4; }
+.phrase__ro { font-size: 12.5px; color: var(--text-soft); font-style: italic; margin-top: 3px; }
+.phrase__acts { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+.phrases__bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.phrases__bar small { flex: 1; font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+.phrase--mov { display: flex; align-items: center; gap: 12px; }
+.phrase--mov .phrase__body { flex: 1; min-width: 0; }
+.phrase--mov .phrase__es { margin-bottom: 3px; }
+.phrase--mov .phrase__lo { font-size: 16px; color: var(--text-soft); }
+.phrase__mov { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+.phrase__mov button { width: 38px; height: 32px; border-radius: 9px; border: 1.5px solid var(--line);
+  background: var(--bg-soft); color: var(--text); font-size: 15px; line-height: 1; cursor: pointer; }
+.phrase__mov button:disabled { opacity: .3; cursor: default; }
+
+/* El bolsillo de hoy, en la moneda del país */
+.bd-hoy { background: var(--c-teal); color: #F6EED9; border-radius: var(--radius); padding: 15px 16px; margin-bottom: 14px; }
+[data-theme="dark"] .bd-hoy { background: var(--c-teal-dark); }
+.bd-hoy__lab { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--c-gold); }
+.bd-hoy__big { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.1; margin-top: 4px; }
+.bd-hoy__eur { font-size: 14px; font-weight: 400; color: rgba(246,238,217,0.8); }
+.bd-hoy__bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; margin: 11px 0 7px; }
+.bd-hoy__bar span { display: block; height: 100%; background: var(--c-gold); border-radius: 999px; transition: width .3s; }
+.bd-hoy__bar span.is-over { background: #E8806A; }
+.bd-hoy__rest { font-size: 12.5px; color: rgba(246,238,217,0.85); line-height: 1.45; }
+.exp-cur { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.exp-cur button { border: 0; background: var(--bg); color: var(--text-muted); font: inherit;
+  font-size: 13px; font-weight: 700; padding: 7px 14px; cursor: pointer; }
+.exp-cur button.is-on { background: var(--accent); color: var(--accent-ink); }
+.exp-eq { font-size: 12px; color: var(--text-muted); min-height: 16px; }
+.conv-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.conv-chips button { border: 1px solid var(--line); background: var(--bg); color: var(--text-soft);
+  border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.conv-chips button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Favoritos, paradas ocultas y paradas propias */
+.tl-item__acts { display: flex; gap: 2px; align-items: center; flex-shrink: 0; }
+.tl-mini { border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; line-height: 1;
+  width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  color: var(--text-muted); transition: background .15s, color .15s; }
+.tl-mini:hover { background: rgba(127,127,127,0.14); }
+.tl-mini.is-on { color: var(--c-danger); }
+.tl-item.is-off { opacity: .45; }
+.tl-item.is-off .tl-item__description, .tl-item.is-off .tl-item__place { display: none; }
+.tl-item.is-off .tl-item__title { text-decoration: line-through; }
+.tl-item--mine::before { border-style: dashed; }
+.tl-add { width: 100%; margin-top: 2px; border: 1.5px dashed var(--line); background: transparent;
+  color: var(--accent); border-radius: var(--radius); padding: 11px; font: inherit; font-size: 13px;
+  font-weight: 700; cursor: pointer; }
+.tl-add:hover { border-color: var(--accent); }
+
+/* Lo que os ha encantado */
+.fav-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 13px 15px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; }
+.fav-card__body { flex: 1; min-width: 0; }
+.fav-card__when { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); }
+.fav-card__t { font-size: 15px; font-weight: 700; margin: 2px 0 4px; }
+.fav-card__x { font-size: 13px; color: var(--text-soft); line-height: 1.5; }
+.fav-card__acts { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+
+/* Presentación de la guía */
+.tour-cap { position: fixed; inset: 0; z-index: 10099; width: 100%; height: 100%; }
+.tour-box { position: fixed; z-index: 10101; left: 50%; transform: translateX(-50%);
+  width: min(92vw, 430px); background: var(--bg-card); color: var(--text); border: 1px solid var(--line);
+  border-radius: 18px; padding: 17px 19px; box-shadow: 0 14px 44px rgba(0,0,0,0.45); }
+.tour-box__n { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.tour-box__t { font-family: var(--font-display); font-size: 19px; font-weight: 600; margin: 3px 0 7px; line-height: 1.2; }
+.tour-box__p { font-size: 13.5px; color: var(--text-soft); line-height: 1.6; }
+.tour-box__row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.tour-x { position: absolute; top: 9px; right: 10px; width: 30px; height: 30px; border: 0;
+  border-radius: 50%; background: none; color: var(--text-muted); font-size: 16px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; }
+.tour-x:hover { background: var(--bg-soft); color: var(--text); }
+.tour-box__dots { display: flex; gap: 5px; flex: 1; flex-wrap: wrap; }
+.tour-box__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line);
+  cursor: pointer; flex-shrink: 0; }
+.tour-box__dot.is-on { background: var(--accent); }
+html.tour-on, html.tour-on body { overflow: hidden; }
+.tour-skip { border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 13px;
+  cursor: pointer; text-decoration: underline; padding: 4px 0; }
+
 @media (min-width: 640px) {
   .props-grid { grid-template-columns: 1fr 1fr 1fr; }
   .expense-form { grid-template-columns: 2fr 1fr 1fr auto; }
@@ -1340,6 +1541,9 @@ body.is-offline .offline-chip { display: inline-flex; }
   <div class="app-header__actions">
     <button class="icon-btn" id="btn-search" aria-label="Buscar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+    </button>
+    <button class="icon-btn" id="btn-phrases" aria-label="Manual de frases" title="Cómo se dice">
+      <span style="font-weight:700;line-height:1;font-size:15px">語</span>
     </button>
     <button class="icon-btn" id="btn-font" aria-label="Tamaño del texto" title="Tamaño del texto">
       <span id="icon-font" style="font-weight:700;letter-spacing:-.5px;line-height:1">Aa</span>
@@ -1372,6 +1576,9 @@ body.is-offline .offline-chip { display: inline-flex; }
   <div class="map-legend">Las líneas unen las paradas de cada día en el orden del itinerario. Son trazos rectos, no rutas de carretera: sirven para leer la forma del día, no para navegar. Con «Todos» se ven discontinuas y numeradas por día. Al elegir un día concreto pasan a continuas y los números indican el orden de las paradas. El 🛏 marca los alojamientos: cada día arranca en el de la noche anterior y termina en el de esa noche. El ✈️ señala el aeropuerto, principio y fin del viaje.</div>
 </main>
 
+<!-- ALOJAMIENTOS -->
+<main class="page" id="page-stays"></main>
+
 <!-- CONSEJOS -->
 <main class="page" id="page-tips"></main>
 
@@ -1392,6 +1599,19 @@ body.is-offline .offline-chip { display: inline-flex; }
 </div>
 
 <!-- =========================================================
+     MANUAL DE FRASES
+     ========================================================= -->
+<div class="search-overlay" id="phrases-overlay">
+  <div class="search-overlay__head">
+    <div style="flex:1;min-width:0;font-family:var(--font-display);font-size:20px;font-weight:600">Cómo se dice</div>
+    <button class="icon-btn" id="phrases-close" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </button>
+  </div>
+  <div id="phrases-body"></div>
+</div>
+
+<!-- =========================================================
      TABBAR
      ========================================================= -->
 <nav class="tabbar">
@@ -1406,6 +1626,10 @@ body.is-offline .offline-chip { display: inline-flex; }
   <button class="tabbar__item" data-tab="map">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
     Mapa
+  </button>
+  <button class="tabbar__item" data-tab="stays">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18V8"></path><path d="M2 12h14a4 4 0 0 1 4 4v2"></path><path d="M22 18v-2"></path><circle cx="7" cy="9" r="2"></circle></svg>
+    Casas
   </button>
   <button class="tabbar__item" data-tab="tips">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"></path></svg>
@@ -1498,7 +1722,8 @@ body.is-offline .offline-chip { display: inline-flex; }
   "currency": "EUR",
   "cover_image": "cover.jpg",
   "theme_color": "#4A7C59",
-  "timezone": "Europe/Rome"
+  "timezone": "Europe/Rome",
+  "speech_lang": "it-IT"
  },
  "intro": {
   "narrative": "Siete días para atravesar el norte de Italia en coche de alquiler desde Milán-Bérgamo: el Lago di Garda con sus cipreses, el santuario incrustado en la pared del Monte Baldo, las aguas esmeralda del Carezza y, después, el corazón dolomítico. Dos bases muy distintas: Bolzano las dos primeras noches, capital tirolesa de mercado y vino; y el B&B Il Sogno, en el Valle del Comelico entre San Pietro y Santo Stefano di Cadore, las cuatro siguientes: un valle tranquilo, barato y sin turismo de masas desde el que salir cada mañana antes de que lleguen los autobuses. El itinerario está construido alrededor de dos ejes: trekkings ganados a pie (Seceda desde Cristauta, Sorapis, Piz Boè, el giro de las Tre Cime) y una lista muy concreta de dónde sí y dónde no se puede volar el dron.",
@@ -2142,9 +2367,12 @@ body.is-offline .offline-chip { display: inline-flex; }
      "review": "Las dos primeras noches, en el centro de Bolzano: 231 € en total, unos 115 € por noche para dos. Dormir aquí y no en Val Gardena es lo que hace viable el día 1, que llega tarde y con cinco horas de coche encima, y el día 2, que arranca a las 6:15 hacia Ortisei. Bolzano además tiene supermercados, restaurantes abiertos hasta tarde y el Decathlon donde compráis el material.",
      "hours": "Noches del 23 y 24 de junio. Entrada el día 1 sobre las 20:05.",
      "price": "231 € las dos noches, ya reservado.",
-     "tips": "Confirmad con el anfitrión cómo se recoge la llave, porque llegáis pasadas las 20:00 y muchos AirBnB de Bolzano funcionan con caja de códigos. Conviene preguntar también por el aparcamiento: el centro histórico es zona de tráfico restringido y conviene saber dónde dejar el coche antes de llegar. Las coordenadas apuntan al centro, no al portal exacto.",
+     "tips": "Conviene confirmar con el anfitrión cómo se recoge la llave, porque llegáis pasadas las 20:00 y muchos AirBnB de Bolzano funcionan con caja de códigos. Conviene preguntar también por el aparcamiento: el centro histórico es zona de tráfico restringido y conviene saber dónde dejar el coche antes de llegar. Las coordenadas apuntan al centro, no al portal exacto. En cuanto el anfitrión mande la dirección exacta, lo suyo es que figure aquí: es la que se enseña en grande al llegar de noche.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.4983,11.3548",
-     "verified_at": null
+     "verified_at": null,
+     "city": "Bolzano",
+     "address": "Centro de Bolzano (BZ). La dirección exacta llega en la confirmación de Airbnb.",
+     "address_local": "Bolzano centro (BZ), Alto Adige"
     }
    ],
    "restaurants": [
@@ -2198,7 +2426,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "La basílica actual de la Madonna della Corona se consagró en 1978 tras una reconstrucción íntegra que mantuvo la posición original dentro del acantilado.",
      "La leyenda ladina del Carezza cuenta que un brujo lanzó un arcoíris sobre el lago para atrapar a una ninfa; el arcoíris se hundió y tiñó el agua para siempre."
     ]
-   }
+   },
+   "base": "Bolzano"
   },
   {
    "day": 2,
@@ -2338,7 +2567,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "De pago en temporada: los usuarios reportan entre 5 y 8 € el día completo. Acepta tarjeta.",
      "tips": "Merece la pena llegar a las 7:30: en julio y agosto se llena antes de las 8:30. No hay aseos. Compensa pagar sí o sí, porque la policía municipal controla.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.5664,11.7249",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "Parkplatz Cristauta / Praplan, St. Christina in Gröden"
     },
     {
      "id": "seceda",
@@ -2350,7 +2580,7 @@ body.is-offline .offline-chip { display: inline-flex; }
      "review": "Una de las crestas más fotografiadas de los Alpes: las Odle cayendo a plomo sobre la pradera. Ganada a pie desde Cristauta tiene otro valor, y llegaréis sobre las 11:00, cuando los que suben en telecabina desde Ortisei todavía están haciendo cola abajo.",
      "hours": "Acceso libre a pie. Los remontes funcionan aprox. 8:30–17:30 en verano.",
      "price": "Subida a pie gratuita. Barrera privada en el sendero de la cresta: 5 € (evitable).",
-     "tips": "DRON PROHIBIDO: Parco Naturale Puez-Odle. Al llegar arriba, tirad por la izquierda hacia el funicular para esquivar la barrera de pago de 5 €. Puede haber neveros a finales de junio en las zonas de umbría.",
+     "tips": "DRON PROHIBIDO: Parco Naturale Puez-Odle. Al llegar arriba, conviene tirar por la izquierda hacia el funicular para esquivar la barrera de pago de 5 €. Puede haber neveros a finales de junio en las zonas de umbría.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.5981,11.7243",
      "verified_at": null
     },
@@ -2366,7 +2596,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Gratuito.",
      "tips": "SE PUEDE VOLAR EL DRON. No hay parking propio y la pista final es privada: merece la pena dejar el coche donde tenéis previsto, a 300 m, o en Siusi y compensa subir 20–25 min por el sendero 7. La luz de última hora es la buena, pero hoy pasáis a mediodía: compensa ganar altura con el dron y un ángulo que meta el Sciliar completo.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.5497,11.563",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "St. Valentin, Seis am Schlern"
     },
     {
      "id": "alpe-di-siusi",
@@ -2380,7 +2611,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Parking P2 Compatsch: 30 € al día. RESERVA ONLINE OBLIGATORIA en seiseralm.it, hasta 6 días antes y con matrícula.",
      "tips": "SE PUEDE VOLAR EL DRON en zona amplia. Interesa reservar el parking con antelación (la reserva genera automáticamente la autorización para el checkpoint de San Valentino) y conviene llevar el QR descargado, porque hay que escanearlo al entrar y al salir. La mejor toma está a 1 h andando hacia el Sporthotel Sonne.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.5399,11.6174",
-     "verified_at": "2027-06-01"
+     "verified_at": "2027-06-01",
+     "name_local": "Seiser Alm – Compatsch"
     }
    ],
    "restaurants": [
@@ -2404,7 +2636,7 @@ body.is-offline .offline-chip { display: inline-flex; }
    ],
    "alternative_plans": {
     "more_time": "Si bajáis de Seceda con fuerzas, la variante del sendero 6a rodeando el Monte Pic añade el balcón de Seurasass sobre la Val Gardena sin apenas desnivel extra. Y en el hueco de la tarde, Ortisei está a 10 min de Castelrotto: es la capital de la talla ladina en madera y sus tiendas son el mejor sitio del viaje para un souvenir de verdad.",
-    "less_time": "Si la subida a Seceda se alarga y llegáis justos, interesa sacrificar la comida larga arriba (picnic de 20 min) o recortad la parada de San Valentino a 30 min. Lo que no conviene perder es la franja de las 17:00 en el Alpe di Siusi: es la única del día.",
+    "less_time": "Si la subida a Seceda se alarga y llegáis justos, interesa sacrificar la comida larga arriba (picnic de 20 min) o recortar la parada de San Valentino a 30 min. Lo que no conviene perder es la franja de las 17:00 en el Alpe di Siusi: es la única del día.",
     "rainy_day": "Con nubes bajas Seceda se queda sin vistas y no hay dron en ninguna parada. Plan B completo en Bolzano: Museo Arqueológico (Ötzi) por la mañana y Castel Roncolo por la tarde, un castillo medieval con los frescos profanos más extensos de Europa, a 20 min a pie del centro."
    },
    "logistics": {
@@ -2431,7 +2663,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "El Alpe di Siusi tiene 56 km²: es la mayor pradera alpina de altura de Europa y está dentro del Parco Naturale Sciliar-Catinaccio.",
      "El Sciliar (Schlern) es la montaña emblema del Tirol del Sur y, según el folclore local, lugar de reunión de las brujas."
     ]
-   }
+   },
+   "base": "Bolzano"
   },
   {
    "day": 3,
@@ -2572,7 +2805,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Unos 10–12 € el día completo. Algunas máquinas solo aceptan monedas.",
      "tips": "Lo mejor es llegar antes de las 8:00 en temporada. El importe del parking se destina al mantenimiento del parque natural. Junto al aparcamiento hay un Info Point Dolomiti UNESCO que explica la formación del macizo, útil si os sobra media hora.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.6354,11.7637",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "Zanser Alm, Villnößtal"
     },
     {
      "id": "rifugio-odle",
@@ -2600,7 +2834,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Plataforma panorámica exterior: GRATIS. Acceso al prado por torno: 4–5 € por persona. Parkings de la zona: unos 4 €.",
      "tips": "SE PUEDE VOLAR EL DRON. La plataforma de madera gratuita junto a la parada de bus da el ángulo clásico de postal; el pago solo aporta el primer plano. Por la mañana conviene el ángulo opuesto y por la tarde el clásico: hoy llegáis a mediodía, así que mejor priorizar el dron sobre la foto de suelo.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.6351,11.7243",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "St. Johann in Ranui"
     },
     {
      "id": "santa-maddalena",
@@ -2614,7 +2849,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Aparcamiento gratuito en el centro del pueblo. Mirador gratuito.",
      "tips": "SE PUEDE VOLAR EL DRON. Interesa aparcar junto al parque de bomberos o al centro de visitantes del Puez-Odle y conviene coger el Magdalenaweg: 20–25 min en subida constante hasta el banco. Podéis seguir hasta las dos curvas siguientes para ángulos algo más abiertos. La hora mágica es el atardecer, con enrosadira sobre las Odle.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.6447,11.7194",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "St. Magdalena, Villnöß"
     },
     {
      "id": "alojamiento-ilsogno",
@@ -2626,9 +2862,12 @@ body.is-offline .offline-chip { display: inline-flex; }
      "review": "Cuatro noches en Località Mas, entre San Pietro y Santo Stefano di Cadore, por 337,60 € en total: unos 84 € la noche para dos. Valoración de 4,7, con el desayuno y el trato de la propietaria como lo más repetido en las reseñas. Es la decisión que sostiene el presupuesto del viaje: a 50 min del Sorapis, 1 h 35 min de las Tre Cime y 1 h 30 min de las Cinque Torri, por una fracción de lo que cuesta dormir en Cortina.",
      "hours": "Noches del 25 al 28 de junio. Entrada el día 3 sobre las 18:15.",
      "price": "337,60 € las cuatro noches, ya reservado.",
-     "tips": "Está en una zona tranquila con vistas abiertas, a unos 5 min en coche de Santo Stefano, que es donde tenéis supermercado y bares. Avisad de que los tres días siguientes salís antes de las 7:00 por si el desayuno tiene hora fija: en un B&B pequeño suelen adaptarse si se pide. Comprad provisiones al llegar, porque las tiendas del valle cierran sobre las 19:00.",
+     "tips": "Está en una zona tranquila con vistas abiertas, a unos 5 min en coche de Santo Stefano, que es donde tenéis supermercado y bares. Conviene avisar de que los tres días siguientes salís antes de las 7:00 por si el desayuno tiene hora fija: en un B&B pequeño suelen adaptarse si se pide. Compensa comprar provisiones al llegar, porque las tiendas del valle cierran sobre las 19:00. El teléfono de la propietaria es el +39 338 486 1630: conviene tenerlo a mano, porque la llegada es de tarde y el valle tiene cobertura irregular.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.563,12.5734",
-     "verified_at": null
+     "verified_at": null,
+     "city": "Santo Stefano di Cadore",
+     "address": "Località Mas 32, 32045 Santo Stefano di Cadore (BL)",
+     "address_local": "Località Mas, 32 — 32045 Santo Stefano di Cadore (BL)"
     }
    ],
    "restaurants": [
@@ -2654,7 +2893,7 @@ body.is-offline .offline-chip { display: inline-flex; }
    "alternative_plans": {
     "more_time": "Si el circular del Rifugio Odle se os hace corto, desde Malga Zannes sube en 1 h 30 min a Malga Gampen, con panorámica completa del valle. Y de camino al Comelico, un desvío de 15 min lleva al Lago di Braies, aunque lo tenéis programado para mañana con mejor luz.",
     "less_time": "Si vais retrasados, la parada prescindible es San Giovanni in Ranui: se ve bien desde la plataforma gratuita en 15 min. Lo que no conviene recortar es el mirador de Santa Maddalena, que es la mejor vista de las dos.",
-    "rainy_day": "El Adolf Munkel Weg con lluvia sigue siendo practicable (bosque y sendero ancho), pero sin las Odle a la vista pierde su razón de ser. Con mal tiempo, adelantad el traslado al Comelico y mejor parar en Bressanone: casco medieval, claustro con frescos góticos y buenas cervecerías."
+    "rainy_day": "El Adolf Munkel Weg con lluvia sigue siendo practicable (bosque y sendero ancho), pero sin las Odle a la vista pierde su razón de ser. Con mal tiempo, lo mejor es adelantar el traslado al Comelico y mejor parar en Bressanone: casco medieval, claustro con frescos góticos y buenas cervecerías."
    },
    "logistics": {
     "driving_km": 215,
@@ -2680,7 +2919,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "Reinhold Messner creció en la Val di Funes e hizo sus primeras escaladas en estas mismas paredes.",
      "En 1973 el valle rechazó la instalación de tres remontes de esquí y apostó por el senderismo: por eso hoy sigue teniendo el aspecto que tiene."
     ]
-   }
+   },
+   "base": "Comelico"
   },
   {
    "day": 4,
@@ -2921,7 +3161,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "El Lago di Braies se popularizó masivamente tras aparecer en la serie italiana 'Un passo dal cielo'; de ahí vienen las restricciones de acceso que rigen en verano.",
      "El Lago di Landro fue punto de observación austríaco durante la Primera Guerra Mundial, precisamente por su vista despejada hacia las Tre Cime."
     ]
-   }
+   },
+   "base": "Comelico"
   },
   {
    "day": 5,
@@ -3046,7 +3287,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Aparcamiento aprox. 1,5 € la hora. Ruta gratuita. Telecabina al Sass Pordoi (opcional): unos 15 €.",
      "tips": "DRON: permitido hasta 120 m en Forcella Pordoi y hasta 40 m en la cima del Piz Boè. Compensa empezar temprano: los tramos equipados del 638 se congestionan a media mañana. Hay neveros permanentes en las zonas de umbría incluso en pleno verano; si el paso no os convence, existe una variante menos expuesta. Junto al parking, el osario de la Gran Guerra merece la parada.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.4881,11.8105",
-     "verified_at": null
+     "verified_at": null,
+     "name_local": "Pordoijoch"
     },
     {
      "id": "cortina",
@@ -3111,7 +3353,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "El osario del Passo Pordoi, junto al parking, guarda los restos de cerca de 9.000 soldados de ambos bandos caídos en el frente dolomítico.",
      "La subida al Pordoi desde Arabba tiene 33 curvas de herradura y ha sido Cima Coppi del Giro d'Italia más veces que ningún otro puerto."
     ]
-   }
+   },
+   "base": "Comelico"
   },
   {
    "day": 6,
@@ -3148,7 +3391,7 @@ body.is-offline .offline-chip { display: inline-flex; }
      "time": "07:40",
      "icon": "🥾",
      "title": "Cadini di Misurina por el sendero 117",
-     "description": "Antes de las Tre Cime, el mirador que casi nadie hace primero. Desde el aparcamiento, conviene seguir el 117 en dirección al Rifugio Fonda Savio: 1,5 km de ida con subida suave. A los 20 min hay un cruce, girad a la izquierda; el terreno se vuelve más serpenteante y en otros 15 min estáis frente a las agujas. Los últimos 100 m tienen algo de exposición con cable: si os da respeto, las vistas desde justo antes ya son excelentes. DRON PERMITIDO aquí.",
+     "description": "Antes de las Tre Cime, el mirador que casi nadie hace primero. Desde el aparcamiento, conviene seguir el 117 en dirección al Rifugio Fonda Savio: 1,5 km de ida con subida suave. A los 20 min hay un cruce donde se tira a la izquierda; el terreno se vuelve más serpenteante y en otros 15 min estáis frente a las agujas. Los últimos 100 m tienen algo de exposición con cable: si os da respeto, las vistas desde justo antes ya son excelentes. DRON PERMITIDO aquí.",
      "type": "activity",
      "duration_min": 95,
      "place_id": "cadini-misurina"
@@ -3284,7 +3527,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "price": "Peaje: 40 € por turismo. RESERVA ONLINE OBLIGATORIA en pass.auronzo.info, con matrícula. Ticket válido 12 h desde la hora reservada.",
      "tips": "DRON: permitido únicamente en la cara sur, en la zona del Rifugio Lavaredo. En el resto del giro, y especialmente en el sector norte del Locatelli, no. Sentido antihorario: es el bueno, porque deja la cara norte para media mañana con mejor luz. En la Forcella Lavaredo conviene escoger el camino alto si no tenéis vértigo. El aseo del Rifugio Auronzo cuesta 1 € en monedas.",
      "gmaps_url": "https://www.google.com/maps/search/?api=1&query=46.6122,12.2962",
-     "verified_at": "2027-06-01"
+     "verified_at": "2027-06-01",
+     "name_local": "Drei Zinnen"
     },
     {
      "id": "lago-antorno",
@@ -3337,7 +3581,7 @@ body.is-offline .offline-chip { display: inline-flex; }
    "alternative_plans": {
     "more_time": "Si al cerrar el giro os quedan fuerzas, desde el Rifugio Locatelli sale la subida a la Forcella del Monte Paterno y a las galerías de guerra excavadas en la roca: histórico y con muy poca gente. También podéis alargar por el Lago d'Antorno hacia arriba por el sendero que sube al Rifugio Auronzo.",
     "less_time": "Si el circular se hace largo, existe la versión corta: Rifugio Auronzo → Rifugio Lavaredo → vuelta, unos 4 km y 1 h 30 min. Tenéis las vistas frontales y la Forcella, y os ahorráis el sector norte. Perdéis la cara del Locatelli, que es la mejor.",
-    "rainy_day": "El giro es practicable con lluvia (sendero ancho, sin dificultad técnica), pero con niebla las Tre Cime desaparecen y el peaje de 40 € se convierte en dinero tirado. Si el parte es malo, considerad mover este día al 7 y adelantar las Cinque Torri: el peaje se reserva con franja horaria y decidirlo la víspera."
+    "rainy_day": "El giro es practicable con lluvia (sendero ancho, sin dificultad técnica), pero con niebla las Tre Cime desaparecen y el peaje de 40 € se convierte en dinero tirado. Si el parte es malo, merece la pena plantearse mover este día al 7 y adelantar las Cinque Torri: el peaje se reserva con franja horaria y decidirlo la víspera."
    },
    "logistics": {
     "driving_km": 170,
@@ -3364,7 +3608,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "En agosto la carretera de las Tre Cime llega a mover entre 7.000 y 8.000 personas al día: de ahí el sistema de reserva obligatoria.",
      "El nombre 'Cadini' viene del dialecto cadorino 'ciadìn', que significa cuenco o valle pequeño, por la estructura laberíntica del macizo."
     ]
-   }
+   },
+   "base": "Comelico"
   },
   {
    "day": 7,
@@ -3569,7 +3814,8 @@ body.is-offline .offline-chip { display: inline-flex; }
      "Las posiciones de las Cinque Torri fueron artillería italiana entre 1915 y 1917; los cañones y parapetos del museo son restauraciones fieles de las originales.",
      "El aeropuerto de Bérgamo se llama oficialmente Il Caravaggio, por el pintor Michelangelo Merisi, nacido en la provincia."
     ]
-   }
+   },
+   "base": "En camino"
   }
  ],
  "practical_tips": [
@@ -3655,7 +3901,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     },
     {
      "subtitle": "NO SE PUEDE VOLAR",
-     "text": "Seceda, por estar dentro del Parco Naturale Puez-Odle (día 2) · Lago Sorapis y todo su entorno (día 4) · Lago di Landro (día 4) · Lago di Dobbiaco (día 4) · Lago di Braies, y la prohibición se extiende hasta unos 3 km alrededor (día 4) · Cinque Torri (día 7). En el día 4 no vuela en ninguna parada: interesa dejar el dron cargando y ahorrad peso."
+     "text": "Seceda, por estar dentro del Parco Naturale Puez-Odle (día 2) · Lago Sorapis y todo su entorno (día 4) · Lago di Landro (día 4) · Lago di Dobbiaco (día 4) · Lago di Braies, y la prohibición se extiende hasta unos 3 km alrededor (día 4) · Cinque Torri (día 7). En el día 4 no vuela en ninguna parada: interesa dejar el dron cargando y ahorrar peso."
     },
     {
      "subtitle": "Papeleo antes de salir de casa",
@@ -3721,7 +3967,7 @@ body.is-offline .offline-chip { display: inline-flex; }
    "items": [
     {
      "subtitle": "La barrera de los 5 € en la cresta de Seceda",
-     "text": "Unos propietarios privados instalaron una barrera de pago en el sendero de la cresta. Al llegar arriba, tirad por la izquierda hacia el funicular y la rodeáis sin pagar. Si en 2027 ya no está, mejor todavía."
+     "text": "Unos propietarios privados instalaron una barrera de pago en el sendero de la cresta. Al llegar arriba, conviene tirar por la izquierda hacia el funicular y la rodeáis sin pagar. Si en 2027 ya no está, mejor todavía."
     },
     {
      "subtitle": "Los 4–5 € del prado de San Giovanni in Ranui",
@@ -3755,7 +4001,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     },
     {
      "subtitle": "Supermercado en Bolzano y en el Comelico",
-     "text": "Los Despar y Eurospar de Bolzano tienen speck, quesos de alpaje, pan de centeno y vinos del Alto Adigio a precio normal. Un picnic en la cresta de Seceda o en el Lago d'Antorno cuesta un tercio que un plato de refugio y os deja elegir la vista. Comprad la primera noche y compensa reponer al llegar a San Pietro."
+     "text": "Los Despar y Eurospar de Bolzano tienen speck, quesos de alpaje, pan de centeno y vinos del Alto Adigio a precio normal. Un picnic en la cresta de Seceda o en el Lago d'Antorno cuesta un tercio que un plato de refugio y os deja elegir la vista. Lo suyo es comprar la primera noche y compensa reponer al llegar a San Pietro."
     },
     {
      "subtitle": "Efectivo para los refugios",
@@ -3793,7 +4039,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     },
     {
      "subtitle": "Desayunos",
-     "text": "En los apartamentos, desayuno propio: casi todos los días salís antes de las 7:00 y no habrá nada abierto. Comprad yogur, fruta, pan y embutido la víspera."
+     "text": "En los apartamentos, desayuno propio: casi todos los días salís antes de las 7:00 y no habrá nada abierto. Merece la pena comprar yogur, fruta, pan y embutido la víspera."
     }
    ]
   },
@@ -3843,7 +4089,7 @@ body.is-offline .offline-chip { display: inline-flex; }
    "items": [
     {
      "subtitle": "Tres idiomas en el Alto Adigio",
-     "text": "En los días 1 a 3 estáis en territorio trilingüe: italiano, alemán y ladino conviven oficialmente. En la Val Gardena y la Val di Funes el alemán suele ser la primera lengua, y un 'Guten Tag' o un 'Grüß Gott' se recibe mejor que un 'Buongiorno'. Los topónimos van dobles o triples: Ortisei / St. Ulrich / Urtijëi."
+     "text": "En los días 1 a 3 estáis en territorio trilingüe: italiano, alemán y ladino conviven oficialmente. En la Val Gardena y la Val di Funes el alemán suele ser la primera lengua, y un 'Guten Tag' o un 'Grüß Gott' se recibe mejor que un 'Buongiorno'. Los topónimos van dobles o triples: Ortisei / St. Ulrich / Urtijëi. El manual de frases de la guía va en italiano, que es lo que sirve en las dos mitades del viaje; en el Alto Adigio basta con añadirle un 'Danke' y un 'Grüß Gott'."
     },
     {
      "subtitle": "El Comelico es otra cosa",
@@ -4004,12 +4250,320 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
  ],
  "generation_metadata": {
-  "generated_at": "2026-09-28T10:00:00Z",
+  "generated_at": "2026-12-17T09:30:00Z",
   "schema_version": "1.2",
   "claude_model": "Claude Opus 5",
-  "web_search_count": 10,
-  "verification_note": "Guía regenerada con el template v1.23 y las instrucciones v4.8: cada hito del itinerario enlaza con la ficha de su lugar y viceversa, aviso de versión nueva al abrir la guía, botón Aa de tamaño de texto, presupuesto con gastado por partida y gastos editables, importes con céntimos y audioguías por convención audio/<id>.mp3. PRESUPUESTO con importes reales facilitados por el viajero: vuelos 288 € (ida y vuelta, dos personas, maleta de cabina incluida), alojamientos 568,60 € (231 € Bolzano + 337,60 € B&B Il Sogno), transporte local 450 € (coche 350 € con seguro premium + 100 € de combustible), comida 200 €, compras 80 €. La partida de parkings y peajes (186 €) suma 135 € de aparcamientos y 51 € estimados de peajes de autopista, y aparece en el visor con la etiqueta 'Parkings/Peajes'. Coordenadas GPS de los 27 puntos verificadas una a una contra Google Places, incluido el B&B Il Sogno (Località Mas 32, Santo Stefano di Cadore). Verificados por búsqueda: horario de la Madonna della Corona (7:00–19:00) y precio de la naveta; parking Cristauta-Praplan (5–8 €/día, tarjeta admitida); Alpe di Siusi P2 Compatsch (30 €/día, reserva online obligatoria, hasta 6 días antes, con matrícula; carretera cerrada 9:00–17:00); parking Malga Zannes (10–12 €); Rifugio Odle/Geisleralm (10:00–17:00, cerrado los lunes); San Giovanni in Ranui (acceso al prado 4–5 €, plataforma exterior gratuita); peaje Tre Cime (40 €/turismo, reserva obligatoria en pass.auronzo.info, ticket válido 12 h); ruta Piz Boè por senderos 627 y 638; ruta Cinque Torri desde Col Gallina por el 424; aeropuerto BGY (mostradores de alquiler en la terminal de llegadas); Decathlon Bolzano, Via Galilei 20, abierto de 9:00 a 20:00 todos los días. NO verificados para 2027: importes exactos de peajes y parkings (estimados sobre tarifas 2025–2026) y horarios de refugios, que conviene reconfirmar la semana previa. Las restricciones de vuelo de dron proceden de la investigación previa del viajero y deben reconfirmarse en D-Flight antes de cada despegue."
- }
+  "web_search_count": 12,
+  "verification_note": "Guía adaptada al template v1.27 y a las instrucciones v4.12: presentación guiada de once pasos, pestaña Casas con las direcciones, manual de frases en italiano, base por día con agrupación de la lista de días, banquillo de alternativas por base, favoritos y descartes que se reflejan en el mapa. NO lleva conversor de moneda ni bolsillo diario en moneda local, por la regla 11 bis: el destino está en la zona euro. Sí lleva manual de frases, porque el idioma no es el español. Coordenadas verificadas en esta revisión contra Google Places: Museo Arqueológico de Bolzano, Castel Roncolo, Abadía de Novacella, Val Visdende, Lago di Santa Caterina, Casa natal de Tiziano y Cascate di Fanes, los siete lugares nuevos del banquillo; y reconfirmada la dirección del B&B Il Sogno (Località Mas 32, 32045 Santo Stefano di Cadore BL, tel. +39 338 486 1630). PRESUPUESTO sin cambios, con los importes reales facilitados por el viajero: vuelos 288 € (ida y vuelta, dos personas, maleta de cabina incluida), alojamientos 568,60 € (231 € Bolzano + 337,60 € B&B Il Sogno), transporte local 450 € (coche 350 € con seguro premium + 100 € de combustible), comida 200 €, compras 80 €, y 186 € de parkings y peajes bajo la etiqueta 'Parkings/Peajes'. NO verificados para 2027: importes exactos de peajes y parkings (estimados sobre tarifas 2025–2026), horarios de refugios y de los lugares del banquillo, que conviene reconfirmar la semana previa. PENDIENTE: la dirección exacta del apartamento de Bolzano, que todavía no consta. Las restricciones de vuelo de dron proceden de la investigación previa del viajero y deben reconfirmarse en D-Flight antes de cada despegue."
+ },
+ "phrasebook": [
+  {
+   "group": "Lo imprescindible",
+   "items": [
+    {
+     "es": "Gracias",
+     "local": "Grazie"
+    },
+    {
+     "es": "Perdone",
+     "local": "Mi scusi"
+    },
+    {
+     "es": "Por favor",
+     "local": "Per favore"
+    },
+    {
+     "es": "Buenos días",
+     "local": "Buongiorno"
+    },
+    {
+     "es": "Buenas tardes",
+     "local": "Buonasera"
+    },
+    {
+     "es": "No hablo italiano",
+     "local": "Non parlo italiano"
+    },
+    {
+     "es": "¿Habla español o inglés?",
+     "local": "Parla spagnolo o inglese?"
+    },
+    {
+     "es": "No entiendo. ¿Puede repetirlo más despacio?",
+     "local": "Non capisco. Può ripetere più lentamente?"
+    },
+    {
+     "es": "Adiós",
+     "local": "Arrivederci"
+    }
+   ]
+  },
+  {
+   "group": "En el sendero",
+   "items": [
+    {
+     "es": "¿Este es el sendero 215?",
+     "local": "Questo è il sentiero 215?"
+    },
+    {
+     "es": "¿Cuánto se tarda hasta el refugio?",
+     "local": "Quanto ci vuole per arrivare al rifugio?"
+    },
+    {
+     "es": "¿Hay nieve en el sendero?",
+     "local": "C'è neve sul sentiero?"
+    },
+    {
+     "es": "¿Hacen falta crampones ligeros?",
+     "local": "Servono i ramponcini?"
+    },
+    {
+     "es": "¿Está abierto el refugio?",
+     "local": "Il rifugio è aperto?"
+    },
+    {
+     "es": "¿Se puede beber esta agua?",
+     "local": "Si può bere quest'acqua?"
+    },
+    {
+     "es": "¿A qué hora cierra el último telecabina?",
+     "local": "A che ora chiude l'ultima cabinovia?"
+    },
+    {
+     "es": "¿Se puede volar un dron aquí?",
+     "local": "Si può far volare un drone qui?"
+    },
+    {
+     "es": "Está prohibido volar drones (por si os lo dicen)",
+     "local": "È vietato far volare i droni"
+    }
+   ]
+  },
+  {
+   "group": "Aparcar, peajes y barreras",
+   "items": [
+    {
+     "es": "¿Dónde se paga el aparcamiento?",
+     "local": "Dove si paga il parcheggio?"
+    },
+    {
+     "es": "¿Está completo?",
+     "local": "È pieno?"
+    },
+    {
+     "es": "Tengo una reserva a nombre de…",
+     "local": "Ho una prenotazione a nome di…"
+    },
+    {
+     "es": "La barrera no se abre",
+     "local": "La sbarra non si apre"
+    },
+    {
+     "es": "¿Hasta qué hora puedo dejar el coche?",
+     "local": "Fino a che ora posso lasciare la macchina?"
+    },
+    {
+     "es": "¿Se puede subir en coche?",
+     "local": "Si può salire in macchina?"
+    }
+   ]
+  },
+  {
+   "group": "Comer",
+   "items": [
+    {
+     "es": "Una mesa para dos, por favor",
+     "local": "Un tavolo per due, per favore"
+    },
+    {
+     "es": "La carta, por favor",
+     "local": "Il menù, per favore"
+    },
+    {
+     "es": "¿Qué me recomienda?",
+     "local": "Cosa mi consiglia?"
+    },
+    {
+     "es": "Un agua sin gas y una con gas",
+     "local": "Un'acqua naturale e una frizzante"
+    },
+    {
+     "es": "¿Tienen algo vegetariano?",
+     "local": "Avete qualcosa di vegetariano?"
+    },
+    {
+     "es": "¿Lleva gluten?",
+     "local": "Contiene glutine?"
+    },
+    {
+     "es": "La cuenta, por favor",
+     "local": "Il conto, per favore"
+    }
+   ]
+  },
+  {
+   "group": "Comprar y pagar",
+   "items": [
+    {
+     "es": "¿Cuánto cuesta?",
+     "local": "Quanto costa?"
+    },
+    {
+     "es": "¿Se puede pagar con tarjeta?",
+     "local": "Si può pagare con la carta?"
+    },
+    {
+     "es": "¿Dónde está el supermercado?",
+     "local": "Dov'è il supermercato?"
+    },
+    {
+     "es": "¿A qué hora cierran?",
+     "local": "A che ora chiudete?"
+    },
+    {
+     "es": "Solo estoy mirando, gracias",
+     "local": "Sto solo guardando, grazie"
+    }
+   ]
+  },
+  {
+   "group": "En el alojamiento",
+   "items": [
+    {
+     "es": "Tengo una reserva",
+     "local": "Ho una prenotazione"
+    },
+    {
+     "es": "¿Dónde puedo aparcar?",
+     "local": "Dove posso parcheggiare?"
+    },
+    {
+     "es": "¿A qué hora es el desayuno?",
+     "local": "A che ora è la colazione?"
+    },
+    {
+     "es": "Salimos muy temprano, antes de las siete",
+     "local": "Partiamo molto presto, prima delle sette"
+    },
+    {
+     "es": "¿Cuál es la contraseña del wifi?",
+     "local": "Qual è la password del wi-fi?"
+    },
+    {
+     "es": "¿Me puede dar la llave?",
+     "local": "Mi può dare la chiave?"
+    }
+   ]
+  },
+  {
+   "group": "Si algo va mal",
+   "items": [
+    {
+     "es": "No me encuentro bien",
+     "local": "Non mi sento bene"
+    },
+    {
+     "es": "¿Dónde hay una farmacia?",
+     "local": "Dov'è una farmacia?"
+    },
+    {
+     "es": "Necesito un médico",
+     "local": "Ho bisogno di un medico"
+    },
+    {
+     "es": "¿Me puede ayudar?",
+     "local": "Mi può aiutare?"
+    },
+    {
+     "es": "Me he perdido",
+     "local": "Mi sono perso"
+    },
+    {
+     "es": "Se me ha averiado el coche",
+     "local": "Mi si è rotta la macchina"
+    },
+    {
+     "es": "Llame al 112, por favor",
+     "local": "Chiami il 112, per favore"
+    }
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "base": "Bolzano",
+   "places": [
+    {
+     "name": "Museo Arqueológico del Alto Adigio (Ötzi)",
+     "coords": {
+      "lat": 46.4998589,
+      "lng": 11.3495538
+     },
+     "tag": "Si llueve",
+     "text": "Si el día 2 amanece cerrado y Seceda deja de tener sentido, este museo cubre media jornada a diez minutos andando del apartamento. Es donde está Ötzi, el hombre del hielo de hace unos cinco mil años, con su arco, su hacha de cobre y su ropa. Cierra los lunes, y el viaje no pasa por Bolzano ningún lunes."
+    },
+    {
+     "name": "Castel Roncolo",
+     "coords": {
+      "lat": 46.5176071,
+      "lng": 11.3590831
+     },
+     "tag": "Si sobra una mañana",
+     "text": "A quince minutos en coche del centro, con el mayor conjunto de frescos profanos medievales que se conserva en Europa: escenas de caza y de torneos, no de santos. Desde su aparcamiento, que es pequeño, hay veinte minutos de subida a pie. Encaja si el día 2 se queda corto porque arriba hace mal tiempo. Cierra los lunes."
+    },
+    {
+     "name": "Abadía de Novacella",
+     "coords": {
+      "lat": 46.7426327,
+      "lng": 11.6484488
+     },
+     "tag": "Si se cae la mañana del día 3",
+     "text": "El plan de lluvia del día 3 ya pasa por Bressanone, y esta abadía está a cuatro kilómetros de allí: claustro del siglo XII, biblioteca rococó y una de las bodegas en activo más antiguas del mundo, con cata de autoservicio por tarjeta. Cuarenta minutos desde Bolzano y prácticamente en la ruta hacia la Val di Funes. Cierra los domingos."
+    }
+   ]
+  },
+  {
+   "base": "Comelico",
+   "places": [
+    {
+     "name": "Val Visdende",
+     "coords": {
+      "lat": 46.6080513,
+      "lng": 12.6292533
+     },
+     "tag": "Si un día de altura se cae",
+     "text": "A veinticinco minutos del B&B, un valle cerrado de abetos con pistas llanas y varias malgas donde se come. Es el comodín de los días 4, 5 y 6: con parte de tormenta, aquí se camina igual sin exponerse por encima de los dos mil metros y casi sin gente."
+    },
+    {
+     "name": "Lago di Santa Caterina (Auronzo)",
+     "coords": {
+      "lat": 46.5443229,
+      "lng": 12.4505919
+     },
+     "tag": "Si el Sorapis se descarta",
+     "text": "La vuelta llana al lago de Auronzo, unos seis kilómetros de orilla con bancos todo el rato. Está a cuarenta minutos del alojamiento y es el recambio exacto del día 4 si el sendero 215 aparece con neveros: salva la mañana sin desnivel y deja la tarde de los tres lagos intacta."
+    },
+    {
+     "name": "Casa natal de Tiziano (Pieve di Cadore)",
+     "coords": {
+      "lat": 46.4279425,
+      "lng": 12.3753392
+     },
+     "tag": "Si llueve",
+     "text": "A treinta y cinco minutos, la casa donde nació Tiziano hacia 1485. Es pequeña y los carteles están casi todos en italiano, así que no da para una mañana entera: funciona como parada bajo techo que se combina con el casco de Pieve y con el museo de la gafa, porque este valle vive de fabricar monturas desde hace un siglo."
+    },
+    {
+     "name": "Cascate di Fanes",
+     "coords": {
+      "lat": 46.594362,
+      "lng": 12.0840108
+     },
+     "tag": "Si sobra la tarde del día 5",
+     "text": "A diez minutos de Cortina, donde el día 5 tenéis la tarde suelta, y a una hora andando desde el aparcamiento de Sant'Uberto. Un aviso que cambia el plan: los últimos cien metros hasta el pie de la cascada son una vía ferrata fácil pero expuesta, así que sin material la parte cómoda termina antes del final."
+    }
+   ]
+  }
+ ]
 }
 </script>
 
@@ -4035,6 +4589,11 @@ body.is-offline .offline-chip { display: inline-flex; }
     packing_custom: null,// items añadidos/editados por el usuario (override de DATA.packing_list)
     budget_edit: null,   // { breakdown } editado por el usuario
     split: null,         // { people: [], expenses: [] } gastos compartidos
+    fav: {},             // { "d3_t2": true } hitos marcados con el corazón
+    hidden: {},          // { "d3_t2": true } hitos que el viajero ha descartado
+    extra_stops: {},     // { "d3": [{ time, title, description }] } paradas propias
+    exp_cur: null,       // moneda en la que se teclean los gastos: EUR o la local
+    phrase_order: {},    // { "Comer": ["Somos cuatro", ...] } orden propio de cada grupo
     theme: null          // "light" | "dark" | null (= auto)
   };
 
@@ -4113,8 +4672,261 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
   }
 
+  /*SPLITCORE:INICIO*/
+  // ------------------------------------------------------
+  // GASTOS COMPARTIDOS: modelo sincronizable y fusión
+  // ------------------------------------------------------
+  // Cada viajero y cada gasto es un registro con identidad propia, número de
+  // edición (rev) y el móvil que hizo la última edición (autor). Borrar es
+  // marcar (lápida), los importes van en céntimos enteros y la fusión decide
+  // sin mirar la hora, de modo que dos móviles que intercambian sus gastos
+  // acaban con la misma lista exacta, en cualquier orden y aunque se repita.
+  const SplitCore = (() => {
+    const TOPE_GASTOS = 3000, TOPE_PERSONAS = 60, TOPE_TEXTO = 120, TOPE_NOMBRE = 40;
+    const TOPE_CENT = 10000000;          // 100.000 € por gasto: más es un error de tecleo
+    const RE_PERSONA = /^p_[a-z0-9-]{1,40}$/;
+    const RE_GASTO = /^g_[a-z0-9-]{4,60}$/;
+    const RE_AUTOR = /^d_[a-z0-9-]{4,40}$/;
+    const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+    // Partidas del presupuesto. El pago guarda la clave, nunca el nombre visible:
+    // así renombrar una partida no rompe nada y cada móvil ve sus propios nombres.
+    const PARTIDAS = ['flights', 'accommodation', 'transport', 'food', 'activities', 'shopping', 'other'];
+    const partida = (c) => (PARTIDAS.indexOf(c) > -1 ? c : 'other');
+
+    function nuevoId(prefijo) {
+      let hex = '';
+      try {
+        const b = new Uint8Array(8);
+        crypto.getRandomValues(b);
+        b.forEach(x => { hex += x.toString(16).padStart(2, '0'); });
+      } catch (e) {
+        hex = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      }
+      return prefijo + '_' + hex;
+    }
+
+    // El id de un viajero sale de su nombre normalizado: así «Ana» apuntada en
+    // dos móviles antes de sincronizar es la misma persona, y «ana» o «Ána» no
+    // crean otra. El nombre visible se guarda aparte y se puede corregir.
+    function idPersona(nombre) {
+      const base = String(nombre || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      return base ? 'p_' + base : null;
+    }
+
+    const aCentimos = (v) => Math.round((Number(v) || 0) * 100);
+
+    // Firma canónica del contenido, sin los metadatos de edición. Sirve para
+    // saber si dos versiones dicen lo mismo y como último desempate fijo.
+    function contenido(r) {
+      if (r.id && r.id.indexOf('p_') === 0) return JSON.stringify([r.name, !!r.borrado]);
+      return JSON.stringify([r.desc, r.cents, r.paidBy, (r.forWhom || []).slice().sort(), r.date || '', partida(r.cat), !!r.borrado]);
+    }
+
+    // true si «b» debe sustituir a «a» (mismo id). No depende del reloj.
+    function gana(b, a) {
+      if (b.rev !== a.rev) return b.rev > a.rev;
+      if (b.autor !== a.autor) return b.autor > a.autor;
+      return contenido(b) > contenido(a);
+    }
+
+    function editar(r, cambios, yo) {
+      return Object.assign({}, r, cambios, { rev: (r.rev || 0) + 1, autor: yo, mod: Date.now() });
+    }
+
+    // Funde una lista recibida en la propia. Devuelve la lista resultante y lo
+    // que ha cambiado. Un conflicto es una edición simultánea real: misma
+    // edición de partida en los dos móviles, autores distintos y contenido distinto.
+    function fundir(mios, recibidos) {
+      const porId = new Map(mios.map(r => [r.id, r]));
+      let nuevos = 0, cambiados = 0;
+      const conflictos = [];
+      recibidos.forEach(r => {
+        const a = porId.get(r.id);
+        if (!a) { porId.set(r.id, r); nuevos++; return; }
+        const distinto = contenido(a) !== contenido(r);
+        if (gana(r, a)) {
+          porId.set(r.id, r);
+          if (distinto) cambiados++;
+          if (distinto && r.rev === a.rev && r.autor !== a.autor) conflictos.push({ ganador: r, perdedor: a });
+        } else if (distinto && r.rev === a.rev && r.autor !== a.autor) {
+          conflictos.push({ ganador: a, perdedor: r });
+        }
+      });
+      const lista = Array.from(porId.values()).sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+      return { lista, nuevos, cambiados, conflictos };
+    }
+
+    // Todo lo que llega de otro móvil es entrada no fiable: se valida campo a
+    // campo y se descarta lo que no encaja.
+    function validarPersona(p) {
+      if (!p || typeof p !== 'object') return null;
+      if (!RE_PERSONA.test(p.id) || !RE_AUTOR.test(p.autor)) return null;
+      const name = String(p.name == null ? '' : p.name).trim().slice(0, TOPE_NOMBRE);
+      if (!name || !Number.isInteger(p.rev) || p.rev < 1 || p.rev > 1e9) return null;
+      return { id: p.id, name, rev: p.rev, autor: p.autor, mod: Number(p.mod) || 0, borrado: p.borrado === true };
+    }
+    function validarGasto(g) {
+      if (!g || typeof g !== 'object') return null;
+      if (!RE_GASTO.test(g.id) || !RE_AUTOR.test(g.autor) || !RE_PERSONA.test(g.paidBy)) return null;
+      if (!Number.isInteger(g.cents) || g.cents < 1 || g.cents > TOPE_CENT) return null;
+      if (!Number.isInteger(g.rev) || g.rev < 1 || g.rev > 1e9) return null;
+      if (!Array.isArray(g.forWhom) || !g.forWhom.length || g.forWhom.length > TOPE_PERSONAS) return null;
+      if (!g.forWhom.every(x => RE_PERSONA.test(x))) return null;
+      const desc = String(g.desc == null ? '' : g.desc).trim().slice(0, TOPE_TEXTO);
+      if (!desc) return null;
+      const date = RE_FECHA.test(g.date || '') ? g.date : '';
+      return { id: g.id, desc, cents: g.cents, paidBy: g.paidBy,
+               forWhom: Array.from(new Set(g.forWhom)).sort(), date, cat: partida(g.cat),
+               rev: g.rev, autor: g.autor, mod: Number(g.mod) || 0, borrado: g.borrado === true };
+    }
+
+    // Convierte el formato antiguo (personas por nombre, gastos por posición e
+    // importes en euros) al nuevo. Lo que ya es nuevo se valida y se deja.
+    function migrar(sp, yo) {
+      if (sp && sp.v === 2) {
+        return { v: 2,
+                 people: (sp.people || []).map(validarPersona).filter(Boolean),
+                 expenses: (sp.expenses || []).map(validarGasto).filter(Boolean),
+                 ultima: sp.ultima || null, cerrado: sp.cerrado === true };
+      }
+      const ahora = Date.now();
+      const personas = new Map();
+      const persona = (nombre) => {
+        const id = idPersona(nombre);
+        if (id && !personas.has(id)) {
+          personas.set(id, { id, name: String(nombre).trim().slice(0, TOPE_NOMBRE), rev: 1, autor: yo, mod: ahora, borrado: false });
+        }
+        return id;
+      };
+      const viejas = (sp && Array.isArray(sp.people)) ? sp.people : [];
+      const todos = viejas.map(persona).filter(Boolean);
+      const gastos = [];
+      ((sp && Array.isArray(sp.expenses)) ? sp.expenses : []).forEach(e => {
+        const pagador = persona(e.paidBy);
+        const para = (Array.isArray(e.forWhom) && e.forWhom.length ? e.forWhom.map(persona) : todos).filter(Boolean);
+        const g = validarGasto({ id: nuevoId('g'), desc: e.desc, cents: aCentimos(e.amount), paidBy: pagador,
+                                 forWhom: para, date: e.date || '', cat: 'other', rev: 1, autor: yo, mod: ahora, borrado: false });
+        if (g) gastos.push(g);
+      });
+      return { v: 2, people: Array.from(personas.values()), expenses: gastos, ultima: null,
+               cerrado: gastos.length > 0 };
+    }
+
+    // Personas que cuentan: las no borradas y cualquiera que aparezca en un
+    // gasto vigente (por si en otro móvil se borró a alguien con gastos).
+    function personasActivas(sp) {
+      const usadas = new Set();
+      sp.expenses.filter(g => !g.borrado).forEach(g => { usadas.add(g.paidBy); g.forWhom.forEach(x => usadas.add(x)); });
+      return sp.people.filter(p => !p.borrado || usadas.has(p.id))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es') || (a.id < b.id ? -1 : 1));
+    }
+
+    // Saldos en céntimos. Lo que no divide exacto se reparte céntimo a céntimo
+    // empezando por el id menor, para que todos los móviles den la misma cifra.
+    function saldos(sp) {
+      const activos = personasActivas(sp);
+      const bal = {}, pagado = {};
+      activos.forEach(p => { bal[p.id] = 0; pagado[p.id] = 0; });
+      let total = 0;
+      sp.expenses.filter(g => !g.borrado).forEach(g => {
+        const benef = g.forWhom.filter(id => id in bal).slice().sort();
+        if (!(g.paidBy in bal) || !benef.length) return;
+        total += g.cents;
+        bal[g.paidBy] += g.cents;
+        pagado[g.paidBy] += g.cents;
+        const n = benef.length, base = Math.floor(g.cents / n), resto = g.cents - base * n;
+        benef.forEach((id, i) => { bal[id] -= base + (i < resto ? 1 : 0); });
+      });
+      return { bal, pagado, total, activos };
+    }
+
+    // Liquidación voraz: el que más debe paga al que más tiene que cobrar.
+    // Empates ordenados por id para que todos los móviles den las mismas
+    // transferencias.
+    function liquidar(bal) {
+      const deben = [], cobran = [];
+      Object.keys(bal).forEach(id => {
+        if (bal[id] < 0) deben.push({ id, c: -bal[id] });
+        else if (bal[id] > 0) cobran.push({ id, c: bal[id] });
+      });
+      const orden = (a, b) => (b.c - a.c) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      deben.sort(orden); cobran.sort(orden);
+      const pagos = [];
+      let i = 0, j = 0;
+      while (i < deben.length && j < cobran.length) {
+        const c = Math.min(deben[i].c, cobran[j].c);
+        if (c > 0) pagos.push({ from: deben[i].id, to: cobran[j].id, cents: c });
+        deben[i].c -= c; cobran[j].c -= c;
+        if (deben[i].c === 0) i++;
+        if (cobran[j].c === 0) j++;
+      }
+      return pagos;
+    }
+
+    // Paquete que se manda a otro móvil
+    function paquete(sp, guia, destino, yo) {
+      return { formato: 'guia-gastos-compartidos', version: 2, guia, destino,
+               exportado: new Date().toISOString(), autor: yo,
+               personas: sp.people, gastos: sp.expenses };
+    }
+
+    // Aplica un paquete recibido. Devuelve el reparto nuevo y un informe.
+    function importar(sp, pkg) {
+      const pRecib = (Array.isArray(pkg.personas) ? pkg.personas : []).slice(0, TOPE_PERSONAS * 2);
+      const gRecib = (Array.isArray(pkg.gastos) ? pkg.gastos : []).slice(0, TOPE_GASTOS);
+      const personas = pRecib.map(validarPersona).filter(Boolean);
+      let descartados = pRecib.length - personas.length;
+      const fp = fundir(sp.people, personas);
+      const ids = new Set(fp.lista.map(p => p.id));
+      const gastos = [];
+      gRecib.forEach(g => {
+        const v = validarGasto(g);
+        if (v && ids.has(v.paidBy) && v.forWhom.every(x => ids.has(x))) gastos.push(v);
+        else descartados++;
+      });
+      const fg = fundir(sp.expenses, gastos);
+      return {
+        split: { v: 2, people: fp.lista, expenses: fg.lista.slice(0, TOPE_GASTOS), ultima: sp.ultima || null,
+                 cerrado: sp.cerrado === true },
+        informe: { nuevos: fg.nuevos, cambiados: fg.cambiados, personasNuevas: fp.nuevos,
+                   conflictos: fg.conflictos, descartados }
+      };
+    }
+
+    // Lo gastado en pagos compartidos, en céntimos y por partida. Cuenta el
+    // importe completo de cada pago: el presupuesto de la guía es del grupo.
+    function porPartida(sp) {
+      const r = {};
+      PARTIDAS.forEach(k => { r[k] = 0; });
+      sp.expenses.filter(g => !g.borrado).forEach(g => { r[partida(g.cat)] += g.cents; });
+      return r;
+    }
+
+    return { nuevoId, idPersona, aCentimos, gana, editar, fundir, migrar, validarPersona, validarGasto,
+             personasActivas, saldos, liquidar, paquete, importar, contenido, porPartida, PARTIDAS };
+  })();
+  /*SPLITCORE:FIN*/
+
   const store = loadStore();
   store.expenses = normalizarGastos(store.expenses);
+
+  // Identificador de este móvil para los gastos compartidos. Se guarda aparte
+  // del resto de datos para que restaurar en otro móvil una copia de seguridad
+  // no deje dos móviles con el mismo identificador.
+  const DISPOSITIVO = (() => {
+    const k = STORE_KEY + '_dispositivo';
+    try {
+      let d = localStorage.getItem(k);
+      if (!/^d_[a-z0-9-]{4,40}$/.test(d || '')) { d = SplitCore.nuevoId('d'); localStorage.setItem(k, d); }
+      return d;
+    } catch (e) { return SplitCore.nuevoId('d'); }
+  })();
+  // Los gastos compartidos del formato antiguo se convierten una sola vez y se
+  // guardan enseguida: si no, cada apertura les daría identificadores nuevos.
+  const splitViejo = !!store.split && store.split.v !== 2;
+  store.split = SplitCore.migrar(store.split, DISPOSITIVO);
+  if (splitViejo) saveStore();
 
   // ------------------------------------------------------
   // 2. UTILIDADES
@@ -4217,6 +5029,300 @@ body.is-offline .offline-chip { display: inline-flex; }
   // Con unos segundos de margen, para no competir con la carga de la página.
   window.addEventListener('load', () => setTimeout(() => comprobarVersion(false), 4000));
 
+  // --- PRESENTACIÓN DE LA GUÍA ---------------------------------
+  // Lo que no se ve, no se usa: la mitad de lo que trae la guía pasa
+  // desapercibido porque nadie dice que está ahí. Las dos primeras veces que
+  // se abre aparecen unos bocadillos que señalan cada botón y explican para
+  // qué sirve, y luego queda un botón en Herramientas para repetirla.
+  // Los pasos se construyen con lo que ESTA guía trae de verdad: sin manual
+  // de frases no hay paso de frases, y sin alojamientos declarados no hay
+  // paso de alojamientos. Así nunca se señala un botón que no existe.
+  const TOUR_V = 1;                // sube cuando la guía gana algo que explicar
+  let tourPaso = 0, tourLista = [];
+
+  // El día que mejor enseña los botones de cada parada: el primero con
+  // itinerario de verdad, no el de la llegada de madrugada.
+  function tourDiaEjemplo() {
+    const d = (DATA.days || []).find(x => (x.timeline || []).length >= 4) || (DATA.days || [])[0];
+    return d ? d.day : 1;
+  }
+
+  function tourPasos() {
+    const cab = [['#btn-phrases'], ['#btn-search'], ['#btn-font'], ['#btn-theme']];
+    const p = [{
+      page: 'home',
+      t: 'Bienvenidos a vuestra guía',
+      x: 'Todo lo que toquéis aquí —notas, gastos, fotos y lo que marquéis— se queda en este móvil: ' +
+         'no hay cuenta ni contraseña, y funciona sin cobertura. Medio minuto y sabréis dónde está cada cosa.'
+    }, {
+      page: 'home', sels: hayFrases ? cab : cab.slice(1), t: 'Los botones de arriba',
+      x: (hayFrases ? '語 abre el manual de frases por situaciones, que funciona sin internet y las ' +
+                      'enseña en grande o las pronuncia. ' : '') +
+         'La lupa busca en toda la guía a la vez: un templo, «paraguas», «propina». Aa cambia el tamaño ' +
+         'del texto en cuatro pasos. Y la luna pasa a fondo oscuro, que de noche y en el avión se ' +
+         'agradece; vuelve a tocarla para el fondo claro.'
+    }, {
+      page: 'days', sels: [['.days-list', '.base-head'], ['[data-tab="days"]']],
+      t: 'El itinerario, día a día',
+      x: 'La sección más usada del viaje. Los días vienen agrupados por ciudad y, al abrir uno, está ' +
+         'todo lo de esa jornada: las horas con el tiempo de cada trayecto, cuándo amanece y anochece, ' +
+         'la ficha de cada lugar con su reseña, precio y horario, dónde comer, qué hacer si llueve o si ' +
+         'sobra tiempo, hueco para vuestras fotos y un bloc de notas al final.'
+    }, {
+      day: tourDiaEjemplo(),
+      sels: [['#page-day .tl-item__acts'], ['[data-tab="days"]']],
+      t: 'Dentro de un día',
+      x: 'Arriba, la tira de días para saltar de uno a otro sin volver atrás. Cada parada lleva su hora, ' +
+         'su duración y una chincheta que baja a la ficha del lugar. Y estos tres botones, que se repiten ' +
+         'en todas: ♡ para lo que os encante, ⊘ para descartar lo que al final no hagáis —se queda a la ' +
+         'vista, tachado, y sale del mapa— y el círculo para darla por hecha. Al pie se añaden paradas ' +
+         'vuestras.'
+    }, {
+      page: 'map', sels: [['.map-days', '#map'], ['[data-tab="map"]']], t: 'El mapa, día por día',
+      x: 'Debajo del mapa hay una fila de botones: «Todos» enseña el viaje entero y cada día aísla esa ' +
+         'jornada, con las paradas numeradas por orden de visita. Lo que hayáis descartado sale apagado y ' +
+         'fuera de la línea, así que el mapa refleja el día que de verdad vais a hacer.'
+    }];
+    if (staysList().length) p.push({
+      page: 'stays', sels: [['[data-tab="stays"]']], t: 'Dónde dormís',
+      x: 'Las direcciones de los alojamientos, juntas y en orden. Cada una lleva un botón para enseñarla ' +
+         'a pantalla completa —a un taxista, en recepción— y otro para abrirla en el mapa. Es la pestaña ' +
+         'de los días de traslado.'
+    });
+    p.push({
+      page: 'tips', sels: [['[data-tab="tips"]']], t: 'Los consejos',
+      x: 'Lo que no cabe en un día concreto: transporte, dinero, costumbres, qué llevar, trampas ' +
+         'turísticas y las apps que vale la pena instalar. El primer grupo es «Antes de salir», con lo ' +
+         'que hay que reservar y cuándo; cada gestión lleva un botón que crea el recordatorio en el ' +
+         'calendario del móvil con la fecha ya propuesta.'
+    });
+    p.push({
+      page: 'me', sels: [['.me-tabs'], ['[data-tab="me"]']], t: 'Vuestras cosas',
+      x: 'Seis pestañas, puestas por orden de uso. Las dos primeras son las del día a día y las vemos ' +
+         'ahora; después están el equipaje con sus casillas, los documentos que guardéis en el móvil y ' +
+         'lo que hayáis marcado con el corazón.'
+    });
+    p.push({
+      page: 'me', metab: 'budget',
+      sels: [['.bd-hoy', '.bd-head', '[data-me-tab="budget"]'], ['[data-tab="me"]']],
+      t: 'El presupuesto',
+      x: 'Cada gasto se anota con una línea y se reparte en su partida, y la tabla enseña lo gastado ' +
+         'frente a lo previsto con una barra que avisa al acercarse al límite. Los vuelos y el ' +
+         'alojamiento ya pagados vienen anotados de fábrica. Más abajo están las cuentas del grupo: ' +
+         'quién paga cada cosa, quién debe a quién y las transferencias que lo cierran.'
+    });
+    p.push({
+      page: 'me', metab: 'tools', sels: [['[data-me-tab="tools"]'], ['[data-tab="me"]']],
+      t: 'Las herramientas',
+      x: 'El conversor de moneda, que guarda el último cambio y sigue valiendo sin cobertura; el botón ' +
+         'que arma el PDF con la guía entera, vuestras notas y vuestras fotos; la copia de seguridad ' +
+         'para descargar y restaurar; y la comprobación de si hay una versión más reciente publicada.'
+    });
+    p.push({
+      page: 'me', metab: 'tools', sels: [['#bk-offline', '[data-me-tab="tools"]'], ['[data-tab="me"]']],
+      t: 'Y lo más importante, antes de salir',
+      x: 'Este botón, con wifi y antes de coger el avión. Descarga la guía, las fotos y los mapas ya ' +
+         'vistos, y a partir de ahí se abre en modo avión, que es como se va a usar media mañana de ' +
+         'cada día. Conviene volver a pulsarlo si os aviso de que hay una versión nueva.'
+    });
+    return p;
+  }
+
+  let tourTeclas = null;
+  function tourQuitar() {
+    document.querySelectorAll('.tour-box, .tour-cap').forEach(n => n.remove());
+    if (tourTeclas) { document.removeEventListener('keydown', tourTeclas); tourTeclas = null; }
+  }
+
+  function tourCerrar(completado) {
+    tourQuitar();
+    document.documentElement.classList.remove('tour-on');
+    if (completado) { try { localStorage.setItem(STORE_KEY + '_tour_v', String(TOUR_V)); } catch (e) {} }
+  }
+
+  // Se lleva la guía a la pantalla que el paso explica, para que se vea de
+  // fondo: señalar un botón sin enseñar lo que hay detrás explica la mitad.
+  function tourNavegar(paso) {
+    let movido = false;
+    if (paso.day) { window.__nav.goDay(paso.day); movido = true; }
+    else if (paso.page) { showPage(paso.page); movido = true; }
+    if (paso.metab) {
+      const b = document.querySelector(`[data-me-tab="${paso.metab}"]`);
+      if (b) { b.click(); movido = true; }
+    }
+    return movido ? 340 : 0;
+  }
+
+  // Si lo que se señala queda fuera de la pantalla, se acerca antes de medir.
+  // El bloqueo de desplazamiento se levanta un instante: con overflow oculto
+  // el navegador ignora la petición y el hueco acabaría en el sitio
+  // equivocado, que es el fallo clásico de este tipo de guiados.
+  // Cada entrada de `sels` es un hueco; si es una lista, se toma la primera
+  // alternativa que exista. Así un paso puede iluminar a la vez el botón de
+  // la pestaña y lo que hay dentro, y seguir funcionando en una guía que no
+  // tenga alguna de las dos cosas.
+  function tourObjetivos(paso) {
+    const sels = paso.sels || (paso.sel ? [[paso.sel]] : []);
+    const out = [];
+    sels.forEach(entrada => {
+      const alts = Array.isArray(entrada) ? entrada : [entrada];
+      for (const s of alts) {
+        const o = document.querySelector(s);
+        if (o && o.getBoundingClientRect().width) { out.push(o); return; }
+      }
+    });
+    return out;
+  }
+
+  function tourEnfocar(paso) {
+    const objs = tourObjetivos(paso);
+    if (!objs.length) return [];
+    const r = objs[0].getBoundingClientRect();
+    if (r.top < 64 || r.bottom > window.innerHeight - 96) {
+      document.documentElement.classList.remove('tour-on');
+      try { objs[0].scrollIntoView({ block: 'center' }); } catch (e) {}
+      document.documentElement.classList.add('tour-on');
+      return tourObjetivos(paso);
+    }
+    return objs;
+  }
+
+  function tourPintar() {
+    const paso = tourLista[tourPaso];
+    if (!paso) { tourCerrar(true); return; }
+    tourQuitar();
+    const espera = tourNavegar(paso);
+    if (espera) { setTimeout(tourDibujar, espera); return; }
+    tourDibujar();
+  }
+
+  function tourDibujar() {
+    const paso = tourLista[tourPaso];
+    if (!paso) return;
+    tourQuitar();
+
+    // El velo es un SVG con máscara: los recortes se restan de una sola capa
+    // oscura, de modo que pueden ser varios sin que se ensombrezcan entre sí.
+    const objs = tourEnfocar(paso);
+    const m = 8;
+    const cajas = objs.map(o => {
+      const b = o.getBoundingClientRect();
+      return { x: b.left - m, y: b.top - m, w: b.width + m * 2, h: b.height + m * 2 };
+    });
+    const señalado = cajas.length > 0;
+    const NS = 'http://www.w3.org/2000/svg';
+    const cap = document.createElementNS(NS, 'svg');
+    cap.setAttribute('class', 'tour-cap');
+    const mid = 'tourmask-' + Date.now();
+    cap.innerHTML =
+      '<defs><mask id="' + mid + '">' +
+        '<rect x="0" y="0" width="100%" height="100%" fill="#fff"/>' +
+        cajas.map(c => '<rect x="' + c.x + '" y="' + c.y + '" width="' + c.w + '" height="' + c.h +
+                       '" rx="14" fill="#000"/>').join('') +
+      '</mask></defs>' +
+      '<rect x="0" y="0" width="100%" height="100%" fill="rgba(12,10,8,0.74)" mask="url(#' + mid + ')"/>';
+    document.body.appendChild(cap);
+
+
+    const ultimo = (tourPaso + 1 >= tourLista.length);
+    const box = document.createElement('div');
+    box.className = 'tour-box';
+    box.setAttribute('role', 'dialog');
+    box.innerHTML =
+      '<button type="button" class="tour-x" id="tour-skip" aria-label="Cerrar la presentación" ' +
+        'title="Cerrar la presentación">✕</button>' +
+      '<div class="tour-box__n">Paso ' + (tourPaso + 1) + ' de ' + tourLista.length + '</div>' +
+      '<div class="tour-box__t">' + esc(paso.t) + '</div>' +
+      '<div class="tour-box__p">' + esc(paso.x) + '</div>' +
+      '<div class="tour-box__row"><div class="tour-box__dots">' +
+        tourLista.map((_, i) => '<span class="tour-box__dot' + (i === tourPaso ? ' is-on' : '') +
+          '" data-tourgo="' + i + '"></span>').join('') +
+      '</div>' +
+      (tourPaso > 0 ? '<button type="button" class="tour-skip" id="tour-prev">Atrás</button>' : '') +
+      '<button type="button" class="btn btn--primary btn--sm" id="tour-next">' +
+        (ultimo ? 'Entendido' : 'Siguiente') + '</button></div>';
+    document.body.appendChild(box);
+
+    // Se coloca al lado del objetivo principal, y nunca pisando ningún hueco:
+    // si el sitio natural solapa alguno, se busca la primera banda libre.
+    const alto = box.offsetHeight;
+    const VH = window.innerHeight;
+    let top;
+    if (!señalado) {
+      top = Math.max(12, (VH - alto) / 2);
+    } else {
+      const prim = cajas[0];
+      const pisa = (t) => cajas.some(c => t < c.y + c.h && t + alto > c.y);
+      const cabe = (t) => t >= 12 && t + alto <= VH - 12;
+      const abajo = prim.y + prim.h + 14, arriba = prim.y - alto - 14;
+      const orden = (prim.y > VH / 2) ? [arriba, abajo] : [abajo, arriba];
+      top = orden.find(t => cabe(t) && !pisa(t));
+      if (top === undefined) {
+        for (let t = 12; t <= VH - alto - 12; t += 6) { if (!pisa(t)) { top = t; break; } }
+      }
+      if (top === undefined) top = Math.max(12, Math.min(orden[0], VH - alto - 12));
+    }
+    box.style.top = top + 'px';
+
+    const pasar = () => { tourPaso++; tourPintar(); };
+    const volver = () => { if (tourPaso > 0) { tourPaso--; tourPintar(); } };
+    cap.addEventListener('click', pasar);
+    box.querySelector('#tour-next').addEventListener('click', pasar);
+    const pv = box.querySelector('#tour-prev');
+    if (pv) pv.addEventListener('click', volver);
+    box.querySelector('#tour-skip').addEventListener('click', () => tourCerrar(true));
+    // Los puntos también navegan: tocar el tercero lleva al tercer paso.
+    box.querySelectorAll('[data-tourgo]').forEach(d => d.addEventListener('click', (e) => {
+      e.stopPropagation();
+      tourPaso = +d.dataset.tourgo;
+      tourPintar();
+    }));
+    tourTeclas = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); pasar(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); volver(); }
+      else if (e.key === 'Escape') { tourCerrar(true); }
+    };
+    document.addEventListener('keydown', tourTeclas);
+  }
+
+  function tourAbrir() {
+    tourLista = tourPasos();
+    tourPaso = 0;
+    document.documentElement.classList.add('tour-on');
+    tourPintar();
+  }
+
+  // Las dos primeras veces, y de nuevo si la guía estrena algo que explicar.
+  // El recuento va por versión de presentación: así una guía regenerada con el
+  // mismo visor no vuelve a contarla, y una con funciones nuevas sí.
+  (function tourAuto() {
+    const KR = STORE_KEY + '_tour_runs_' + TOUR_V;
+    let hecho = 0, veces = 0;
+    try {
+      hecho = +(localStorage.getItem(STORE_KEY + '_tour_v') || 0);
+      veces = +(localStorage.getItem(KR) || 0);
+    } catch (e) {}
+    if (hecho >= TOUR_V || veces >= 2) return;
+    try { localStorage.setItem(KR, String(veces + 1)); } catch (e) {}
+    window.addEventListener('load', () => setTimeout(tourAbrir, 1200));
+  })();
+
+  // Al abrir una versión más nueva de la que se vio la última vez en este
+  // móvil, se dice. Sin esto, actualizar la guía no se nota por ninguna parte:
+  // el aviso de «hay versión nueva» solo sale cuando la copia abierta es la
+  // vieja, de modo que quien recarga con cobertura recibe la nueva en silencio.
+  window.addEventListener('load', function avisarActualizada() {
+    if (!BUILD) return;
+    let anterior = '';
+    try {
+      anterior = localStorage.getItem(STORE_KEY + '_ver_vista') || '';
+      localStorage.setItem(STORE_KEY + '_ver_vista', BUILD);
+    } catch (e) {}
+    if (anterior && anterior !== BUILD) {
+      setTimeout(() => toast('Guía actualizada: esta copia es del ' + fechaBuild() + '.', 5500), 2600);
+    }
+  });
+
   el('#btn-theme').addEventListener('click', () => {
     const current = document.documentElement.dataset.theme;
     store.theme = current === 'dark' ? 'light' : 'dark';
@@ -4303,16 +5409,353 @@ body.is-offline .offline-chip { display: inline-flex; }
     refreshOnline();
   }
 
-  // --- DAYS LIST ------------------------------------------
-  function dayProgress(day) {
-    const items = day.timeline || [];
-    if (!items.length) return 0;
-    const done = items.filter((_, idx) => store.checklist[`d${day.day}_t${idx}`]).length;
-    return Math.round((done / items.length) * 100);
+  // ------------------------------------------------------
+  // 3 bis. ENSEÑAR, MONEDA LOCAL, TIRA DE DÍAS Y BANQUILLO
+  // ------------------------------------------------------
+
+  // --- ENSEÑAR A PANTALLA COMPLETA -----------------------------
+  // Un texto en la escritura del destino, tan grande como quepa, para
+  // enseñárselo a quien tenéis delante: un taxista, el mostrador de una
+  // estación o el camarero de un sitio sin carta en inglés. Lo usan el
+  // nombre de un lugar, la dirección de un alojamiento y el manual de frases.
+  function showBig(texto, pie) {
+    if (!texto) return;
+    const ov = document.createElement('div');
+    ov.className = 'showbig';
+    ov.setAttribute('role', 'dialog');
+    const t = document.createElement('div'); t.className = 'showbig__text'; t.textContent = texto;
+    ov.appendChild(t);
+    if (pie) { const s = document.createElement('div'); s.className = 'showbig__sub'; s.textContent = pie; ov.appendChild(s); }
+    const h = document.createElement('div'); h.className = 'showbig__hint'; h.textContent = 'Para cerrar, basta con tocar la pantalla';
+    ov.appendChild(h);
+    function cerrar() { ov.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e) { if (e.key === 'Escape' || e.key === 'Enter') cerrar(); }
+    ov.addEventListener('click', cerrar);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(ov);
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-big]');
+    if (!b) return;
+    ev.preventDefault();
+    showBig(b.dataset.big, b.dataset.bigsub || '');
+  });
+
+  // Botón que abre esa pantalla. Con `soloEtiqueta` no repite el texto dentro,
+  // que es lo que conviene cuando lo que se enseña es una dirección entera.
+  function botonLocal(txt, pie, etiqueta, soloEtiqueta) {
+    if (!txt) return '';
+    const cuerpo = soloEtiqueta
+      ? esc(etiqueta || 'Enseñar en grande')
+      : '<b>' + esc(txt) + '</b><span>' + esc(etiqueta || 'Enseñar') + '</span>';
+    return '<button type="button" class="btn-local" data-big="' + esc(txt) + '"' +
+           (pie ? ' data-bigsub="' + esc(pie) + '"' : '') +
+           ' title="Enseñar a pantalla completa">' + cuerpo + '</button>';
   }
 
-  function renderDaysList() {
-    const daysHTML = DATA.days.map(d => {
+  // --- MONEDA DEL PAÍS -----------------------------------------
+  // El tipo de cambio se guarda en cuanto se consigue, para que el día a día
+  // en moneda local siga funcionando sin cobertura. Si no se ha conseguido
+  // nunca, se usa el que venía escrito en la guía al generarla.
+  const LOCAL_CUR = (DATA.meta && DATA.meta.local_currency) || '';
+  const RATE_KEY = STORE_KEY + '_rate';
+  function rateLocal() {
+    try {
+      const v = JSON.parse(localStorage.getItem(RATE_KEY) || 'null');
+      if (v && v.cur === LOCAL_CUR && v.rate > 0) return v.rate;
+    } catch (e) {}
+    const hint = Number((DATA.meta && DATA.meta.local_rate_hint) || 0);
+    return hint > 0 ? hint : null;
+  }
+  function saveRate(r) {
+    if (!(r > 0) || !LOCAL_CUR) return;
+    try { localStorage.setItem(RATE_KEY, JSON.stringify({ cur: LOCAL_CUR, rate: r, ts: Date.now() })); } catch (e) {}
+  }
+  // Cuántos decimales tiene la moneda del destino. El yen no tiene céntimos,
+  // así que cero es lo correcto y no el truncado de euros que se corrigió en
+  // la v4.2: los importes en euros siguen mostrándose con sus dos decimales.
+  const DEC_LOCAL = Number.isInteger((DATA.meta || {}).local_decimals) ? DATA.meta.local_decimals : 0;
+  function fmtLocal(n) {
+    const f = Math.pow(10, DEC_LOCAL);
+    const v = Math.round((Number(n) || 0) * f) / f;
+    try {
+      return new Intl.NumberFormat('es-ES', { style: 'currency', currency: LOCAL_CUR,
+        currencyDisplay: 'narrowSymbol',
+        minimumFractionDigits: DEC_LOCAL, maximumFractionDigits: DEC_LOCAL }).format(v);
+    } catch (e) { return v.toLocaleString('es-ES') + ' ' + LOCAL_CUR; }
+  }
+  function simboloLocal() {
+    try {
+      return new Intl.NumberFormat('es-ES', { style: 'currency', currency: LOCAL_CUR,
+        currencyDisplay: 'narrowSymbol', maximumFractionDigits: DEC_LOCAL })
+        .formatToParts(1).filter(p => p.type === 'currency').map(p => p.value)[0] || LOCAL_CUR;
+    } catch (e) { return LOCAL_CUR; }
+  }
+
+  // --- TIRA DE DÍAS --------------------------------------------
+  // Dónde estáis dentro del viaje de un vistazo, con un color por base.
+  // Si la guía no declara `base`, la tira sale igual pero sin colores.
+  const BASES = (function () {
+    const orden = [], idx = {};
+    (DATA.days || []).forEach(d => { if (d.base && orden.indexOf(d.base) === -1) orden.push(d.base); });
+    orden.forEach((b, i) => { idx[b] = i; });
+    return { orden: orden, idx: idx };
+  })();
+  function baseColor(b) {
+    return (b && BASES.idx[b] !== undefined) ? dayColor(BASES.idx[b] + 1) : accentColor();
+  }
+  function daystripHTML(actual) {
+    if ((DATA.days || []).length < 2) return '';
+    return '<div class="daystrip">' + DATA.days.map(d => {
+      const col = baseColor(d.base), on = d.day === actual;
+      return '<button type="button" class="daystrip__d' + (on ? ' is-now' : '') + '" data-goday="' + d.day + '"' +
+        ' title="' + esc((d.base ? d.base + ' · ' : '') + d.title) + '">' +
+        '<span class="daystrip__n" style="' + (on ? 'background:' + col : 'border-color:' + col) + '">' + d.day + '</span>' +
+        '<span class="daystrip__w">' + esc(fmtDate(d.date, { weekday: 'short' }).replace('.', '').slice(0, 3)) + '</span>' +
+        '</button>';
+    }).join('') + '</div>';
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-goday]');
+    if (b) window.__nav.goDay(+b.dataset.goday);
+  });
+
+  // --- BANQUILLO DE ALTERNATIVAS -------------------------------
+  // Sitios que NO están en el itinerario, uno por base: por si llueve, por si
+  // cierra algo o por si un día cunde más de lo previsto. Viajan dentro del
+  // archivo, así que la lista funciona sin cobertura.
+  function extrasDe(base) {
+    const g = (DATA.extras || []).filter(e => e.base === base)[0];
+    return (g && g.places) || [];
+  }
+  function extrasHTML(base, gi) {
+    const lista = extrasDe(base);
+    if (!lista.length) return '';
+    const cards = lista.map(p => {
+      const q = p.coords ? p.coords.lat + ',' + p.coords.lng : '';
+      const gm = 'https://www.google.com/maps/search/?api=1&query=' +
+                 encodeURIComponent(p.name || q) + (q ? '%20' + q : '');
+      return '<div class="extra-card">' +
+        (p.area ? '<div class="extra-card__area">' + esc(p.area) + '</div>' : '') +
+        '<div class="extra-card__name">' + esc(p.name) + '</div>' +
+        (p.text ? '<div class="extra-card__text">' + esc(p.text) + '</div>' : '') +
+        '<div class="extra-card__acts">' +
+          '<a class="btn btn--ghost btn--sm" href="' + gm + '" target="_blank" rel="noopener">Maps</a>' +
+          botonLocal(p.name_local, p.name, 'Enseñar') +
+        '</div></div>';
+    }).join('');
+    return '<button type="button" class="extras-btn" data-extras="' + gi + '">' +
+           '✧ Si sobra una tarde en ' + esc(base) + ' · ' + lista.length + ' ideas</button>' +
+           '<div class="extras" id="extras-' + gi + '">' +
+           '<p class="extras__note">Ninguna de estas entra en el plan. Están aquí por si llueve, por si cierra algo ' +
+           'o por si un día cunde más de lo previsto. La lista viaja dentro de la guía, así que funciona sin cobertura.</p>' +
+           cards + '</div>';
+  }
+  function wireExtras() {
+    document.querySelectorAll('[data-extras]').forEach(b => {
+      b.addEventListener('click', () => {
+        const caja = document.getElementById('extras-' + b.dataset.extras);
+        if (caja) caja.classList.toggle('is-open');
+      });
+    });
+  }
+
+  // --- ALOJAMIENTOS --------------------------------------------
+  // Las estancias del viaje seguidas: cuándo se entra, cuándo se sale, la
+  // dirección para enseñar y lo operativo. La ficha completa, con sus fotos,
+  // sigue viviendo en el día en que se llega.
+  function staysList() {
+    const out = [];
+    (DATA.days || []).forEach(d => (d.places || []).forEach(p => {
+      if (String(p.id).indexOf('alojamiento-') === 0) out.push({ day: d.day, date: d.date, p: p });
+    }));
+    // Las noches salen de la distancia hasta el siguiente alojamiento, o hasta
+    // el final del viaje en el último. Así no hace falta declararlas a mano.
+    const fin = (DATA.days || []).length ? DATA.days[DATA.days.length - 1].day : 0;
+    out.forEach((s, i) => { s.nights = (i + 1 < out.length ? out[i + 1].day : fin) - s.day; });
+    return out;
+  }
+  function renderStays() {
+    const lista = staysList();
+    const cab = '<h2 class="section-title" style="margin-top:0">Dónde dormís</h2>';
+    if (!lista.length) {
+      el('#page-stays').innerHTML = cab + '<div class="empty-state">Esta guía no declara alojamientos.</div>';
+      return;
+    }
+    const html = lista.map(s => {
+      const p = s.p, q = p.coords.lat + ',' + p.coords.lng;
+      const gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name) + '%20' + q;
+      return '<div class="stay">' +
+        '<div class="stay__top">' +
+          (p.city ? '<div class="stay__city">' + esc(p.city) + '</div>' : '') +
+          '<div class="stay__name">' + esc(p.name) + '</div>' +
+          (p.hours ? '<div class="stay__nights">' + esc(p.hours) + '</div>' : '') +
+        '</div><div class="stay__body">' +
+          '<div class="stay__row">' +
+            '<div><div class="stay__lab">Se llega</div><div class="stay__val">Día ' + s.day + ' · ' +
+              esc(fmtDate(s.date, { day: 'numeric', month: 'short' })) + '</div></div>' +
+            '<div><div class="stay__lab">Noches</div><div class="stay__val">' +
+              (s.nights > 0 ? s.nights : '—') + '</div></div>' +
+          '</div>' +
+          (p.price ? '<div class="stay__sec"><div class="stay__lab">Precio</div>' +
+                     '<div class="stay__txt">' + esc(p.price) + '</div></div>' : '') +
+          '<div class="stay__sec"><div class="stay__lab">Dónde</div>' +
+          (p.address ? '<div class="stay__txt">' + esc(p.address) + '</div>' : '') + '</div>' +
+          (p.address_local
+            ? '<div class="stay__jp"><div class="stay__jpbox">' + esc(p.address_local) + '</div>' +
+              botonLocal(p.address_local, p.name, 'Enseñar en grande', true) + '</div>'
+            : '') +
+          (p.review ? '<div class="stay__sec"><div class="stay__lab">El sitio</div><div class="stay__txt">' +
+                      esc(p.review) + '</div></div>' : '') +
+          (p.tips ? '<div class="stay__warn"><b>A mano al llegar</b>' + esc(p.tips) + '</div>' : '') +
+          '<div class="place-card__actions" style="margin-top:14px">' +
+            '<a class="btn btn--primary btn--sm" href="' + gm + '" target="_blank" rel="noopener">Abrir en Maps</a>' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-goday="' + s.day + '">Ver el día ' + s.day + '</button>' +
+          '</div>' +
+        '</div></div>';
+    }).join('');
+    el('#page-stays').innerHTML = cab +
+      '<p style="font-size:13px;color:var(--text-soft);line-height:1.55;margin-bottom:16px">' +
+      'Las estancias del viaje de un vistazo, con la dirección lista para enseñar en un taxi. ' +
+      'La ficha completa de cada una, con sus fotos y su sitio en el mapa, sigue estando en el día en que llegáis.</p>' + html;
+  }
+
+  // --- MANUAL DE FRASES ----------------------------------------
+  // Treinta y tantas frases que viajan dentro del archivo: sin internet, sin
+  // cuenta y sin esperar a que cargue nada. No sustituye a un traductor, pero
+  // cubre lo que de verdad hace falta decir.
+  // Sin manual de frases no hay botón: una guía por España no necesita que
+  // nadie le enseñe a nadie cómo se dice «¿dónde está el baño?».
+  const hayFrases = ((DATA.phrasebook || []).length > 0);
+  let faseGrupo = 0, ordenandoFrases = false;
+
+  // El orden de cada grupo lo decide el viajero: lo que más use, arriba. Se
+  // guarda por el texto en español de la frase, no por su posición, para que
+  // una guía regenerada no desbarate lo que ya había ordenado. Las frases que
+  // no estén en la lista guardada —las que añada una versión nueva— se quedan
+  // al final, en el orden en que vienen.
+  function ordenGrupo(g) {
+    const items = (g.items || []).slice();
+    const guardado = (store.phrase_order || {})[g.group];
+    if (!guardado || !guardado.length) return items;
+    const pos = {};
+    guardado.forEach((k, i) => { pos[k] = i; });
+    return items
+      .map((f, i) => ({ f: f, i: i, p: pos[f.es] === undefined ? Infinity : pos[f.es] }))
+      .sort((a, b) => (a.p === b.p ? a.i - b.i : a.p - b.p))
+      .map(x => x.f);
+  }
+
+  function moverFrase(g, idx, dir) {
+    const lista = ordenGrupo(g).map(f => f.es);
+    const j = idx + dir;
+    if (j < 0 || j >= lista.length) return;
+    const t = lista[idx]; lista[idx] = lista[j]; lista[j] = t;
+    store.phrase_order = store.phrase_order || {};
+    store.phrase_order[g.group] = lista;
+    saveStore();
+    renderPhrases();
+  }
+
+  function resetOrdenFrases(g) {
+    if (store.phrase_order) delete store.phrase_order[g.group];
+    saveStore();
+    renderPhrases();
+    toast('Orden original restablecido en «' + g.group + '».');
+  }
+  function renderPhrases() {
+    const libro = DATA.phrasebook || [];
+    const cont = document.getElementById('phrases-body');
+    if (!cont) return;
+    if (!libro.length) {
+      cont.innerHTML = '<div class="empty-state">Esta guía no trae manual de frases.</div>';
+      return;
+    }
+    if (faseGrupo >= libro.length) faseGrupo = 0;
+    const chips = libro.map((g, i) =>
+      '<button type="button" class="phrases__g' + (i === faseGrupo ? ' is-on' : '') + '" data-pg="' + i + '">' +
+      esc(g.group) + '</button>').join('');
+    const grupo = libro[faseGrupo];
+    const lista = ordenGrupo(grupo);
+    const tocado = !!((store.phrase_order || {})[grupo.group]);
+
+    const barra = ordenandoFrases
+      ? '<div class="phrases__bar"><small>Con las flechas se suben y se bajan las frases. ' +
+          'Las de arriba son las que veréis al abrir este grupo.</small>' +
+          (tocado ? '<button type="button" class="btn btn--ghost btn--sm" id="ph-reset">Original</button>' : '') +
+          '<button type="button" class="btn btn--primary btn--sm" id="ph-done">Listo</button></div>'
+      : '<div class="phrases__bar"><small>' + (tocado ? 'Orden personalizado.' : '') + '</small>' +
+          '<button type="button" class="btn btn--ghost btn--sm" id="ph-sort">↕ Ordenar</button></div>';
+
+    const items = lista.map((f, i) => ordenandoFrases
+      ? '<div class="phrase phrase--mov"><div class="phrase__body">' +
+          '<div class="phrase__es">' + esc(f.es) + '</div>' +
+          '<div class="phrase__lo">' + esc(f.local) + '</div>' +
+        '</div><div class="phrase__mov">' +
+          '<button type="button" data-ph-up="' + i + '" aria-label="Subir"' +
+            (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-ph-down="' + i + '" aria-label="Bajar"' +
+            (i === lista.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '</div></div>'
+      : '<div class="phrase">' +
+          '<div class="phrase__es">' + esc(f.es) + '</div>' +
+          '<div class="phrase__lo">' + esc(f.local) + '</div>' +
+          (f.romaji ? '<div class="phrase__ro">' + esc(f.romaji) + '</div>' : '') +
+          '<div class="phrase__acts">' + botonLocal(f.local, f.es, 'Enseñar en grande', true) +
+            '<button type="button" class="btn-local" data-say="' + esc(f.local) + '">🔊 Escuchar</button>' +
+          '</div>' +
+        '</div>').join('');
+
+    cont.innerHTML = '<div class="phrases__groups">' + chips + '</div>' + barra + items;
+    cont.querySelectorAll('[data-pg]').forEach(b => {
+      b.addEventListener('click', () => { faseGrupo = +b.dataset.pg; renderPhrases(); });
+    });
+    const bs = cont.querySelector('#ph-sort');
+    if (bs) bs.addEventListener('click', () => { ordenandoFrases = true; renderPhrases(); });
+    const bd = cont.querySelector('#ph-done');
+    if (bd) bd.addEventListener('click', () => { ordenandoFrases = false; renderPhrases(); });
+    const br = cont.querySelector('#ph-reset');
+    if (br) br.addEventListener('click', () => resetOrdenFrases(grupo));
+    cont.querySelectorAll('[data-ph-up]').forEach(b =>
+      b.addEventListener('click', () => moverFrase(grupo, +b.dataset.phUp, -1)));
+    cont.querySelectorAll('[data-ph-down]').forEach(b =>
+      b.addEventListener('click', () => moverFrase(grupo, +b.dataset.phDown, 1)));
+  }
+  // La voz es la del propio móvil. Si no tiene voz del idioma instalada no
+  // pasa nada: el botón lo dice en lugar de quedarse mudo.
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-say]');
+    if (!b) return;
+    const voz = window.speechSynthesis;
+    if (!voz) { toast('Este navegador no sabe leer en voz alta.'); return; }
+    try {
+      voz.cancel();
+      const u = new SpeechSynthesisUtterance(b.dataset.say);
+      u.lang = (DATA.meta && DATA.meta.speech_lang) || 'ja-JP';
+      u.rate = 0.9;
+      voz.speak(u);
+    } catch (e) { toast('No se ha podido reproducir la frase.'); }
+  });
+
+  // --- DAYS LIST ------------------------------------------
+  // Las paradas que de verdad cuentan ese día: las del plan que no se han
+  // descartado, más las que haya añadido el viajero.
+  function dayKeys(day) {
+    const out = [];
+    (day.timeline || []).forEach((_, idx) => {
+      const k = `d${day.day}_t${idx}`;
+      if (!store.hidden[k]) out.push(k);
+    });
+    ((store.extra_stops || {})['d' + day.day] || []).forEach((_, i) => out.push(`d${day.day}_x${i}`));
+    return out;
+  }
+  function dayProgress(day) {
+    const ks = dayKeys(day);
+    if (!ks.length) return 0;
+    return Math.round((ks.filter(k => store.checklist[k]).length / ks.length) * 100);
+  }
+
+  function tarjetaDia(d) {
       const sum = DATA.summary.find(s => s.day === d.day)?.summary || '';
       const prog = dayProgress(d);
       return `
@@ -4331,12 +5774,30 @@ body.is-offline .offline-chip { display: inline-flex; }
             </div>
           </div>
         </button>`;
+  }
+
+  function renderDaysList() {
+    // Los días se agrupan por base: quince tarjetas seguidas no dicen dónde
+    // duerme uno cada noche, y tres bloques con su color sí.
+    const grupos = [];
+    DATA.days.forEach(d => {
+      const b = d.base || '';
+      if (!grupos.length || grupos[grupos.length - 1].base !== b) grupos.push({ base: b, dias: [] });
+      grupos[grupos.length - 1].dias.push(d);
+    });
+    const html = grupos.map((g, gi) => {
+      const cab = g.base
+        ? '<div class="base-head"><span class="base-head__dot" style="background:' + baseColor(g.base) + '"></span>' +
+          '<span class="base-head__t">' + esc(g.base) + ' · desde el ' +
+          esc(fmtDate(g.dias[0].date, { day: 'numeric', month: 'short' })) + '</span></div>'
+        : '';
+      return cab + '<div class="days-list">' + g.dias.map(tarjetaDia).join('') + '</div>' + extrasHTML(g.base, gi);
     }).join('');
 
-    el('#page-days').innerHTML = `
-      <h2 class="section-title" style="margin-top:0">Itinerario día a día</h2>
-      <div class="days-list">${daysHTML}</div>
-    `;
+    el('#page-days').innerHTML =
+      '<h2 class="section-title" style="margin-top:0">Itinerario día a día</h2>' +
+      daystripHTML(null) + html;
+    wireExtras();
   }
 
   // Minutos -> "1 h 27 min" / "45 min". Devuelve '' si no hay dato.
@@ -4362,27 +5823,43 @@ body.is-offline .offline-chip { display: inline-flex; }
       if (t.place_id && !hitoDe[t.place_id]) hitoDe[t.place_id] = `d${d.day}_t${idx}`;
     });
 
-    const timelineHTML = (d.timeline || []).map((t, idx) => {
-      const key = `d${d.day}_t${idx}`;
+    // Un hito se pinta igual venga del plan o lo haya añadido el viajero.
+    function hitoHTML(t, key, place, propia) {
       const done = !!store.checklist[key];
-      const place = t.place_id ? (d.places || []).find(p => p.id === t.place_id) : null;
+      const oculto = !!store.hidden[key];
+      const fav = !!store.fav[key];
       // Los hitos de tipo transporte muestran el tiempo de trayecto; el resto, cuanto dura la parada
       const isMove = t.type === 'transport';
       const durTxt = fmtDur(t.duration_min);
       const durHTML = durTxt
         ? `<span class="tl-item__dur ${isMove ? 'tl-item__dur--move' : ''}" title="${isMove ? 'Tiempo de trayecto' : 'Duración aproximada'}">${isMove ? '🚙' : '⏱'} ${esc(durTxt)}</span>`
         : '';
+      const quitar = propia
+        ? `<button type="button" class="tl-mini" data-drop="${key}" aria-label="Borrar esta parada" title="Borrar esta parada">🗑</button>`
+        : `<button type="button" class="tl-mini" data-hide="${key}" aria-label="${oculto ? 'Devolver al plan' : 'Descartar esta parada'}" title="${oculto ? 'Devolver al plan' : 'Descartar: sigue a la vista, pero no cuenta'}">${oculto ? '↺' : '⊘'}</button>`;
       return `
-        <div class="tl-item ${done ? 'is-done' : ''}" id="tl-${key}" data-icon="${esc(t.icon || '•')}" data-key="${key}">
+        <div class="tl-item ${done ? 'is-done' : ''} ${oculto ? 'is-off' : ''} ${propia ? 'tl-item--mine' : ''}" id="tl-${key}" data-icon="${esc(t.icon || '•')}" data-key="${key}">
           <div class="tl-item__head">
             <span class="tl-item__when"><span class="tl-item__time">${esc(t.time)}</span>${durHTML}</span>
-            <button class="tl-item__check" onclick="window.__actions.toggleChecklist('${key}')"></button>
+            <span class="tl-item__acts">
+              <button type="button" class="tl-mini ${fav ? 'is-on' : ''}" data-fav="${key}" aria-label="${fav ? 'Quitar de favoritos' : 'Marcar como favorito'}" title="${fav ? 'Quitar de favoritos' : 'Nos ha encantado'}">${fav ? '♥' : '♡'}</button>
+              ${quitar}
+              <button class="tl-item__check" onclick="window.__actions.toggleChecklist('${key}')"></button>
+            </span>
           </div>
           <div class="tl-item__title">${esc(t.title)}</div>
           <div class="tl-item__description">${esc(t.description)}</div>
           ${place ? `<button type="button" class="tl-item__place" data-goto="place-${esc(place.id)}" title="Ver la ficha de este lugar">📍 ${esc(place.name)}</button>` : ''}
         </div>`;
-    }).join('');
+    }
+
+    const mias = (store.extra_stops || {})['d' + d.day] || [];
+    const timelineHTML =
+      (d.timeline || []).map((t, idx) =>
+        hitoHTML(t, `d${d.day}_t${idx}`, t.place_id ? (d.places || []).find(p => p.id === t.place_id) : null, false)
+      ).join('') +
+      mias.map((t, i) => hitoHTML(t, `d${d.day}_x${i}`, null, true)).join('') +
+      `<button type="button" class="tl-add" data-addstop="${d.day}">+ Añadir una parada a este día</button>`;
 
     const placesHTML = (d.places || []).map(p => {
       // Blindaje: ignorar enlaces cortos (goo.gl / maps.app) que suelen ser inventados y no funcionan.
@@ -4400,6 +5877,7 @@ body.is-offline .offline-chip { display: inline-flex; }
           ${hitoDe[p.id]
             ? `<button type="button" class="place-card__name place-card__name--link" data-goto="tl-${hitoDe[p.id]}" title="Ver este lugar en el itinerario del día">📍 ${esc(p.name)}<span class="place-card__back">↑ en el itinerario</span></button>`
             : `<div class="place-card__name">📍 ${esc(p.name)}</div>`}
+          ${p.name_local ? `<div class="place-card__local">${botonLocal(p.name_local, p.name, 'Enseñar')}</div>` : ''}
           ${p.review ? `<p class="place-card__review">${esc(p.review)}</p>` : ''}
           <div class="place-card__meta">
             ${p.hours ? `<div class="place-card__meta-item"><span class="place-card__meta-label">🕐</span> ${esc(p.hours)}</div>` : ''}
@@ -4482,6 +5960,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     const noteVal = store.notes[noteKey] || '';
 
     el('#page-day').innerHTML = `
+      ${daystripHTML(d.day)}
       <div class="day-detail__head">
         <button class="back-btn" onclick="window.__nav.go('days')">← Volver al itinerario</button>
         <div class="day-detail__eyebrow">Día ${d.day} — ${fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
@@ -4520,9 +5999,59 @@ body.is-offline .offline-chip { display: inline-flex; }
     initAudioguias(el('#page-day'));
     renderDayDocs(d.day);
 
+    window.__diaActual = d.day;
     el('#header-title').textContent = `Día ${d.day} · ${d.title}`;
   }
 
+
+  // --- CORAZÓN, DESCARTE Y PARADAS PROPIAS ---------------------
+  // Lo que el viajero toca vive en su móvil, no en el archivo: al regenerar
+  // la guía se conserva, porque va indexado por día y posición.
+  function repintarDia() {
+    const pag = el('#page-day');
+    if (pag && pag.classList.contains('is-active') && window.__diaActual) renderDay(window.__diaActual);
+  }
+  document.addEventListener('click', (ev) => {
+    const f = ev.target.closest('[data-fav]');
+    if (f) {
+      const k = f.dataset.fav;
+      if (store.fav[k]) delete store.fav[k]; else store.fav[k] = true;
+      saveStore();
+      f.classList.toggle('is-on', !!store.fav[k]);
+      f.textContent = store.fav[k] ? '♥' : '♡';
+      return;
+    }
+    const h = ev.target.closest('[data-hide]');
+    if (h) {
+      const k = h.dataset.hide;
+      if (store.hidden[k]) delete store.hidden[k]; else store.hidden[k] = true;
+      saveStore(); repintarDia();
+      return;
+    }
+    const b = ev.target.closest('[data-drop]');
+    if (b) {
+      const p = b.dataset.drop.split('_x');
+      const lista = (store.extra_stops || {})[p[0]] || [];
+      const i = +p[1];
+      if (!lista[i]) return;
+      if (!confirm('¿Borrar «' + lista[i].title + '»?')) return;
+      lista.splice(i, 1);
+      saveStore(); repintarDia();
+      return;
+    }
+    const a = ev.target.closest('[data-addstop]');
+    if (a) {
+      const titulo = (prompt('¿Qué queréis añadir a este día?') || '').trim();
+      if (!titulo) return;
+      const hora = (prompt('¿A qué hora? Por ejemplo 16:30', '12:00') || '').trim() || '—';
+      const nota = (prompt('Una nota, si hace falta (se puede dejar vacío)') || '').trim();
+      const clave = 'd' + a.dataset.addstop;
+      if (!store.extra_stops) store.extra_stops = {};
+      if (!store.extra_stops[clave]) store.extra_stops[clave] = [];
+      store.extra_stops[clave].push({ time: hora, title: titulo, description: nota, icon: '✦', type: 'free' });
+      if (saveStore()) repintarDia();
+    }
+  });
 
   // --- FOTOS DE LUGARES (IndexedDB) -------------------------
   // Las fotos no caben en localStorage (5 MB), asi que van a IndexedDB
@@ -5252,6 +6781,7 @@ body.is-offline .offline-chip { display: inline-flex; }
         </p>
         <div class="backup-row">
           <button class="btn btn--ghost btn--sm" id="ver-check">Comprobar si hay una versión nueva</button>
+          <button class="btn btn--ghost btn--sm" id="tour-again">Ver otra vez la presentación</button>
         </div>
         <div class="backup-note" id="ver-status">Esta copia es del <strong>${esc(fechaBuild())}</strong>.</div>
       </div>`;
@@ -5281,11 +6811,60 @@ body.is-offline .offline-chip { display: inline-flex; }
     document.getElementById('ver-later').addEventListener('click', () => b.remove());
     document.getElementById('ver-now').addEventListener('click', () => {
       document.getElementById('ver-now').textContent = 'Actualizando…';
-      // El service worker pide siempre la página a la red antes que a la caché,
-      // así que basta con recargar estando en línea para quedarse con la nueva.
-      setTimeout(() => location.reload(), 150);
+      // Se recuerda qué versión se va a buscar, para no volver a ofrecerla si
+      // el servidor aún sirve la anterior (ver comprobarVersion).
+      try { sessionStorage.setItem(STORE_KEY + '_ver_buscada', VERSION_PUBLICADA || ''); } catch (e) {}
+      // Recargar sin más no basta: el navegador puede tener la página en su caché
+      // HTTP (GitHub Pages la da por buena diez minutos). Un parámetro nuevo en
+      // la dirección obliga a pedirla al servidor; al abrir se quita de la barra.
+      const u = new URL(location.href);
+      u.searchParams.set('act', String(Date.now()));
+      setTimeout(() => location.replace(u.href), 150);
     });
   }
+
+  // --- La copia sin conexión de la propia guía ---------------------------
+  // La comprobación de versión no puede pedir './index.html' sin más: esa
+  // petición pasa por el service worker, que la sirve de su copia guardada, y
+  // esa copia se queda en la versión con la que se instaló. Comparar la página
+  // nueva con esa copia vieja daba siempre «hay versión nueva», y recargar no
+  // cambiaba nada: un bucle. Ahora se pide con un parámetro único, que el
+  // service worker no tiene guardado y por tanto busca en la red, y con lo que
+  // llega se refresca la copia sin conexión.
+  let VERSION_PUBLICADA = '';
+  const CACHE_GUIA = 'guia-v3';                   // el mismo nombre que usa sw.js
+  const MARCAS_TEMPORALES = /[?&](comprobar|act)=\d+/;
+  const carpetaGuia = () => new URL('./', location.href).href;
+
+  function limpiarCopiasTemporales() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.keys().then(nombres => Promise.all(nombres
+      .filter(n => n.indexOf('guia-') === 0)
+      .map(n => caches.open(n).then(c => c.keys().then(reqs => Promise.all(
+        reqs.filter(r => r.url.indexOf(carpetaGuia()) === 0 && MARCAS_TEMPORALES.test(r.url))
+            .map(r => c.delete(r))))))))
+      .catch(() => {});
+  }
+
+  function guardarCopiaSinConexion(html) {
+    if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    const cab = { headers: { 'Content-Type': 'text/html; charset=utf-8' } };
+    caches.open(CACHE_GUIA).then(c => Promise.all([
+      c.put(carpetaGuia(), new Response(html, cab)),
+      c.put(carpetaGuia() + 'index.html', new Response(html, cab))
+    ])).catch(() => {});
+  }
+
+  // Al abrir: se quita de la barra el parámetro de la actualización y se borran
+  // las copias temporales que dejó en la caché.
+  (function () {
+    if (MARCAS_TEMPORALES.test(location.search)) {
+      const u = new URL(location.href);
+      u.searchParams.delete('act'); u.searchParams.delete('comprobar');
+      try { history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    }
+    setTimeout(limpiarCopiasTemporales, 6000);
+  })();
 
   function comprobarVersion(manual) {
     const st = document.getElementById('ver-status');
@@ -5295,22 +6874,42 @@ body.is-offline .offline-chip { display: inline-flex; }
       return;
     }
     if (manual) decir('Comprobando…');
-    fetch('./index.html', { cache: 'no-store' })
+    fetch(carpetaGuia() + 'index.html?comprobar=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.text() : Promise.reject(new Error('respuesta ' + r.status)))
       .then(txt => {
+        setTimeout(limpiarCopiasTemporales, 3000);
         const m = txt.match(/"generated_at"\s*:\s*"([^"]+)"/);
         if (!m || !BUILD) { if (manual) decir('No se ha podido determinar la versión publicada.'); return; }
+        VERSION_PUBLICADA = m[1];
+        // Lo publicado pasa a ser la copia sin conexión, sea o no la que se ve.
+        guardarCopiaSinConexion(txt);
         if (m[1] !== BUILD) {
+          let buscada = '';
+          try { buscada = sessionStorage.getItem(STORE_KEY + '_ver_buscada') || ''; } catch (e) {}
+          if (buscada === m[1] && !manual) {
+            // Ya se intentó actualizar a esa versión y el servidor sigue dando la
+            // anterior: GitHub tarda unos minutos en repartirla. Se avisa una vez
+            // en vez de volver a ofrecer un botón que no puede funcionar todavía.
+            try { sessionStorage.removeItem(STORE_KEY + '_ver_buscada'); } catch (e) {}
+            toast('La versión nueva aún está llegando al servidor. Prueba de nuevo en unos minutos.', 5000);
+            return;
+          }
           bannerActualizacion();
           if (manual) decir('Hay una versión más reciente. Pulsa «Actualizar» en el aviso de abajo.');
-        } else if (manual) {
-          decir('Ya tienes la última versión, del <strong>' + esc(fechaBuild()) + '</strong>.');
+        } else {
+          try { sessionStorage.removeItem(STORE_KEY + '_ver_buscada'); } catch (e) {}
+          if (manual) decir('Ya tienes la última versión, del <strong>' + esc(fechaBuild()) + '</strong>.');
         }
       })
       .catch(() => { if (manual) decir('No se ha podido comprobar. Inténtalo con mejor cobertura.'); });
   }
 
   function wireBackupCard() {
+    var otra = document.getElementById('tour-again');
+    if (otra) otra.addEventListener('click', function () {
+      showPage('home');
+      setTimeout(tourAbrir, 420);
+    });
     var chk = document.getElementById('ver-check');
     if (chk) chk.addEventListener('click', function () { comprobarVersion(true); });
     var ex = document.getElementById('bk-export');
@@ -5390,12 +6989,20 @@ body.is-offline .offline-chip { display: inline-flex; }
 
     if ((d.timeline || []).length) {
       parts.push('<div class="pr-h4">Itinerario</div><ul class="pr-tl">');
-      d.timeline.forEach(function (t, i) {
-        var done = store.checklist['day' + d.day + '_tl' + i] ? '☑' : '☐';
+      var filas = d.timeline.map(function (t, i) { return { t: t, k: 'd' + d.day + '_t' + i, mia: false }; })
+        .filter(function (f) { return !store.hidden[f.k]; })
+        .concat(((store.extra_stops || {})['d' + d.day] || []).map(function (t, i) {
+          return { t: t, k: 'd' + d.day + '_x' + i, mia: true };
+        }));
+      filas.forEach(function (f) {
+        var t = f.t;
+        var done = store.checklist[f.k] ? '☑' : '☐';
         var dur = fmtDur(t.duration_min);
         var durTxt = dur ? ' <span class="pr-dur">(' + (t.type === 'transport' ? 'trayecto ' : '') + pe(dur) + ')</span>' : '';
-        parts.push('<li><span class="pr-time">' + pe(t.time) + '</span>' + done + ' <strong>' +
-          pe(t.title) + '</strong>' + durTxt + '. ' + pe(t.description) + '</li>');
+        parts.push('<li><span class="pr-time">' + pe(t.time) + '</span>' + done +
+          (store.fav[f.k] ? ' ♥' : '') + ' <strong>' + pe(t.title) + '</strong>' +
+          (f.mia ? ' <span class="pr-dur">(añadida por vosotros)</span>' : '') +
+          durTxt + '. ' + pe(t.description) + '</li>');
       });
       parts.push('</ul>');
     }
@@ -5470,7 +7077,11 @@ body.is-offline .offline-chip { display: inline-flex; }
     var exp = (store.expenses || []).map(function (e) {
       return '<tr><td>' + pe(e.desc) + '</td><td>' + pe(L[e.category] || e.category) + '</td>' +
              '<td class="num">' + pe(fmtMoney(e.amount, cur)) + '</td></tr>';
-    }).join('');
+    }).join('') + ((store.split && store.split.expenses) || []).filter(function (g) { return !g.borrado; })
+      .map(function (g) {
+        return '<tr><td>' + pe(g.desc) + ' (compartido)</td><td>' + pe(L[g.cat] || L.other) + '</td>' +
+               '<td class="num">' + pe(fmtMoney(g.cents / 100, cur)) + '</td></tr>';
+      }).join('');
     return '<div class="pr-sec"><h2 class="pr-h2">Presupuesto</h2>' +
       '<table class="pr-table"><tr><th>Partida</th><th class="num">Importe</th></tr>' + rows +
       '<tr><th>Total presupuestado</th><th class="num">' + pe(fmtMoney(total, cur)) + '</th></tr></table>' +
@@ -5579,6 +7190,18 @@ body.is-offline .offline-chip { display: inline-flex; }
       p.push('<div><h2 class="pr-h2">Emergencias</h2><ul class="pr-ul">' +
         Object.keys(DATA.emergency).map(function (k) { return '<li>' + pe(DATA.emergency[k]) + '</li>'; }).join('') +
         '</ul></div>');
+    }
+
+    if ((DATA.phrasebook || []).length) {
+      p.push('<div class="pr-sec"><h2 class="pr-h2">Cómo se dice</h2>');
+      DATA.phrasebook.forEach(function (g) {
+        p.push('<div class="pr-h3">' + pe(g.group) + '</div><table class="pr-table">' +
+          (g.items || []).map(function (f) {
+            return '<tr><td>' + pe(f.es) + '</td><td><strong>' + pe(f.local) + '</strong>' +
+                   (f.romaji ? '<br>' + pe(f.romaji) : '') + '</td></tr>';
+          }).join('') + '</table>');
+      });
+      p.push('</div>');
     }
 
     if ((DATA.apps_recommended || []).length) {
@@ -6071,6 +7694,21 @@ body.is-offline .offline-chip { display: inline-flex; }
   // la guia siempre se ve la ruta completa, y desde ahi se baja al detalle.
   var mapDayFilter = 'all';
 
+  // Un lugar se da por descartado cuando TODOS los hitos del itinerario que
+  // llevan a él están tachados. Mientras quede uno vivo sigue en pie: el
+  // palacio y el relevo de la guardia comparten ficha, y renunciar al relevo
+  // no es renunciar al palacio.
+  function lugaresDescartados() {
+    const total = {}, fuera = {}, res = {};
+    (DATA.days || []).forEach(d => (d.timeline || []).forEach((t, i) => {
+      if (!t.place_id) return;
+      total[t.place_id] = (total[t.place_id] || 0) + 1;
+      if (store.hidden[`d${d.day}_t${i}`]) fuera[t.place_id] = (fuera[t.place_id] || 0) + 1;
+    }));
+    Object.keys(total).forEach(id => { if (fuera[id] === total[id]) res[id] = true; });
+    return res;
+  }
+
   function renderMap() {
     if (!window.L) {
       mapLoadAttempts++;
@@ -6132,6 +7770,15 @@ body.is-offline .offline-chip { display: inline-flex; }
       // --- Marcadores agrupados por dia, en orden de visita -------------
       // El orden de om.markers[] reproduce el de days[].places[], que es el
       // orden real del itinerario: es lo que permite unir los puntos.
+      // El mapa enseña el día que de verdad queda: lo descartado se apaga,
+      // sale del trazo y no tira del encuadre, pero se sigue viendo dónde
+      // estaba, para poder cambiar de opinión.
+      var DESCART = lugaresDescartados();
+      var estaApagado = function (m) {
+        var p = placeIdForMarker(m);
+        return !!(p && DESCART[p]);
+      };
+
       var porDia = {}, diasOrden = [];
       (om.markers || []).forEach(function (m) {
         if (!porDia[m.day]) { porDia[m.day] = []; diasOrden.push(m.day); }
@@ -6189,13 +7836,14 @@ body.is-offline .offline-chip { display: inline-flex; }
       var puntos = [];
       visibles.forEach(function (d) {
         var latlngs = porDia[d]
-          .filter(function (m) { return m.route !== false; })
+          .filter(function (m) { return m.route !== false && !estaApagado(m); })
           .map(function (m) { return [m.coords.lat, m.coords.lng]; });
         porDia[d].forEach(function (m) {
           // El punto de salida no cuenta para el encuadre en la vista general:
           // ya lo aporta el dia anterior y encoger el mapa por el no aporta nada.
           // El de fin de viaje si cuenta siempre: cierra el recorrido.
           if (mapDayFilter === 'all' && m.origin && m.day !== Math.min.apply(null, visibles)) return;
+          if (estaApagado(m)) return;
           puntos.push([m.coords.lat, m.coords.lng]);
         });
         if (latlngs.length > 1) {
@@ -6271,11 +7919,14 @@ body.is-offline .offline-chip { display: inline-flex; }
                     : ((mapDayFilter === 'all')
                         ? 'Día ' + m.day
                         : 'Parada ' + cuenta + ' de ' + nParadas + ' · Día ' + m.day)));
+          var apagado = estaApagado(m);
+          if (apagado) pieza = 'Descartada · ' + pieza;
+          var atenua = apagado ? 'opacity:.42;filter:grayscale(1)' : '';
           const numIcon = () => L.divIcon({
-            className: 'custom-marker',
+            className: 'custom-marker' + (apagado ? ' is-off' : ''),
             html: esTransito(m)
-              ? `<div style="width:28px;height:28px;background:var(--bg-card);color:${col};border-radius:50%;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px dashed ${col}">${etiqueta}</div>`
-              : `<div style="width:30px;height:30px;background:${col};color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px solid #fff">${etiqueta}</div>`,
+              ? `<div style="width:28px;height:28px;background:var(--bg-card);color:${col};border-radius:50%;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px dashed ${col};${atenua}">${etiqueta}</div>`
+              : `<div style="width:30px;height:30px;background:${col};color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,0.3);border:2px solid #fff;${atenua}">${etiqueta}</div>`,
             iconSize: esTransito(m) ? [28, 28] : [30, 30], iconAnchor: esTransito(m) ? [14, 14] : [15, 15]
           });
           const mk = L.marker([m.coords.lat, m.coords.lng], { icon: numIcon() }).addTo(mapInstance);
@@ -6557,11 +8208,18 @@ body.is-offline .offline-chip { display: inline-flex; }
   }
 
   // --- ME (checklist, presupuesto, packing, herramientas) --
+  // Lo gastado incluye los gastos propios y los pagos compartidos del grupo,
+  // estos por su importe completo. Se suma en céntimos para no arrastrar decimales.
+  function totalCompartido() {
+    const pp = SplitCore.porPartida(store.split);
+    return Object.keys(pp).reduce((s, k) => s + pp[k], 0) / 100;
+  }
   function totalExpenses() {
-    return store.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const propios = store.expenses.reduce((sum, e) => sum + Math.round((Number(e.amount) || 0) * 100), 0);
+    return propios / 100 + totalCompartido();
   }
   function overallProgress() {
-    const allKeys = DATA.days.flatMap(d => (d.timeline || []).map((_, idx) => `d${d.day}_t${idx}`));
+    const allKeys = DATA.days.flatMap(d => dayKeys(d));
     if (!allKeys.length) return 0;
     const done = allKeys.filter(k => store.checklist[k]).length;
     return Math.round((done / allKeys.length) * 100);
@@ -6582,9 +8240,10 @@ body.is-offline .offline-chip { display: inline-flex; }
     const tabs = [
       { k: 'overview', l: 'Resumen' },
       { k: 'budget', l: 'Presupuesto' },
+      { k: 'tools', l: 'Herramientas' },
       { k: 'packing', l: 'Equipaje' },
       { k: 'docs', l: 'Documentos' },
-      { k: 'tools', l: 'Herramientas' }
+      { k: 'favs', l: 'Favoritos' }
     ];
 
     el('#page-me').innerHTML = `
@@ -6594,9 +8253,10 @@ body.is-offline .offline-chip { display: inline-flex; }
       </div>
       <div class="me-pane is-active" data-me-pane="overview"></div>
       <div class="me-pane" data-me-pane="budget"></div>
+      <div class="me-pane" data-me-pane="tools"></div>
       <div class="me-pane" data-me-pane="packing"></div>
       <div class="me-pane" data-me-pane="docs"></div>
-      <div class="me-pane" data-me-pane="tools"></div>
+      <div class="me-pane" data-me-pane="favs"></div>
     `;
 
     document.querySelectorAll('[data-me-tab]').forEach(btn => {
@@ -6609,10 +8269,63 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
 
     renderMeOverview();
+    renderMeFavs();
     renderMeBudget();
     renderMePacking();
     renderMeDocs();
     renderMeTools();
+  }
+
+  // --- LO QUE OS HA ENCANTADO ----------------------------------
+  // El corazón de cada parada acaba aquí. Sin esta pantalla la marca no servía
+  // de nada salvo en el PDF, y el PDF no lo abre casi nadie al volver.
+  function favsList() {
+    const out = [];
+    (DATA.days || []).forEach(d => {
+      (d.timeline || []).forEach((t, i) => {
+        const k = `d${d.day}_t${i}`;
+        if (store.fav[k]) out.push({ day: d.day, date: d.date, key: k, t: t });
+      });
+      ((store.extra_stops || {})['d' + d.day] || []).forEach((t, i) => {
+        const k = `d${d.day}_x${i}`;
+        if (store.fav[k]) out.push({ day: d.day, date: d.date, key: k, t: t, mia: true });
+      });
+    });
+    return out;
+  }
+  function renderMeFavs() {
+    const pane = document.querySelector('[data-me-pane="favs"]');
+    if (!pane) return;
+    const lista = favsList();
+    if (!lista.length) {
+      pane.innerHTML = '<div class="empty-state" style="text-align:left;line-height:1.6">' +
+        '<strong style="display:block;margin-bottom:6px;color:var(--text)">Todavía no habéis marcado nada</strong>' +
+        'En cada parada del itinerario hay un ♡ a la derecha de la hora. Lo que marquéis aparece aquí, ' +
+        'reunido y por orden, para acordaros al volver de qué mereció de verdad la pena.</div>';
+      return;
+    }
+    pane.innerHTML =
+      '<p style="font-size:13px;color:var(--text-soft);line-height:1.55;margin-bottom:14px">' +
+      lista.length + (lista.length === 1 ? ' momento marcado' : ' momentos marcados') +
+      ' con el corazón. Sale en el PDF y se guarda en la copia de seguridad.</p>' +
+      lista.map(f =>
+        '<div class="fav-card"><div class="fav-card__body">' +
+          '<div class="fav-card__when">Día ' + f.day + ' · ' +
+            esc(fmtDate(f.date, { day: 'numeric', month: 'short' })) + ' · ' + esc(f.t.time || '') +
+            (f.mia ? ' · vuestra' : '') + '</div>' +
+          '<div class="fav-card__t">' + esc(f.t.title) + '</div>' +
+          (f.t.description ? '<div class="fav-card__x">' + esc(f.t.description) + '</div>' : '') +
+        '</div><div class="fav-card__acts">' +
+          '<button type="button" class="tl-mini is-on" data-unfav="' + f.key + '" title="Quitar de favoritos">♥</button>' +
+          '<button type="button" class="tl-mini" data-goday="' + f.day + '" title="Ver el día ' + f.day + '">→</button>' +
+        '</div></div>').join('');
+    pane.querySelectorAll('[data-unfav]').forEach(b => {
+      b.addEventListener('click', () => {
+        delete store.fav[b.dataset.unfav];
+        saveStore();
+        renderMeFavs();
+      });
+    });
   }
 
   function renderMeOverview() {
@@ -6760,13 +8473,19 @@ body.is-offline .offline-chip { display: inline-flex; }
     }
 
     const nHist = days.filter(function (d) { return d.hist; }).length;
+    // Cuántos días faltan para salir: explica por qué todavía no hay previsión
+    // real, que es la pregunta que se hace cualquiera al ver el borde discontinuo.
+    const diasParaSalir = Math.round((tripStart - today) / 86400000);
+    const cuenta = diasParaSalir > 0
+      ? ' Faltan ' + diasParaSalir + (diasParaSalir === 1 ? ' día' : ' días') + ' para salir, y la previsión de cada jornada aparece unos quince días antes.'
+      : '';
     let nota = '';
     if (nHist && nHist < days.length) {
       nota = 'Los ' + nHist + (nHist === 1 ? ' último día es del' : ' últimos días son del') +
-             ' mismo periodo del año pasado (borde discontinuo). La previsión real irá apareciendo según se acerque la fecha.';
+             ' mismo periodo del año pasado (borde discontinuo). La previsión real irá apareciendo según se acerque la fecha.' + cuenta;
     } else if (nHist) {
-      nota = 'Datos del mismo periodo del año anterior. La previsión real estará disponible hacia el ' +
-             addDays(tripStart, -FORECAST_DAYS).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '.';
+      nota = 'Datos del mismo periodo del año anterior, que sirven para hacerse una idea de la ropa. La previsión real estará disponible hacia el ' +
+             addDays(tripStart, -FORECAST_DAYS).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '.' + cuenta;
     }
     if (faltan) {
       nota = (nota ? nota + ' ' : '') + 'No se han podido recuperar los últimos días.';
@@ -6784,6 +8503,502 @@ body.is-offline .offline-chip { display: inline-flex; }
       ? '<p style="font-size:11px;color:var(--text-muted);margin:8px 0 0;text-align:center;line-height:1.45">' + nota + '</p>'
       : '';
     w.outerHTML = '<div id="weather-content"><div class="weather-grid">' + html + '</div>' + notaHTML + '</div>';
+  }
+
+  // --- GASTOS COMPARTIDOS: interfaz ----------------------------
+  let splitEditId = null;        // gasto compartido que se está modificando
+  let splitAviso = null;         // resultado de la última importación, para enseñarlo
+
+  const nombreDe = (id) => {
+    const p = store.split.people.find(x => x.id === id);
+    return p ? p.name : '¿?';
+  };
+  const eurosDeCent = (c) => c / 100;
+
+  // Resumen para mandar por WhatsApp: el presupuesto completo, los gastos
+  // anotados en este móvil, los pagos compartidos y las cuentas del grupo.
+  // Usa la negrita (*…*) y la cursiva (_…_) de WhatsApp.
+  function splitResumenTexto(curr) {
+    const sp = store.split;
+    const L = [];
+    const linea = () => L.push('');
+    const dinero = (eur) => fmtMoney(Math.round(eur * 100) / 100, curr);
+    const fechaCorta = (f) => f ? fmtDate(f, { day: 'numeric', month: 'short' }) : '';
+    const meta = DATA.meta || {};
+    const dest = (meta.destination || {}).name || 'el viaje';
+    const etq = budgetLabels();
+
+    // Lo previsto: el presupuesto editado en este móvil o el de la guía
+    const prev = {};
+    const be = store.budget_edit && store.budget_edit.breakdown;
+    const base = (meta.budget && meta.budget.breakdown) || {};
+    BD_KEYS.forEach(k => { prev[k] = Number((be || base)[k]) || 0; });
+    // Lo gastado, separando lo propio de lo compartido, en céntimos
+    const propio = {}, comp = SplitCore.porPartida(sp);
+    BD_KEYS.forEach(k => { propio[k] = 0; });
+    store.expenses.forEach(e => {
+      const k = BD_KEYS.indexOf(e.category) > -1 ? e.category : 'other';
+      propio[k] += Math.round((Number(e.amount) || 0) * 100);
+    });
+    const sumaC = (o) => BD_KEYS.reduce((t, k) => t + o[k], 0);
+    const totPrev = BD_KEYS.reduce((t, k) => t + prev[k], 0);
+    const totPropio = sumaC(propio) / 100, totComp = sumaC(comp) / 100;
+    const totGast = totPropio + totComp;
+    const queda = totPrev - totGast;
+
+    L.push('💰 *Resumen de gastos · ' + dest + '*');
+    if (meta.dates && meta.dates.start) {
+      L.push('_' + fechaCorta(meta.dates.start) + (meta.dates.end && meta.dates.end !== meta.dates.start ? ' – ' + fechaCorta(meta.dates.end) : '') +
+             ' · a ' + fechaCorta(todayISO()) + '_');
+    }
+
+    // 1. Visión general
+    linea();
+    L.push('*1. El presupuesto en cifras*');
+    L.push('• Presupuestado: ' + dinero(totPrev));
+    L.push('• Gastado: ' + dinero(totGast) + (totPrev ? ' (' + Math.round(totGast / totPrev * 100) + ' %)' : ''));
+    L.push('   ◦ Gastos comunes: ' + dinero(totPropio));
+    L.push('   ◦ Gastos compartidos: ' + dinero(totComp));
+    L.push(queda >= 0 ? '• Queda por gastar: *' + dinero(queda) + '*'
+                      : '• ⚠️ Pasados del presupuesto en *' + dinero(-queda) + '*');
+
+    // 2. Por partidas
+    const partidas = BD_KEYS.filter(k => prev[k] || propio[k] || comp[k]);
+    if (partidas.length) {
+      linea();
+      L.push('*2. Por partidas* (gastado de previsto)');
+      partidas.forEach(k => {
+        const g = (propio[k] + comp[k]) / 100, r = prev[k] - g;
+        const aviso = r < 0 ? ' ⚠️' : '';
+        L.push('• *' + etq[k] + '*: ' + dinero(g) + ' de ' + dinero(prev[k]) + aviso);
+        const partes = [];
+        if (propio[k] && comp[k]) partes.push(dinero(propio[k] / 100) + ' comunes y ' + dinero(comp[k] / 100) + ' compartidos');
+        partes.push(r >= 0 ? 'quedan ' + dinero(r) : 'pasado en ' + dinero(-r));
+        L.push('   ' + partes.join(' · '));
+      });
+    }
+
+    // 3. Gastos anotados en el presupuesto, por partida
+    linea();
+    L.push('*3. Gastos comunes* (' + store.expenses.length + ') · anotados en el presupuesto');
+    if (!store.expenses.length) {
+      L.push('_No hay gastos anotados en este móvil._');
+    } else {
+      BD_KEYS.forEach(k => {
+        const de = store.expenses.filter(e => (BD_KEYS.indexOf(e.category) > -1 ? e.category : 'other') === k)
+          .slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        if (!de.length) return;
+        L.push('_' + etq[k] + '_');
+        de.forEach(e => {
+          L.push('• ' + (e.date ? fechaCorta(e.date) + ' · ' : '') + e.desc + ': ' + dinero(Number(e.amount) || 0) +
+                 (e.prepaid ? ' (pagado antes del viaje)' : ''));
+        });
+      });
+      L.push('Total: ' + dinero(totPropio));
+    }
+
+    // 4. Gastos compartidos, en orden de fecha
+    const vivos = sp.expenses.filter(g => !g.borrado)
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.mod - b.mod);
+    const sal = SplitCore.saldos(sp);
+    linea();
+    L.push('*4. Gastos compartidos* (' + vivos.length + ')');
+    if (!vivos.length) {
+      L.push('_Todavía no hay pagos compartidos._');
+    } else {
+      const todos = sal.activos.length;
+      vivos.forEach(g => {
+        const para = g.forWhom.length >= todos ? 'todo el grupo' : g.forWhom.map(nombreDe).join(', ');
+        L.push('• ' + (g.date ? fechaCorta(g.date) + ' · ' : '') + g.desc + ': ' + dinero(eurosDeCent(g.cents)));
+        L.push('   ' + (etq[g.cat] || etq.other) + ' · pagó ' + nombreDe(g.paidBy) + ' · para ' + para);
+      });
+      L.push('Total: ' + dinero(eurosDeCent(sal.total)));
+    }
+
+    // 5. Cuentas del grupo
+    if (vivos.length && sal.activos.length) {
+      const pagos = SplitCore.liquidar(sal.bal);
+      linea();
+      L.push('*5. Cuentas del grupo*');
+      sal.activos.forEach(p => {
+        const pag = sal.pagado[p.id] || 0, b = sal.bal[p.id] || 0, le = pag - b;
+        const estado = b > 0 ? 'le deben ' + dinero(eurosDeCent(b))
+                     : b < 0 ? 'debe ' + dinero(eurosDeCent(-b)) : 'en paz';
+        L.push('• *' + p.name + '*: pagó ' + dinero(eurosDeCent(pag)) + ', le corresponden ' + dinero(eurosDeCent(le)) + ' → ' + estado);
+      });
+      linea();
+      if (pagos.length) {
+        L.push('*Para quedar en paz:*');
+        pagos.forEach(t => { L.push('• ' + nombreDe(t.from) + ' paga ' + dinero(eurosDeCent(t.cents)) + ' a ' + nombreDe(t.to)); });
+      } else {
+        L.push('Todo saldado ✓');
+      }
+    }
+
+    linea();
+    L.push('_Los gastos comunes son los anotados en el móvil que envía este resumen; los compartidos, los de todo el grupo que se han juntado en él._');
+    return L.join('\n');
+  }
+
+  function compartirResumen(curr) {
+    const texto = splitResumenTexto(curr);
+    if (navigator.share) {
+      navigator.share({ title: 'Resumen de gastos', text: texto }).catch(() => {});
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+    }
+  }
+
+  function enviarGastos() {
+    const pkg = SplitCore.paquete(store.split, SLUG, (DATA.meta.destination || {}).name || '', DISPOSITIVO);
+    const nombre = 'gastos-' + SLUG + '-' + todayISO() + '.json';
+    const json = JSON.stringify(pkg);
+    const texto = 'Gastos compartidos de la guía de ' + ((DATA.meta.destination || {}).name || 'viaje') +
+      '. Para juntarlos con los tuyos: guarda este archivo y ábrelo en la guía desde Yo → Presupuesto → Gastos compartidos → Importar gastos.';
+    let archivo = null;
+    try { archivo = new File([json], nombre, { type: 'application/json' }); } catch (e) {}
+    if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      navigator.share({ files: [archivo], title: 'Gastos compartidos', text: texto }).catch(() => {});
+    } else {
+      triggerDownload(new Blob([json], { type: 'application/json' }), nombre);
+      toast('Archivo descargado: mándalo por WhatsApp o correo a quien tenga que juntarlo.', 5000);
+    }
+  }
+
+  function importarGastos(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      let pkg;
+      try { pkg = JSON.parse(String(r.result)); } catch (e) {
+        alert('Ese archivo no es un archivo de gastos de la guía.'); return;
+      }
+      // También vale la copia de seguridad completa: se toman solo sus gastos compartidos
+      if (pkg && pkg.formato === 'guia-viaje-backup' && pkg.datos) {
+        const sp = SplitCore.migrar(pkg.datos.split, 'd_importado');
+        pkg = { formato: 'guia-gastos-compartidos', version: 2, guia: pkg.guia, destino: pkg.destino,
+                personas: sp.people, gastos: sp.expenses };
+      }
+      if (!pkg || pkg.formato !== 'guia-gastos-compartidos') {
+        alert('Ese archivo no es un archivo de gastos compartidos de la guía.'); return;
+      }
+      if (pkg.guia !== SLUG && !confirm('Este archivo viene de la guía «' + (pkg.destino || pkg.guia) +
+          '», no de esta. ¿Juntar sus gastos con los de aquí igualmente?')) return;
+      const res = SplitCore.importar(store.split, pkg);
+      res.split.ultima = { fecha: new Date().toISOString(), nuevos: res.informe.nuevos, cambiados: res.informe.cambiados };
+      store.split = res.split;
+      splitEditId = null;
+      splitAviso = res.informe;
+      saveStore();
+      renderMeBudget();
+      renderMeOverview();
+      const f = document.getElementById('split-aviso');
+      if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    r.readAsText(file);
+  }
+
+  function splitAvisoHTML(curr) {
+    if (!splitAviso) return '';
+    const a = splitAviso;
+    const partes = [];
+    if (!a.nuevos && !a.cambiados && !a.personasNuevas) partes.push('No había nada nuevo: los dos móviles ya tenían los mismos gastos');
+    else {
+      if (a.nuevos) partes.push(a.nuevos + (a.nuevos === 1 ? ' gasto nuevo' : ' gastos nuevos'));
+      if (a.cambiados) partes.push(a.cambiados + (a.cambiados === 1 ? ' gasto actualizado' : ' gastos actualizados'));
+      if (a.personasNuevas) partes.push(a.personasNuevas + (a.personasNuevas === 1 ? ' persona nueva' : ' personas nuevas'));
+    }
+    const desc = (g) => g.borrado ? 'borrado' : fmtMoney(eurosDeCent(g.cents), curr);
+    const conf = (a.conflictos || []).map(c =>
+      `<li>«${esc(c.ganador.desc)}» se cambió en los dos móviles: se queda <strong>${esc(desc(c.ganador))}</strong>` +
+      ` y se descarta ${esc(desc(c.perdedor))}.</li>`).join('');
+    return `
+      <div id="split-aviso" class="split-aviso" role="status">
+        <div class="split-aviso__t">🔄 Gastos juntados</div>
+        <div>${esc(partes.join(' · '))}.</div>
+        ${conf ? `<ul class="split-aviso__conf">${conf}</ul><div class="split-aviso__nota">Si la versión descartada era la buena, basta con corregir el gasto con el lápiz y volver a enviarlo.</div>` : ''}
+        ${a.descartados ? `<div class="split-aviso__nota">Se han ignorado ${a.descartados} registros que no tenían un formato válido.</div>` : ''}
+        <button type="button" class="exp-cancel" id="split-aviso-cerrar">Cerrar</button>
+      </div>`;
+  }
+
+  function splitSectionHTML(curr) {
+    const sp = store.split;
+    const today = todayISO();
+    const s = SplitCore.saldos(sp);
+    const pagos = SplitCore.liquidar(s.bal);
+    const vivas = sp.people.filter(p => !p.borrado).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    const vivos = sp.expenses.filter(g => !g.borrado)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.mod - a.mod);
+    const editando = splitEditId ? sp.expenses.find(g => g.id === splitEditId && !g.borrado) : null;
+    // El grupo se cierra al empezar a anotar: desde ahí no se añaden personas.
+    // Con pagos ya anotados está cerrado siempre, también si llegan de otro móvil.
+    const cerrado = sp.cerrado === true || vivos.length > 0;
+    const bdL = budgetLabels();
+    const catSel = editando ? (editando.cat || 'other') : (BD_KEYS.indexOf(store.split_ultima_partida) > -1 ? store.split_ultima_partida : 'food');
+    const lbl = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted)';
+    const inp = 'padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px';
+    const ult = sp.ultima ? new Date(sp.ultima.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+    return `
+      <hr class="divider" style="margin:24px 0 16px">
+      <div class="tool-card" style="border:2px solid var(--accent);border-radius:var(--radius)">
+        <div class="tool-card__title">👥 Gastos compartidos</div>
+        <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">Apunta quién paga cada gasto y para quién es. La guía calcula quién debe a quién, y se pueden juntar los gastos apuntados en varios móviles.</p>
+
+        ${splitAvisoHTML(curr)}
+
+        <div style="${lbl};margin-bottom:6px">Personas del grupo</div>
+        <div id="split-people" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          ${vivas.map(p => `
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg-elev);border-radius:999px;font-size:13px;font-weight:600">
+              ${esc(p.name)}
+              ${cerrado ? '' : `<button data-rm-person="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>`}
+            </span>`).join('')}
+        </div>
+        ${cerrado ? `
+          <p class="split-grupo-nota">Grupo cerrado.${vivos.length ? '' : ' <button type="button" class="split-grupo-cambiar" id="split-grupo-abrir">¿Algo a editar antes de empezar?</button>'}</p>
+        ` : `
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <input id="split-new-person" placeholder="Nombre de la persona" maxlength="40" style="flex:1;${inp}">
+            <button id="split-add-person" class="btn btn--ghost btn--sm" aria-label="Añadir persona al grupo">+ Persona</button>
+          </div>
+          ${vivas.length >= 2
+            ? `<button type="button" id="split-grupo-ok" class="btn btn--primary btn--sm split-grupo-ok">✓ Grupo completo: empezar a anotar pagos</button>`
+            : `<p class="split-grupo-nota">Añade a todas las personas que van a compartir gastos. Cuando estén todas, se cierra el grupo y se empiezan a anotar los pagos.</p>`}
+        `}
+
+        ${cerrado && vivas.length >= 2 ? `
+          <div style="${lbl};margin-bottom:6px">${editando ? 'Modificar pago' : 'Registrar pago'}</div>
+          <div class="${editando ? 'expense-form is-editing' : ''}" style="${editando ? 'display:block;padding:10px;margin-bottom:6px' : ''}">
+          <div style="display:grid;grid-template-columns:1fr 84px;gap:6px;margin-bottom:6px">
+            <input id="split-desc" placeholder="Concepto" maxlength="120" value="${editando ? esc(editando.desc) : ''}" style="${inp};min-width:0">
+            <input id="split-amount" type="text" inputmode="decimal" placeholder="€" value="${editando ? String(eurosDeCent(editando.cents)).replace('.', ',') : ''}" style="${inp}">
+          </div>
+          <div style="margin-bottom:6px">
+            <label for="split-cat" style="font-size:11px;color:var(--text-muted);font-weight:600">Partida del presupuesto</label>
+            <select id="split-cat" style="width:100%;${inp};margin-top:2px">
+              ${BD_KEYS.map(k => `<option value="${k}" ${catSel === k ? 'selected' : ''}>${esc(bdL[k])}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center">
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Pagó</label>
+              <select id="split-who" style="width:100%;${inp};margin-top:2px">
+                ${vivas.map(p => `<option value="${esc(p.id)}" ${editando && editando.paidBy === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Fecha</label>
+              <input id="split-date" type="date" value="${editando ? esc(editando.date || today) : today}" style="width:100%;${inp};margin-top:2px">
+            </div>
+            <button id="split-add-exp" class="btn btn--primary btn--sm" style="align-self:end;margin-bottom:1px" aria-label="${editando ? 'Guardar cambios' : 'Añadir pago'}">${editando ? '✓' : '+'}</button>
+          </div>
+          <div style="margin-bottom:12px">
+            <label style="font-size:11px;color:var(--text-muted);font-weight:600">¿Para quién es este gasto?</label>
+            <div id="split-for-whom" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+              ${vivas.map(p => `
+                <label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg-elev);border-radius:999px;font-size:12px;cursor:pointer;user-select:none">
+                  <input type="checkbox" value="${esc(p.id)}" ${!editando || editando.forWhom.indexOf(p.id) > -1 ? 'checked' : ''} style="accent-color:var(--accent);width:14px;height:14px">
+                  ${esc(p.name)}
+                </label>`).join('')}
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Por defecto, todas seleccionadas = gasto del grupo.</div>
+          </div>
+          ${editando ? '<button type="button" id="split-cancel" class="exp-cancel">Cancelar la modificación</button>' : ''}
+          </div>
+
+          ${vivos.length > 0 ? `
+            <div style="${lbl};margin:12px 0 6px">Historial de pagos</div>
+            <ul class="expense-list" style="margin-bottom:12px">
+              ${vivos.map(g => {
+                const para = g.forWhom.length >= s.activos.length ? 'todo el grupo' : g.forWhom.map(nombreDe).join(', ');
+                return `
+                <li class="expense-item ${g.id === splitEditId ? 'is-editing' : ''}">
+                  <div>
+                    <div class="expense-item__desc">${esc(g.desc)}</div>
+                    <div class="expense-item__cat">${esc(bdL[g.cat] || bdL.other)} · Pagó: ${esc(nombreDe(g.paidBy))} · Para: ${esc(para)} · ${esc(g.date ? fmtDate(g.date, { day: 'numeric', month: 'short' }) : '')}</div>
+                  </div>
+                  <span class="expense-item__amount">${fmtMoney(eurosDeCent(g.cents), curr)}</span>
+                  <button class="expense-item__edit" data-edit-split="${esc(g.id)}" aria-label="Modificar ${esc(g.desc)}">✎</button>
+                  <button class="expense-item__del" data-del-split="${esc(g.id)}" aria-label="Borrar ${esc(g.desc)}">✕</button>
+                </li>`;
+              }).join('')}
+            </ul>
+
+            <div style="${lbl};margin:12px 0 8px">Resumen</div>
+            <div style="background:var(--bg-elev);border-radius:var(--radius);padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-soft)">
+                <span>Gasto total del grupo</span>
+                <span style="font-weight:700;color:var(--text)">${fmtMoney(eurosDeCent(s.total), curr)}</span>
+              </div>
+              <hr class="divider" style="margin:6px 0 8px">
+              ${s.activos.map(p => {
+                const b = s.bal[p.id] || 0;
+                const color = b >= 0 ? 'var(--c-success)' : 'var(--c-danger)';
+                const label = b > 0 ? `le deben ${fmtMoney(eurosDeCent(b), curr)}` : b < 0 ? `debe ${fmtMoney(eurosDeCent(-b), curr)}` : 'saldado ✓';
+                return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
+                  <div>
+                    <span style="font-weight:700">${esc(p.name)}</span>
+                    <span style="color:var(--text-muted)"> · pagó ${fmtMoney(eurosDeCent(s.pagado[p.id] || 0), curr)}</span>
+                  </div>
+                  <span style="font-weight:700;color:${color}">${label}</span>
+                </div>`;
+              }).join('')}
+
+              ${pagos.length > 0 ? `
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin:14px 0 6px">💸 Para liquidar</div>
+                ${pagos.map(t => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--line)">
+                    <span><strong>${esc(nombreDe(t.from))}</strong> paga a <strong>${esc(nombreDe(t.to))}</strong></span>
+                    <span style="font-weight:700;color:var(--accent)">${fmtMoney(eurosDeCent(t.cents), curr)}</span>
+                  </div>`).join('')}
+              ` : ''}
+            </div>
+          ` : '<div class="empty-state" style="padding:16px 0">Añade un pago para ver el resumen.</div>'}
+        ` : ''}
+
+        <div style="${lbl};margin:18px 0 8px">Compartir y juntar</div>
+        <div class="split-acciones">
+          <button type="button" class="btn btn--ghost btn--sm" id="split-import">📥 Importar gastos</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="split-export" ${sp.people.length ? '' : 'disabled'}>📤 Enviar mis gastos</button>
+          <button type="button" class="btn btn--primary btn--sm split-acciones__resumen" id="split-share" ${vivos.length || store.expenses.length ? '' : 'disabled'}>💬 Enviar resumen</button>
+          <input type="file" id="split-file" accept=".json,application/json,text/plain" hidden>
+        </div>
+        <p class="backup-note">
+          Para <strong>juntar los gastos</strong> de dos móviles, uno pulsa <em>Enviar mis gastos</em> y manda el archivo; el otro lo guarda
+          en Archivos y lo abre con <em>Importar gastos</em>. Si después el segundo hace lo mismo hacia el primero, los dos quedan iguales.
+          Se puede repetir las veces que haga falta: nada se duplica ni se pierde.<br>
+          <strong>Enviar resumen</strong> manda por WhatsApp un texto con todo el presupuesto: lo previsto y lo gastado por partidas,
+          lo que queda, los gastos comunes, los pagos compartidos y quién debe a quién. Es solo para leer.<br>
+          Cada pago suma completo en su partida del presupuesto. Lo que se paga para varias personas conviene anotarlo
+          solo aquí, y no también en <em>Añadir gasto</em>, para que no cuente dos veces.
+          ${ult ? `<br>Última vez que se juntaron gastos en este móvil: ${esc(ult)}.` : ''}
+        </p>
+      </div>
+    `;
+  }
+
+  function wireSplit(curr) {
+    const yo = DISPOSITIVO;
+    // Los pagos compartidos cambian lo gastado: se repinta también el resumen de Yo
+    const guardar = () => { saveStore(); renderMeBudget(); renderMeOverview(); };
+
+    const cerrar = document.getElementById('split-aviso-cerrar');
+    if (cerrar) cerrar.addEventListener('click', () => { splitAviso = null; renderMeBudget(); });
+
+    const addPersonBtn = document.getElementById('split-add-person');
+    const newPersonInp = document.getElementById('split-new-person');
+    if (addPersonBtn) {
+      const doAddPerson = () => {
+        const name = newPersonInp.value.trim().slice(0, 40);
+        const id = SplitCore.idPersona(name);
+        if (!id) return;
+        const ya = store.split.people.find(p => p.id === id);
+        if (ya && !ya.borrado) { toast(ya.name + ' ya está en la lista'); return; }
+        if (ya) {
+          store.split.people = store.split.people.map(p => p.id === id ? SplitCore.editar(p, { name, borrado: false }, yo) : p);
+        } else {
+          store.split.people.push({ id, name, rev: 1, autor: yo, mod: Date.now(), borrado: false });
+        }
+        guardar();
+      };
+      addPersonBtn.addEventListener('click', doAddPerson);
+      newPersonInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddPerson(); } });
+    }
+
+    const grupoOk = document.getElementById('split-grupo-ok');
+    if (grupoOk) grupoOk.addEventListener('click', () => {
+      const nombres = store.split.people.filter(p => !p.borrado).map(p => p.name)
+        .sort((a, b) => a.localeCompare(b, 'es'));
+      if (!confirm('El grupo queda formado por ' + nombres.join(', ') + '. Después no se podrán añadir más personas. ¿Empezar a anotar pagos?')) return;
+      store.split.cerrado = true;
+      guardar();
+    });
+    const grupoAbrir = document.getElementById('split-grupo-abrir');
+    if (grupoAbrir) grupoAbrir.addEventListener('click', () => {
+      store.split.cerrado = false;
+      guardar();
+    });
+
+    document.querySelectorAll('[data-rm-person]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.rmPerson;
+        const usado = store.split.expenses.some(g => !g.borrado && (g.paidBy === id || g.forWhom.indexOf(id) > -1));
+        if (usado) {
+          alert(nombreDe(id) + ' aparece en algún gasto. Para quitar a esta persona, antes hay que borrar o modificar esos gastos.');
+          return;
+        }
+        store.split.people = store.split.people.map(p => p.id === id ? SplitCore.editar(p, { borrado: true }, yo) : p);
+        guardar();
+      });
+    });
+
+    const addSplitBtn = document.getElementById('split-add-exp');
+    if (addSplitBtn) {
+      addSplitBtn.addEventListener('click', () => {
+        const desc = document.getElementById('split-desc').value.trim().slice(0, 120);
+        const cents = SplitCore.aCentimos(numDec(document.getElementById('split-amount').value));
+        const paidBy = document.getElementById('split-who').value;
+        const date = document.getElementById('split-date').value || todayISO();
+        const catEl = document.getElementById('split-cat');
+        const cat = catEl && BD_KEYS.indexOf(catEl.value) > -1 ? catEl.value : 'other';
+        const forWhom = [];
+        document.querySelectorAll('#split-for-whom input[type="checkbox"]').forEach(cb => { if (cb.checked) forWhom.push(cb.value); });
+        if (!forWhom.length) { alert('Selecciona al menos una persona para la que es el gasto.'); return; }
+        if (!desc || !(cents > 0)) return;
+        const datos = { desc, cents, paidBy, forWhom: forWhom.slice().sort(), date, cat };
+        store.split_ultima_partida = cat;     // la próxima vez se propone la misma
+        if (splitEditId) {
+          store.split.expenses = store.split.expenses.map(g => g.id === splitEditId ? SplitCore.editar(g, datos, yo) : g);
+          splitEditId = null;
+          toast('Pago modificado');
+        } else {
+          store.split.expenses.push(Object.assign({ id: SplitCore.nuevoId('g'), rev: 1, autor: yo, mod: Date.now(), borrado: false }, datos));
+        }
+        guardar();
+      });
+    }
+
+    const cancel = document.getElementById('split-cancel');
+    if (cancel) cancel.addEventListener('click', () => { splitEditId = null; renderMeBudget(); });
+
+    document.querySelectorAll('[data-edit-split]').forEach(b => {
+      b.addEventListener('click', () => {
+        splitEditId = b.dataset.editSplit;
+        renderMeBudget();
+        const f = document.getElementById('split-desc');
+        if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus(); }
+      });
+    });
+
+    document.querySelectorAll('[data-del-split]').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.delSplit;
+        const g = store.split.expenses.find(x => x.id === id);
+        if (!g) return;
+        if (!confirm('¿Borrar «' + g.desc + '» (' + fmtMoney(eurosDeCent(g.cents), curr) + ')?')) return;
+        // Borrar es marcar: si se quitara, el otro móvil lo devolvería al juntar los gastos
+        store.split.expenses = store.split.expenses.map(x => x.id === id ? SplitCore.editar(x, { borrado: true }, yo) : x);
+        if (splitEditId === id) splitEditId = null;
+        guardar();
+      });
+    });
+
+    const bShare = document.getElementById('split-share');
+    if (bShare) bShare.addEventListener('click', () => compartirResumen(curr));
+    const bExp = document.getElementById('split-export');
+    if (bExp) bExp.addEventListener('click', enviarGastos);
+    const bImp = document.getElementById('split-import');
+    const fInp = document.getElementById('split-file');
+    if (bImp && fInp) {
+      bImp.addEventListener('click', () => fInp.click());
+      fInp.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) importarGastos(f);
+      });
+    }
   }
 
   let budgetEditId = null;       // gasto que se está modificando, si lo hay
@@ -6808,10 +9023,6 @@ body.is-offline .offline-chip { display: inline-flex; }
         }
       };
     }
-    // Inicializar gastos compartidos si no existe
-    if (!store.split) {
-      store.split = { people: [], expenses: [] };
-    }
 
     const be = store.budget_edit;
     const bdKeys = ['flights', 'accommodation', 'transport', 'food', 'activities', 'shopping', 'other'];
@@ -6826,10 +9037,51 @@ body.is-offline .offline-chip { display: inline-flex; }
       const k = bdKeys.indexOf(e.category) > -1 ? e.category : 'other';
       gastadoPor[k] += Number(e.amount) || 0;
     });
+    // Los pagos compartidos suman en su partida igual que los gastos propios
+    const compPor = SplitCore.porPartida(store.split);
+    bdKeys.forEach(k => { gastadoPor[k] = Math.round(gastadoPor[k] * 100 + compPor[k]) / 100; });
+    const totalComp = totalCompartido();
     const editando = store.expenses.find(e => e.id === budgetEditId) || null;
 
 
-    const budgetHTML = `
+    // Lo del bolsillo de hoy, en la moneda del país, que es como se piensa
+    // allí. Solo aparece si la guía trae moneda local y un objetivo diario.
+    const diaria = Number((DATA.meta.budget || {}).daily_local) || 0;
+    const rl = rateLocal();
+    let hoyHTML = '';
+    if (diaria > 0 && LOCAL_CUR && rl) {
+      const hoyISO = todayISO();
+      const gastHoy = store.expenses
+        .filter(e => e.date === hoyISO && !e.prepaid)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const gastHoyL = gastHoy * rl;
+      const resta = diaria - gastHoyL;
+      hoyHTML = `
+      <div class="bd-hoy">
+        <div class="bd-hoy__lab">Gastado hoy</div>
+        <div class="bd-hoy__big">${fmtLocal(gastHoyL)} <span class="bd-hoy__eur">≈ ${fmtMoney(gastHoy, curr)}</span></div>
+        <div class="bd-hoy__bar"><span class="${resta < 0 ? 'is-over' : ''}" style="width:${Math.min(100, diaria ? gastHoyL / diaria * 100 : 0)}%"></span></div>
+        <div class="bd-hoy__rest">${resta >= 0
+          ? 'Quedan ' + fmtLocal(resta) + ' de los ' + fmtLocal(diaria) + ' que os habéis puesto al día'
+          : 'Hoy os habéis pasado ' + fmtLocal(-resta) + ' del objetivo diario'}</div>
+      </div>`;
+    }
+
+    // En qué moneda se teclea el gasto. Al modificar uno ya anotado se vuelve
+    // al euro, porque lo guardado está en euros y leerlo en yenes engañaría.
+    const puedeLocal = !!(LOCAL_CUR && rl);
+    const expCur = (puedeLocal && !editando && store.exp_cur === LOCAL_CUR) ? LOCAL_CUR : curr;
+    const simLoc = puedeLocal ? simboloLocal() : '';
+    const monedaHTML = puedeLocal ? `
+      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:-4px 0 12px">
+        <div class="exp-eq" id="exp-eq"></div>
+        <div class="exp-cur">
+          <button type="button" data-expcur="${curr}" class="${expCur === curr ? 'is-on' : ''}">€</button>
+          <button type="button" data-expcur="${LOCAL_CUR}" class="${expCur === LOCAL_CUR ? 'is-on' : ''}">${esc(simLoc)}</button>
+        </div>
+      </div>` : '';
+
+    const budgetHTML = hoyHTML + `
       <div class="budget-summary">
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:0 0 10px">Presupuesto estimado</div>
         <div class="bd-head">
@@ -6859,6 +9111,7 @@ body.is-offline .offline-chip { display: inline-flex; }
           <span class="budget-row__label">Gastado</span>
           <span class="budget-row__value">${fmtMoney(totalExp, curr)}</span>
         </div>
+        ${totalComp ? `<div class="bd-nota-comp">De ello, ${fmtMoney(totalComp, curr)} en gastos compartidos.</div>` : ''}
         <div class="budget-progress">
           <div class="budget-progress__fill ${totalExp > budgetTotal ? 'is-over' : ''}" style="width:${Math.min(100, budgetTotal ? (totalExp/budgetTotal)*100 : 0)}%"></div>
         </div>
@@ -6871,10 +9124,11 @@ body.is-offline .offline-chip { display: inline-flex; }
       <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:20px 0 8px">${editando ? 'Modificar gasto' : 'Añadir gasto'}</div>
       <div class="expense-form ${editando ? 'is-editing' : ''}">
         <input id="exp-desc" placeholder="Concepto" value="${editando ? esc(editando.desc) : ''}">
-        <input id="exp-amount" type="text" inputmode="decimal" placeholder="€ (admite 23,60 o 23.60)" value="${editando ? String(editando.amount).replace('.', ',') : ''}">
+        <input id="exp-amount" type="text" inputmode="decimal" placeholder="${expCur === curr ? '€ (admite 23,60 o 23.60)' : esc(simLoc) + ' (yenes)'}" value="${editando ? String(editando.amount).replace('.', ',') : ''}">
         <select id="exp-cat">${bdKeys.map(k => `<option value="${k}" ${editando && editando.category === k ? 'selected' : ''}>${esc(bdLabels[k])}</option>`).join('')}</select>
         <button id="exp-add" aria-label="${editando ? 'Guardar cambios' : 'Añadir gasto'}">${editando ? '✓' : '+'}</button>
       </div>
+      ${monedaHTML}
       ${editando ? '<button type="button" id="exp-cancel" class="exp-cancel">Cancelar la modificación</button>' : ''}
       <ul class="expense-list" id="exp-list">
         ${store.expenses.length === 0 ? '<li class="empty-state">Aún no has añadido gastos.</li>' : ''}
@@ -6892,166 +9146,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     `;
 
     // --- Sección gastos compartidos ---
-    const sp = store.split;
-    const today = todayISO();
-
-    // Calcular balances netos: para cada gasto, cada beneficiario debe su parte proporcional
-    const balances = {}; // balance positivo = le deben, negativo = debe
-    sp.people.forEach(p => { balances[p] = 0; });
-    const splitGrandTotal = sp.expenses.reduce((s, e) => s + e.amount, 0);
-
-    sp.expenses.forEach(e => {
-      const beneficiaries = (e.forWhom && e.forWhom.length > 0) ? e.forWhom : sp.people;
-      const share = e.amount / beneficiaries.length;
-      // El pagador adelanta el total
-      balances[e.paidBy] = (balances[e.paidBy] || 0) + e.amount;
-      // Cada beneficiario "consume" su parte
-      beneficiaries.forEach(b => {
-        balances[b] = (balances[b] || 0) - share;
-      });
-    });
-
-    // Calcular transferencias mínimas para liquidar
-    function calcTransfers(bal) {
-      const debtors = []; // deben dinero (balance negativo)
-      const creditors = []; // les deben (balance positivo)
-      Object.keys(bal).forEach(p => {
-        const b = Math.round(bal[p] * 100) / 100;
-        if (b < -0.01) debtors.push({ name: p, amount: -b });
-        else if (b > 0.01) creditors.push({ name: p, amount: b });
-      });
-      // Ordenar de mayor a menor para minimizar transferencias
-      debtors.sort((a,b) => b.amount - a.amount);
-      creditors.sort((a,b) => b.amount - a.amount);
-
-      const transfers = [];
-      let di = 0, ci = 0;
-      while (di < debtors.length && ci < creditors.length) {
-        const pay = Math.min(debtors[di].amount, creditors[ci].amount);
-        if (pay > 0.01) {
-          transfers.push({ from: debtors[di].name, to: creditors[ci].name, amount: Math.round(pay * 100) / 100 });
-        }
-        debtors[di].amount -= pay;
-        creditors[ci].amount -= pay;
-        if (debtors[di].amount < 0.01) di++;
-        if (creditors[ci].amount < 0.01) ci++;
-      }
-      return transfers;
-    }
-
-    const transfers = sp.expenses.length > 0 ? calcTransfers({...balances}) : [];
-
-    // Cuánto ha pagado cada persona en total
-    const totalPaid = {};
-    sp.people.forEach(p => { totalPaid[p] = 0; });
-    sp.expenses.forEach(e => { totalPaid[e.paidBy] = (totalPaid[e.paidBy] || 0) + e.amount; });
-
-    // HTML de la sección
-    const splitHTML = `
-      <hr class="divider" style="margin:24px 0 16px">
-      <div class="tool-card" style="border:2px solid var(--accent);border-radius:var(--radius)">
-        <div class="tool-card__title">👥 Gastos compartidos</div>
-        <p style="font-size:12.5px;color:var(--text-soft);margin-bottom:12px">Añade viajeros, registra quién paga cada gasto y para quién es. Al final del viaje, verás quién debe pagar a quién.</p>
-
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px">Viajeros</div>
-        <div id="split-people" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          ${sp.people.map((p, i) => `
-            <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:var(--bg-elev);border-radius:999px;font-size:13px;font-weight:600">
-              ${esc(p)}
-              <button data-rm-person="${i}" style="font-size:11px;color:var(--c-danger);opacity:0.6;cursor:pointer;background:none;border:none">✕</button>
-            </span>`).join('')}
-        </div>
-        <div style="display:flex;gap:6px;margin-bottom:16px">
-          <input id="split-new-person" placeholder="Nombre" style="flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px">
-          <button id="split-add-person" class="btn btn--primary btn--sm">Añadir</button>
-        </div>
-
-        ${sp.people.length >= 2 ? `
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px">Registrar pago</div>
-          <div style="display:grid;grid-template-columns:1fr 70px;gap:6px;margin-bottom:6px">
-            <input id="split-desc" placeholder="Concepto" style="padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;min-width:0">
-            <input id="split-amount" type="text" inputmode="decimal" placeholder="€" style="padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px">
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center">
-            <div>
-              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Pagó</label>
-              <select id="split-who" style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;margin-top:2px">
-                ${sp.people.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11px;color:var(--text-muted);font-weight:600">Fecha</label>
-              <input id="split-date" type="date" value="${today}" style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;margin-top:2px">
-            </div>
-            <button id="split-add-exp" class="btn btn--primary btn--sm" style="align-self:end;margin-bottom:1px">+</button>
-          </div>
-          <div style="margin-bottom:12px">
-            <label style="font-size:11px;color:var(--text-muted);font-weight:600">¿Para quién es este gasto?</label>
-            <div id="split-for-whom" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
-              ${sp.people.map(p => `
-                <label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg-elev);border-radius:999px;font-size:12px;cursor:pointer;user-select:none">
-                  <input type="checkbox" value="${esc(p)}" checked style="accent-color:var(--accent);width:14px;height:14px">
-                  ${esc(p)}
-                </label>`).join('')}
-            </div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Por defecto, todos seleccionados = gasto del grupo.</div>
-          </div>
-
-          ${sp.expenses.length > 0 ? `
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:12px 0 6px">Historial de pagos</div>
-            <ul class="expense-list" style="margin-bottom:12px">
-              ${sp.expenses.slice().reverse().map((e, ri) => {
-                const idx = sp.expenses.length - 1 - ri;
-                const forLabel = (e.forWhom && e.forWhom.length > 0 && e.forWhom.length < sp.people.length)
-                  ? e.forWhom.join(', ')
-                  : 'todos';
-                return `
-                <li class="expense-item" style="grid-template-columns:1fr auto auto">
-                  <div>
-                    <div class="expense-item__desc">${esc(e.desc)}</div>
-                    <div class="expense-item__cat">Pagó: ${esc(e.paidBy)} · Para: ${esc(forLabel)} · ${esc(e.date || '')}</div>
-                  </div>
-                  <span class="expense-item__amount">${fmtMoney(e.amount, curr)}</span>
-                  <button class="expense-item__del" data-del-split="${idx}">✕</button>
-                </li>`;
-              }).join('')}
-            </ul>
-
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin:12px 0 8px">Resumen</div>
-            <div style="background:var(--bg-elev);border-radius:var(--radius);padding:12px 14px">
-              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-soft)">
-                <span>Gasto total del grupo</span>
-                <span style="font-weight:700;color:var(--text)">${fmtMoney(splitGrandTotal, curr)}</span>
-              </div>
-              <hr class="divider" style="margin:6px 0 8px">
-              ${sp.people.map(p => {
-                const paid = totalPaid[p] || 0;
-                const bal = Math.round((balances[p] || 0) * 100) / 100;
-                const color = bal >= 0 ? 'var(--c-success)' : 'var(--c-danger)';
-                const label = bal > 0.01 ? `le deben ${fmtMoney(bal, curr)}` : bal < -0.01 ? `debe ${fmtMoney(-bal, curr)}` : 'saldado ✓';
-                return `
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
-                  <div>
-                    <span style="font-weight:700">${esc(p)}</span>
-                    <span style="color:var(--text-muted)"> · pagó ${fmtMoney(paid, curr)}</span>
-                  </div>
-                  <span style="font-weight:700;color:${color}">${label}</span>
-                </div>`;
-              }).join('')}
-
-              ${transfers.length > 0 ? `
-                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);margin:14px 0 6px">💸 Para liquidar</div>
-                ${transfers.map(t => `
-                  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--line)">
-                    <span><strong>${esc(t.from)}</strong> paga a <strong>${esc(t.to)}</strong></span>
-                    <span style="font-weight:700;color:var(--accent)">${fmtMoney(t.amount, curr)}</span>
-                  </div>`).join('')}
-              ` : ''}
-            </div>
-          ` : '<div class="empty-state" style="padding:16px 0">Añade un pago para ver el resumen.</div>'}
-        ` : sp.people.length === 1 ? '<p style="font-size:13px;color:var(--text-muted)">Añade al menos 2 viajeros para usar los gastos compartidos.</p>' : ''}
-      </div>
-    `;
+    const splitHTML = splitSectionHTML(curr);
 
     paneEl.innerHTML = budgetHTML + splitHTML;
 
@@ -7084,7 +9179,8 @@ body.is-offline .offline-chip { display: inline-flex; }
 
     document.getElementById('exp-add').addEventListener('click', () => {
       const desc = document.getElementById('exp-desc').value.trim();
-      const amount = numDec(document.getElementById('exp-amount').value);
+      let amount = numDec(document.getElementById('exp-amount').value);
+      if (expCur !== curr && rl) amount = Math.round((amount / rl) * 100) / 100;
       const category = document.getElementById('exp-cat').value;
       if (!desc || !amount || isNaN(amount)) return;
       if (budgetEditId) {
@@ -7098,6 +9194,24 @@ body.is-offline .offline-chip { display: inline-flex; }
                               desc, amount, category, date: todayISO() });
       }
       repintar();
+    });
+
+    // Equivalencia en vivo mientras se teclea, y cambio de moneda
+    const eqEl = document.getElementById('exp-eq');
+    const amtEl = document.getElementById('exp-amount');
+    function pintarEq() {
+      if (!eqEl || !amtEl || !rl) return;
+      const v = numDec(amtEl.value);
+      eqEl.textContent = !v ? ''
+        : (expCur === curr ? '≈ ' + fmtLocal(v * rl) : '≈ ' + fmtMoney(v / rl, curr));
+    }
+    if (amtEl && eqEl) { amtEl.addEventListener('input', pintarEq); pintarEq(); }
+    document.querySelectorAll('[data-expcur]').forEach(b => {
+      b.addEventListener('click', () => {
+        store.exp_cur = b.dataset.expcur;
+        saveStore();
+        renderMeBudget();
+      });
     });
 
     const cancelar = document.getElementById('exp-cancel');
@@ -7125,64 +9239,7 @@ body.is-offline .offline-chip { display: inline-flex; }
     });
 
     // --- Listeners para gastos compartidos ---
-    const addPersonBtn = document.getElementById('split-add-person');
-    const newPersonInp = document.getElementById('split-new-person');
-    if (addPersonBtn) {
-      const doAddPerson = () => {
-        const name = newPersonInp.value.trim();
-        if (!name || store.split.people.includes(name)) return;
-        store.split.people.push(name);
-        saveStore();
-        renderMeBudget();
-      };
-      addPersonBtn.addEventListener('click', doAddPerson);
-      newPersonInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAddPerson(); } });
-    }
-
-    document.querySelectorAll('[data-rm-person]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.rmPerson);
-        const removed = store.split.people[idx];
-        store.split.people.splice(idx, 1);
-        store.split.expenses = store.split.expenses.filter(e => e.paidBy !== removed);
-        // También limpiar de forWhom
-        store.split.expenses.forEach(e => {
-          if (e.forWhom) e.forWhom = e.forWhom.filter(p => p !== removed);
-        });
-        saveStore();
-        renderMeBudget();
-      });
-    });
-
-    const addSplitBtn = document.getElementById('split-add-exp');
-    if (addSplitBtn) {
-      addSplitBtn.addEventListener('click', () => {
-        const desc = document.getElementById('split-desc').value.trim();
-        const amount = numDec(document.getElementById('split-amount').value);
-        const who = document.getElementById('split-who').value;
-        const date = document.getElementById('split-date').value || todayISO();
-        // Leer beneficiarios seleccionados
-        const checkboxes = document.querySelectorAll('#split-for-whom input[type="checkbox"]');
-        const forWhom = [];
-        checkboxes.forEach(cb => { if (cb.checked) forWhom.push(cb.value); });
-        if (!desc || !amount || isNaN(amount) || !who || forWhom.length === 0) {
-          if (forWhom.length === 0) alert('Selecciona al menos una persona como beneficiario del gasto.');
-          return;
-        }
-        store.split.expenses.push({ desc, amount, paidBy: who, forWhom, date });
-        saveStore();
-        renderMeBudget();
-      });
-    }
-
-    document.querySelectorAll('[data-del-split]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.delSplit);
-        store.split.expenses.splice(idx, 1);
-        saveStore();
-        renderMeBudget();
-      });
-    });
+    wireSplit(curr);
   }
 
   function getPackingData() {
@@ -7342,6 +9399,9 @@ body.is-offline .offline-chip { display: inline-flex; }
           <div style="align-self:center;font-weight:700;font-size:14px;color:var(--accent)">${esc(destCurr)}</div>
         </div>
         <div class="tool-card__result" id="conv-result-rev">—</div>
+        <div class="conv-chips">
+          ${[100, 500, 1000, 3000, 10000].map(v => `<button type="button" data-convq="${v}">${esc(simboloLocal())}${new Intl.NumberFormat('es-ES').format(v)}</button>`).join('')}
+        </div>
 
         <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:0.06em">EUR → ${esc(destCurr)}</div>
         <div class="tool-card__row" style="margin-bottom:4px">
@@ -7386,6 +9446,7 @@ body.is-offline .offline-chip { display: inline-flex; }
           const j = await r.json();
           if (j.result === 'success' && j.rates && j.rates[destCurr]) {
             cachedRate = j.rates[destCurr];
+            saveRate(cachedRate);
             rateEl.textContent = '1 EUR = ' + cachedRate.toFixed(4) + ' ' + destCurr + ' (actualizado ' + (j.time_last_update_utc || 'hoy').split(' ').slice(0,4).join(' ') + ')';
             return cachedRate;
           }
@@ -7396,10 +9457,17 @@ body.is-offline .offline-chip { display: inline-flex; }
           const j2 = await r2.json();
           if (j2.rates && j2.rates[destCurr]) {
             cachedRate = j2.rates[destCurr];
+            saveRate(cachedRate);
             rateEl.textContent = '1 EUR = ' + cachedRate.toFixed(4) + ' ' + destCurr;
             return cachedRate;
           }
         } catch (e) {}
+        const guardado = rateLocal();
+        if (guardado) {
+          cachedRate = guardado;
+          rateEl.textContent = '1 EUR ≈ ' + guardado.toFixed(2) + ' ' + destCurr + ' · último cambio conocido, sin conexión';
+          return guardado;
+        }
         rateEl.textContent = 'Sin conexión para obtener tasas';
         return null;
       }
@@ -7427,6 +9495,9 @@ body.is-offline .offline-chip { display: inline-flex; }
 
       eurInput.addEventListener('input', convertFwd);
       localInput.addEventListener('input', convertRev);
+      document.querySelectorAll('[data-convq]').forEach(b => {
+        b.addEventListener('click', () => { localInput.value = b.dataset.convq; convertRev(); });
+      });
       convertRev();
     }
   }
@@ -7460,6 +9531,7 @@ body.is-offline .offline-chip { display: inline-flex; }
       case 'home': renderHome(); break;
       case 'days': renderDaysList(); el('#header-title').textContent = 'Itinerario'; break;
       case 'map':  renderMap(); el('#header-title').textContent = 'Mapa'; break;
+      case 'stays': renderStays(); el('#header-title').textContent = 'Dónde dormís'; break;
       case 'tips': renderTips(); el('#header-title').textContent = 'Consejos'; break;
       case 'me':   renderMe(); el('#header-title').textContent = 'Mi viaje'; break;
     }
@@ -7488,6 +9560,19 @@ body.is-offline .offline-chip { display: inline-flex; }
     (DATA.practical_tips || []).forEach(g => {
       (g.items || []).forEach(i => idx.push({ type: `Consejo · ${g.title}`, title: i.subtitle, snippet: i.text, action: () => window.__nav.go('tips') }));
     });
+    staysList().forEach(s => idx.push({
+      type: 'Alojamiento', title: s.p.name,
+      snippet: [s.p.address, s.p.hours].filter(Boolean).join(' · '),
+      action: () => window.__nav.go('stays') }));
+    (DATA.extras || []).forEach(g => (g.places || []).forEach(p => idx.push({
+      type: `Si sobra una tarde · ${g.base}`, title: p.name, snippet: p.text || '',
+      action: () => window.__nav.go('days') })));
+    (DATA.phrasebook || []).forEach((g, gi) => (g.items || []).forEach(f => idx.push({
+      type: `Cómo se dice · ${g.group}`, title: f.es, snippet: f.local + (f.romaji ? ' · ' + f.romaji : ''),
+      action: () => {
+        faseGrupo = gi; ordenandoFrases = false; renderPhrases();
+        el('#phrases-overlay').classList.add('is-open');
+      } })));
     return idx;
   }
 
@@ -7503,6 +9588,22 @@ body.is-offline .offline-chip { display: inline-flex; }
     setTimeout(() => searchInput.focus(), 60);
   });
   el('#search-close').addEventListener('click', () => searchOverlay.classList.remove('is-open'));
+
+  const phrasesOverlay = el('#phrases-overlay');
+  if (!hayFrases) {
+    const bf = el('#btn-phrases'); if (bf) bf.remove();
+    if (phrasesOverlay) phrasesOverlay.remove();
+  } else {
+    el('#btn-phrases').addEventListener('click', () => {
+      ordenandoFrases = false;
+      renderPhrases();
+      phrasesOverlay.classList.add('is-open');
+    });
+    el('#phrases-close').addEventListener('click', () => phrasesOverlay.classList.remove('is-open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') phrasesOverlay.classList.remove('is-open');
+    });
+  }
 
   function normalize(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 
